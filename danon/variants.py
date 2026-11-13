@@ -47,7 +47,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 
 #: The declared assumption that turns a measured allele fraction into a tumour
 #: allele fraction. Somatic here means the normal compartment contributes no

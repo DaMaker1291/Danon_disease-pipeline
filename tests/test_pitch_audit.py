@@ -145,7 +145,7 @@ class TestVerdictsAreTrueOfTheCode:
         assert "motility * _laplacian" in source
 
     def test_evidence_vocabulary_is_not_two_states(self):
-        from danon.cure import EvidenceStatus
+        from danon.cardio.cure import EvidenceStatus
 
         members = {m.name for m in EvidenceStatus}
         assert len(members) == 5

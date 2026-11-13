@@ -23,7 +23,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from danon.cure import EvidenceStatus
+from danon.cardio.cure import EvidenceStatus
 from danon.validation import (
     IC50Pair,
     ValidationTier,

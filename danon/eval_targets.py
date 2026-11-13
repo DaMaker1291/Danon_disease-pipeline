@@ -73,7 +73,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 from danon.predictive import GDC_CLINICAL_PATH, load_cohort_rows
 
 #: GDSC2 fitted dose response from the Sanger current release. The raw

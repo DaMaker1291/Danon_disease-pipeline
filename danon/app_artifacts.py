@@ -46,7 +46,7 @@ from typing import Any, Dict, List, Optional
 
 import numpy as np
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 
 
 # ---------------------------------------------------------------------------
@@ -809,6 +809,20 @@ def build_evolution_forecast_artifact() -> Dict[str, Any]:
     with open(path, encoding="utf-8") as fh:
         record = json.load(fh)
 
+    # The GLASS release has no specimen date, so the interval between draws
+    # cannot be tested there. The interval is therefore measured on the public
+    # cohorts that DO publish one, in its own record, and attached here rather
+    # than recomputed: `danon.interval_evolution` owns those numbers. If that
+    # record is absent the screen says so by omission -- it never draws an
+    # interval effect it does not have.
+    interval_path = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "outputs_real", "interval_evolution.json",
+    )
+    if os.path.exists(interval_path):
+        with open(interval_path, encoding="utf-8") as fh:
+            record["interval_cohort"] = json.load(fh)
+
     return _artifact(
         key="evolution_forecast",
         title=(
@@ -829,6 +843,26 @@ def build_evolution_forecast_artifact() -> Dict[str, Any]:
             "the intervals, not the point estimates",
             "the split is by patient, so a second specimen of the same tumour "
             "cannot leak into training",
+            "the context block answers a DIFFERENT question from the two tasks: "
+            "whether three further readings of the SAME earlier draw -- truncal "
+            "fraction, specimen size, a train-fold gene prior -- add out-of-fold "
+            "skill. It is paired on the same folds and nulled by shuffling those "
+            "columns, so a larger model's chance advantage is measured, not assumed",
+            "the context gain is resolvable on task A only, and the weaker of the "
+            "two tests decides: task B's interval still includes zero, so its "
+            "baseline stays the published model",
+            "the exposure block asks the next question: with the specimen's own "
+            "context already in, does the patient's temozolomide exposure and IDH "
+            "status improve the forecast? The null shuffles exposure between "
+            "PATIENTS, because a treatment flag moved between two variants of one "
+            "patient has not been moved at all",
+            "the interval between the two draws is NOT usable on this study: it "
+            "publishes no date, day or interval column, and the census counts "
+            "that against its own attribute list rather than leaving it to memory",
+            "the interval IS tested where the public record publishes one: the "
+            "interval_scored block names the cohorts, the coverage of the scan "
+            "that found them, and its own verdict -- which is that the gap adds "
+            "no resolvable skill beyond the earlier specimen's own reading",
             "this is one public cohort, a declared 27-gene panel, and no therapy "
             "record or outcome is joined: nothing here is a treatment effect, a "
             "prognosis, or guidance for anyone's care",
@@ -1051,11 +1085,52 @@ def build_trial_design_artifact() -> Dict[str, Any]:
     )
 
 
+def build_candidate_dossier_artifact() -> Dict[str, Any]:
+    """The design dossier for the EGFR-mutant NSCLC indication with CNS disease.
+
+    Reads no recorded run: the dossier is a registry of published mechanism
+    plus the experiments that would have to happen, so there is no engine output
+    to disagree with. That is also why two of its provenance entries are
+    UNKNOWN -- ``candidate_efficacy`` and ``predicts_this_patient`` are the
+    questions a reader will ask, and nothing here answers either.
+    """
+    from danon.cancer_dossier import (
+        build_candidate_dossier,
+        dossier_provenance,
+        what_a_dossier_cannot_be_used_for,
+        what_no_dossier_can_establish,
+    )
+
+    return _artifact(
+        key="dossier",
+        title="Candidate dossier — design hypotheses, and the assays that would test them",
+        source=(
+            "danon.cancer_dossier.build_candidate_dossier('egfr_nsclc_cns') -- a "
+            "registry of published target and resistance biology, not an engine run"
+        ),
+        data=build_candidate_dossier("egfr_nsclc_cns"),
+        notes=[
+            "no candidate here has been tested in a cell, an animal or a human by "
+            "this repository; every readiness stage is the in-silico baseline",
+            "there is no dose field anywhere in this payload, and "
+            "forbidden_output_audit fails the build if one is added",
+            "the resistance-aware sequence is a list of mechanism classes matched "
+            "to published biology, not a calendar to administer",
+            "target expression is a property of the patient's own tumour; this "
+            "dossier specifies the assay rather than inventing the result",
+        ] + what_no_dossier_can_establish() + [
+            "not usable for: " + "; ".join(what_a_dossier_cannot_be_used_for()),
+        ],
+        provenance=dossier_provenance(),
+    )
+
+
 BUILDERS = {
     "claims": build_claims_artifact,
     "tumorboard": build_tumor_board_artifact,
     "paired_extension": build_paired_extension_artifact,
     "trial_design": build_trial_design_artifact,
+    "dossier": build_candidate_dossier_artifact,
     "pipeline": build_pipeline_artifact,
     "microfluidics": build_microfluidics_artifact,
     "lnp": build_lnp_artifact,
@@ -1076,6 +1151,7 @@ MIRROR_SUBDIR = {
     "tumorboard": "artifacts",
     "paired_extension": "artifacts",
     "trial_design": "artifacts",
+    "dossier": "artifacts",
     "paraview": "artifacts",
     "evolution": "artifacts",
     "evolution_forecast": "artifacts",
@@ -1153,6 +1229,22 @@ def write_app_artifacts(
     than the one the repository holds.
     """
     artifacts = build_app_artifacts(keys=keys, log=log)
+
+    # Publication gate: an artifact that records a failed claim must never be
+    # written as if it were a release record. The live audit is the authority;
+    # callers that need to inspect a failing audit can call build_claims_artifact
+    # directly, but the write path refuses to publish it.
+    claims = artifacts.get("claims")
+    if claims is not None:
+        failed = [
+            row["id"] for row in claims["data"]["claims"] if not row["supported"]
+        ]
+        if failed:
+            raise RuntimeError(
+                "refusing to publish claims artifact with failed live checks: "
+                + ", ".join(failed)
+            )
+
     written: Dict[str, List[str]] = {}
     for key, payload in artifacts.items():
         blob = json.dumps(payload, indent=1)

@@ -63,7 +63,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 
 # ---------------------------------------------------------------------------
 # The unit bridge

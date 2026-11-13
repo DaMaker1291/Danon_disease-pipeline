@@ -24,7 +24,7 @@ from danon.campaign import (
     run_campaign_chunk,
     what_the_campaign_cannot_prove,
 )
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 from danon.evosteer import (
     MTDPolicy,
     SimulationTrajectory,

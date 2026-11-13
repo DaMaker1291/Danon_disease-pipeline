@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 from danon.grid_artifact import (
     GRID_LEVELS,
     SHIPPED_LEVEL,

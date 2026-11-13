@@ -31,7 +31,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 from danon.genomics_intake import CohortIntake, load_gdc_cohort
 from danon.realdata import BRATS2021_SOURCE, prepare_brats_case
 from danon.schedule import (

@@ -64,7 +64,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 
 #: Covariates the Cox model is permitted to consume. Anything outside this set
 #: in the design matrix is a leak, so the set is named rather than inferred.

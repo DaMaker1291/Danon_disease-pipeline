@@ -1,0 +1,285 @@
+{
+ "generated_utc": "2026-11-10T21:09:07Z",
+ "seed": 20261110,
+ "n_replicates": 200,
+ "truth": {
+  "true_ate": -0.15,
+  "bias_tolerance": 0.02,
+  "coverage_floor": 0.9,
+  "nominal_coverage": 0.95,
+  "n_per_replicate": 400
+ },
+ "decision": "AIPW_RECOVERS_ATE_UNDER_ASSUMPTIONS",
+ "passing_aipw_scenarios": [
+  "randomized",
+  "confounded_linear",
+  "confounded_nonlinear"
+ ],
+ "negative_control_passed": true,
+ "double_robustness_demonstrated": true,
+ "scenarios": [
+  {
+   "id": "randomized",
+   "description": "A ~ Bernoulli(0.5); linear outcome. All estimators should be unbiased.",
+   "propensity": "randomized",
+   "outcome": "linear",
+   "tau": -0.15,
+   "n": 400,
+   "sample_oracle_ate": -0.15017281542550795,
+   "estimators": {
+    "naive": {
+     "mean_estimate": -0.1486393008947615,
+     "bias": 0.0013606991052385053,
+     "rmse": 0.07663592321302784,
+     "coverage_95": 0.945,
+     "mean_ci_width": 0.302174412680329,
+     "n_clipped": 0,
+     "max_weight": NaN,
+     "verdict": "RECOVERS_ATE"
+    },
+    "regression": {
+     "mean_estimate": -0.1496758404538773,
+     "bias": 0.00032415954612269315,
+     "rmse": 0.05207471896656838,
+     "coverage_95": 0.945,
+     "mean_ci_width": 0.19796670390932836,
+     "n_clipped": 0,
+     "max_weight": NaN,
+     "verdict": "RECOVERS_ATE"
+    },
+    "ipw": {
+     "mean_estimate": -0.14946804352519724,
+     "bias": 0.0005319564748027528,
+     "rmse": 0.05229797824470222,
+     "coverage_95": 0.99,
+     "mean_ci_width": 0.30301608934588314,
+     "n_clipped": 0,
+     "max_weight": 3.8596468371109287,
+     "verdict": "RECOVERS_ATE"
+    },
+    "aipw": {
+     "mean_estimate": -0.14942660405083213,
+     "bias": 0.0005733959491678597,
+     "rmse": 0.05217474976755839,
+     "coverage_95": 0.94,
+     "mean_ci_width": 0.1970739439633869,
+     "n_clipped": 0,
+     "max_weight": 3.8596468371109287,
+     "verdict": "RECOVERS_ATE"
+    }
+   }
+  },
+  {
+   "id": "confounded_linear",
+   "description": "Treatment assigned by a logistic rule in X1/X2; outcome linear in X. Naive is confounded; adjustment should recover the effect.",
+   "propensity": "observed",
+   "outcome": "linear",
+   "tau": -0.15,
+   "n": 400,
+   "sample_oracle_ate": -0.14990524193767982,
+   "estimators": {
+    "naive": {
+     "mean_estimate": 0.4099632001998376,
+     "bias": 0.5599632001998376,
+     "rmse": 0.5649142295951248,
+     "coverage_95": 0.0,
+     "mean_ci_width": 0.2863978662120925,
+     "n_clipped": 0,
+     "max_weight": NaN,
+     "verdict": "BIASED"
+    },
+    "regression": {
+     "mean_estimate": -0.1634336439953274,
+     "bias": -0.013433643995327399,
+     "rmse": 0.05697890471848937,
+     "coverage_95": 0.95,
+     "mean_ci_width": 0.2268163427785984,
+     "n_clipped": 0,
+     "max_weight": NaN,
+     "verdict": "RECOVERS_ATE"
+    },
+    "ipw": {
+     "mean_estimate": -0.14469061878833117,
+     "bias": 0.005309381211668823,
+     "rmse": 0.08899492617507718,
+     "coverage_95": 0.99,
+     "mean_ci_width": 0.4547671932667425,
+     "n_clipped": 92,
+     "max_weight": 81.78508889505036,
+     "verdict": "RECOVERS_ATE"
+    },
+    "aipw": {
+     "mean_estimate": -0.15286944265571184,
+     "bias": -0.0028694426557118458,
+     "rmse": 0.06917425841739251,
+     "coverage_95": 0.95,
+     "mean_ci_width": 0.25718474720413986,
+     "n_clipped": 92,
+     "max_weight": 81.78508889505036,
+     "verdict": "RECOVERS_ATE"
+    }
+   }
+  },
+  {
+   "id": "confounded_nonlinear",
+   "description": "Same assignment, but the outcome carries X1^2 and X1*X2 terms. A linear outcome model is misspecified; IPW and AIPW should survive on the correct propensity, regression adjustment should not.",
+   "propensity": "observed",
+   "outcome": "nonlinear",
+   "tau": -0.15,
+   "n": 400,
+   "sample_oracle_ate": -0.1500024274658227,
+   "estimators": {
+    "naive": {
+     "mean_estimate": 0.39863997206599266,
+     "bias": 0.5486399720659927,
+     "rmse": 0.5574114012743985,
+     "coverage_95": 0.0,
+     "mean_ci_width": 0.3788998437536212,
+     "n_clipped": 0,
+     "max_weight": NaN,
+     "verdict": "BIASED"
+    },
+    "regression": {
+     "mean_estimate": -0.18576313748619477,
+     "bias": -0.03576313748619478,
+     "rmse": 0.09846784644954772,
+     "coverage_95": 0.945,
+     "mean_ci_width": 0.374004668737116,
+     "n_clipped": 0,
+     "max_weight": NaN,
+     "verdict": "BIASED"
+    },
+    "ipw": {
+     "mean_estimate": -0.13806818453943367,
+     "bias": 0.01193181546056632,
+     "rmse": 0.1352841682308734,
+     "coverage_95": 0.955,
+     "mean_ci_width": 0.5747846768694024,
+     "n_clipped": 88,
+     "max_weight": 91.10486408084363,
+     "verdict": "RECOVERS_ATE"
+    },
+    "aipw": {
+     "mean_estimate": -0.1366457548660216,
+     "bias": 0.013354245133978399,
+     "rmse": 0.1525571641783498,
+     "coverage_95": 0.93,
+     "mean_ci_width": 0.5308082995072677,
+     "n_clipped": 88,
+     "max_weight": 91.10486408084363,
+     "verdict": "RECOVERS_ATE"
+    }
+   }
+  },
+  {
+   "id": "near_positivity",
+   "description": "Assignment almost determined by X (coefficients 3.0/-2.2). The estimand is unchanged but overlap nearly fails; this is a stress arm, not a validity claim.",
+   "propensity": "near_positivity",
+   "outcome": "linear",
+   "tau": -0.15,
+   "n": 400,
+   "sample_oracle_ate": -0.1500123369840021,
+   "estimators": {
+    "naive": {
+     "mean_estimate": 0.6905396937561872,
+     "bias": 0.8405396937561872,
+     "rmse": 0.8429406599858925,
+     "coverage_95": 0.0,
+     "mean_ci_width": 0.2582674481737184,
+     "n_clipped": 0,
+     "max_weight": NaN,
+     "verdict": "BIASED"
+    },
+    "regression": {
+     "mean_estimate": -0.18995309956924403,
+     "bias": -0.03995309956924403,
+     "rmse": 0.08052192804285789,
+     "coverage_95": 0.92,
+     "mean_ci_width": 0.2840317725895087,
+     "n_clipped": 0,
+     "max_weight": NaN,
+     "verdict": "BIASED"
+    },
+    "ipw": {
+     "mean_estimate": 0.05461962546464767,
+     "bias": 0.20461962546464768,
+     "rmse": 0.2542745865067406,
+     "coverage_95": 0.66,
+     "mean_ci_width": 0.6315616811626427,
+     "n_clipped": 18367,
+     "max_weight": 100.0,
+     "verdict": "BIASED"
+    },
+    "aipw": {
+     "mean_estimate": -0.1659476386891717,
+     "bias": -0.015947638689171706,
+     "rmse": 0.1197707738635703,
+     "coverage_95": 0.9,
+     "mean_ci_width": 0.4061876208965052,
+     "n_clipped": 18367,
+     "max_weight": 100.0,
+     "verdict": "RECOVERS_ATE"
+    }
+   }
+  },
+  {
+   "id": "unmeasured_confounding",
+   "description": "A hidden U drives both assignment and outcome and is absent from X. Negative control: every estimator must be biased here.",
+   "propensity": "unmeasured",
+   "outcome": "linear",
+   "tau": -0.15,
+   "n": 400,
+   "sample_oracle_ate": -0.14957495565426027,
+   "estimators": {
+    "naive": {
+     "mean_estimate": 0.7519695453273232,
+     "bias": 0.9019695453273232,
+     "rmse": 0.9062505989900259,
+     "coverage_95": 0.0,
+     "mean_ci_width": 0.34861641343646865,
+     "n_clipped": 0,
+     "max_weight": NaN,
+     "verdict": "BIASED"
+    },
+    "regression": {
+     "mean_estimate": 0.30116603383428325,
+     "bias": 0.4511660338342832,
+     "rmse": 0.4588237166384761,
+     "coverage_95": 0.0,
+     "mean_ci_width": 0.33534243460513274,
+     "n_clipped": 0,
+     "max_weight": NaN,
+     "verdict": "BIASED"
+    },
+    "ipw": {
+     "mean_estimate": 0.3264519426038456,
+     "bias": 0.4764519426038456,
+     "rmse": 0.4879731115727549,
+     "coverage_95": 0.06,
+     "mean_ci_width": 0.4581541199357075,
+     "n_clipped": 25,
+     "max_weight": 61.63274595633598,
+     "verdict": "BIASED"
+    },
+    "aipw": {
+     "mean_estimate": 0.319136520034389,
+     "bias": 0.469136520034389,
+     "rmse": 0.4786692235062363,
+     "coverage_95": 0.0,
+     "mean_ci_width": 0.3577145760686672,
+     "n_clipped": 25,
+     "max_weight": 61.63274595633598,
+     "verdict": "BIASED"
+    }
+   }
+  }
+ ],
+ "estimand": "sample-average treatment effect E[Y(1) - Y(0)] on the simulated target population, negative = lower burden on treatment",
+ "what_this_does_not_establish": [
+  "that any treatment works: the outcomes are generated by this module",
+  "that the simulator's biology is correct: the benchmark tests an estimator, not the model of cancer",
+  "that unmeasured confounding is detectable in real data: the negative control shows the failure only because the hidden variable was generated, not because any diagnostic found it",
+  "that a recovery transfers to patients: the propensity and outcome models are correctly specified by construction in the valid scenarios",
+  "that a valid estimate implies a safe or beneficial treatment: effect estimation and clinical usefulness are separate claims"
+ ]
+}

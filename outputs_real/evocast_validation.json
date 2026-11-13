@@ -1,0 +1,3258 @@
+{
+ "evidence_kind": "synthetic",
+ "data_linkage_verified": false,
+ "clinical_benefit": "UNKNOWN",
+ "levels_implemented": [
+  1,
+  2,
+  3
+ ],
+ "levels_not_implemented": {
+  "level4_external_hospital_validation": "requires governed multi-site patient cohorts with different sequencing platforms; none are reachable from this repository",
+  "level5_historical_treatment_comparison": "requires real treatment and outcome records with documented provenance; the linkage audit found none that link all five components",
+  "level6_prospective_silent_testing": "requires consecutive real patients, ethics approval and a clinical sponsor",
+  "level7_controlled_clinical_evaluation": "requires a prospective comparative trial with regulatory oversight; an in-silico optimum is not a treatment recommendation"
+ },
+ "level1": {
+  "level": 1,
+  "evidence_kind": "synthetic",
+  "clinical_benefit": "UNKNOWN",
+  "checks": [
+   {
+    "name": "pure_birth_matches_exponential",
+    "passed": true,
+    "detail": {
+     "expected": 201.37527074704767,
+     "observed": 214.0,
+     "tolerance": 0.3
+    }
+   },
+   {
+    "name": "logistic_equilibrium",
+    "passed": true,
+    "detail": {
+     "predicted": 285.7142857142857,
+     "mean_observed": 285.0,
+     "tolerance": 0.2
+    }
+   },
+   {
+    "name": "higher_kill_lowers_sensitive_burden",
+    "passed": true,
+    "detail": {
+     "sensitive_at_low_kill": 0.6666666666666666,
+     "sensitive_at_high_kill": 0.0
+    }
+   },
+   {
+    "name": "competitive_release_present",
+    "passed": true,
+    "detail": {
+     "total_at_low_kill": 237.5,
+     "total_at_high_kill": 239.5,
+     "interpretation": "more kill does not lower total burden because resistant cells are released; this is the mechanism adaptive dosing is meant to manage"
+    }
+   },
+   {
+    "name": "replicator_matches_logistic_closed_form",
+    "passed": true,
+    "detail": {
+     "analytic": 252.45859006937854,
+     "replicator": 252.3198201473127,
+     "horizon_days": 60.00999999999663
+    }
+   },
+   {
+    "name": "propensities_non_negative",
+    "passed": true,
+    "detail": {
+     "max_abs_propensity": 17.536555904307566
+    }
+   }
+  ],
+  "passed": true
+ },
+ "level2": {
+  "level": 2,
+  "evidence_kind": "synthetic",
+  "clinical_benefit": "UNKNOWN",
+  "truth_hidden_from_estimator": true,
+  "scenarios": 6,
+  "seed": 0,
+  "assay": {
+   "depth": 800.0,
+   "purity": 0.7,
+   "normal_contamination": 0.1,
+   "shedding_cv": 0.0,
+   "dropout": 0.0,
+   "jitter_days": 0.0,
+   "detection_limit": 2.0,
+   "tumour_content": 0.63
+  },
+  "median_mae": 0.0011627498717475154,
+  "median_js_bits": 0.41672497097604455,
+  "median_coverage": 0.95825,
+  "max_mae": 0.0011962781499894515,
+  "rows": [
+   {
+    "scenario": 0,
+    "mae": 0.0011402021578389085,
+    "js_bits": 0.4100505780358216,
+    "coverage": 0.9586666666666667,
+    "missing_fraction": 0.0
+   },
+   {
+    "scenario": 1,
+    "mae": 0.0011962781499894515,
+    "js_bits": 0.4347748890014323,
+    "coverage": 0.9568333333333333,
+    "missing_fraction": 0.0
+   },
+   {
+    "scenario": 2,
+    "mae": 0.0011578482719902887,
+    "js_bits": 0.41001674461433407,
+    "coverage": 0.9578333333333333,
+    "missing_fraction": 0.0
+   },
+   {
+    "scenario": 3,
+    "mae": 0.0011818602302891875,
+    "js_bits": 0.4283056770254234,
+    "coverage": 0.9546666666666667,
+    "missing_fraction": 0.0
+   },
+   {
+    "scenario": 4,
+    "mae": 0.001151683950659423,
+    "js_bits": 0.41113770913211284,
+    "coverage": 0.9588333333333333,
+    "missing_fraction": 0.0
+   },
+   {
+    "scenario": 5,
+    "mae": 0.001167651471504742,
+    "js_bits": 0.4223122328199762,
+    "coverage": 0.9595,
+    "missing_fraction": 0.0
+   }
+  ]
+ },
+ "level3": {
+  "level": 3,
+  "evidence_kind": "synthetic",
+  "clinical_benefit": "UNKNOWN",
+  "protocol": "predict from past draws only, lock, then reveal and score; pooled over independent patients",
+  "target": "total tumour-derived VAF, aggregated over sub-clones",
+  "score": {
+   "abstain": false,
+   "mae": 0.05344724448227414,
+   "rmse": 0.055783881506939706,
+   "coverage": 1.0,
+   "mean_interval_width": 0.27802008793748534,
+   "n_patients": 9,
+   "n_forecasts": 18,
+   "by_horizon": {
+    "120d": {
+     "mae": 0.03866168391725666,
+     "coverage": 1.0
+    },
+    "150d": {
+     "mae": 0.06823280504729161,
+     "coverage": 1.0
+    }
+   }
+  },
+  "n_patients_requested": 12,
+  "per_clone_abstained_patients": 12,
+  "per_clone_note": "per-clone forecasts abstain because individual sub-clones contribute less than one expected read per draw; the aggregate is the identifiable quantity",
+  "locked_predictions": [
+   {
+    "abstain": false,
+    "days": [
+     120.0,
+     150.0
+    ],
+    "mean": [
+     [
+      0.3964175722603901,
+      0.48845152678624776
+     ]
+    ],
+    "lower": [
+     [
+      0.2991111172753751,
+      0.3456668562652442
+     ]
+    ],
+    "upper": [
+     [
+      0.5026762899430928,
+      0.6331459613561798
+     ]
+    ],
+    "mean_half_width_logit": 0.5115293914641916,
+    "interval_config": {
+     "method": "quasi_binomial_glm",
+     "sigma_floor": 0.1,
+     "multiplier": 4.303,
+     "multiplier_kind": "student_t",
+     "informative_limit_logit": 1.0,
+     "median_dispersion": 1.0
+    },
+    "n_past_draws": 4,
+    "clones": [
+     0
+    ],
+    "n_clones": 1,
+    "n_excluded_unidentifiable": 0,
+    "n_excluded_imprecise": 0
+   },
+   {
+    "abstain": false,
+    "days": [
+     120.0,
+     150.0
+    ],
+    "mean": [
+     [
+      0.45674358229458273,
+      0.5676153574289372
+     ]
+    ],
+    "lower": [
+     [
+      0.35537218196032616,
+      0.42324826166669355
+     ]
+    ],
+    "upper": [
+     [
+      0.5618291524548132,
+      0.7013447915344361
+     ]
+    ],
+    "mean_half_width_logit": 0.5018148129901596,
+    "interval_config": {
+     "method": "quasi_binomial_glm",
+     "sigma_floor": 0.1,
+     "multiplier": 4.303,
+     "multiplier_kind": "student_t",
+     "informative_limit_logit": 1.0,
+     "median_dispersion": 1.0
+    },
+    "n_past_draws": 4,
+    "clones": [
+     0
+    ],
+    "n_clones": 1,
+    "n_excluded_unidentifiable": 0,
+    "n_excluded_imprecise": 0
+   },
+   {
+    "abstain": false,
+    "days": [
+     120.0,
+     150.0
+    ],
+    "mean": [
+     [
+      0.41043268545124506,
+      0.5033935666144541
+     ]
+    ],
+    "lower": [
+     [
+      0.3126048500845345,
+      0.3610836908611012
+     ]
+    ],
+    "upper": [
+     [
+      0.5158984980315061,
+      0.6451557184470882
+     ]
+    ],
+    "mean_half_width_logit": 0.5050152967079544,
+    "interval_config": {
+     "method": "quasi_binomial_glm",
+     "sigma_floor": 0.1,
+     "multiplier": 4.303,
+     "multiplier_kind": "student_t",
+     "informative_limit_logit": 1.0,
+     "median_dispersion": 1.0
+    },
+    "n_past_draws": 4,
+    "clones": [
+     0
+    ],
+    "n_clones": 1,
+    "n_excluded_unidentifiable": 0,
+    "n_excluded_imprecise": 0
+   },
+   {
+    "abstain": false,
+    "days": [
+     120.0,
+     150.0
+    ],
+    "mean": [
+     [
+      0.44473399598728375,
+      0.553579338806392
+     ]
+    ],
+    "lower": [
+     [
+      0.34374184971451305,
+      0.40853278091216644
+     ]
+    ],
+    "upper": [
+     [
+      0.5505074988618143,
+      0.6900431162675025
+     ]
+    ],
+    "mean_half_width_logit": 0.5049349212818424,
+    "interval_config": {
+     "method": "quasi_binomial_glm",
+     "sigma_floor": 0.1,
+     "multiplier": 4.303,
+     "multiplier_kind": "student_t",
+     "informative_limit_logit": 1.0,
+     "median_dispersion": 1.0
+    },
+    "n_past_draws": 4,
+    "clones": [
+     0
+    ],
+    "n_clones": 1,
+    "n_excluded_unidentifiable": 0,
+    "n_excluded_imprecise": 0
+   },
+   {
+    "abstain": false,
+    "days": [
+     120.0,
+     150.0
+    ],
+    "mean": [
+     [
+      0.4027290280000191,
+      0.48502111312745605
+     ]
+    ],
+    "lower": [
+     [
+      0.3068137973942576,
+      0.34627194425065594
+     ]
+    ],
+    "upper": [
+     [
+      0.5067105247869094,
+      0.626118337345936
+     ]
+    ],
+    "mean_half_width_logit": 0.4982420982875798,
+    "interval_config": {
+     "method": "quasi_binomial_glm",
+     "sigma_floor": 0.1,
+     "multiplier": 4.303,
+     "multiplier_kind": "student_t",
+     "informative_limit_logit": 1.0,
+     "median_dispersion": 1.0
+    },
+    "n_past_draws": 4,
+    "clones": [
+     0
+    ],
+    "n_clones": 1,
+    "n_excluded_unidentifiable": 0,
+    "n_excluded_imprecise": 0
+   },
+   {
+    "abstain": true,
+    "reason": "no clone has a forecast interval narrower than 1 logit units; nothing here is predictable",
+    "n_excluded_imprecise": 1
+   },
+   {
+    "abstain": false,
+    "days": [
+     120.0,
+     150.0
+    ],
+    "mean": [
+     [
+      0.37362338518861166,
+      0.4571948147073755
+     ]
+    ],
+    "lower": [
+     [
+      0.2270583861467925,
+      0.24185351078481498
+     ]
+    ],
+    "upper": [
+     [
+      0.5477513481180053,
+      0.6898167280831845
+     ]
+    ],
+    "mean_half_width_logit": 0.839598163835519,
+    "interval_config": {
+     "method": "quasi_binomial_glm",
+     "sigma_floor": 0.1,
+     "multiplier": 4.303,
+     "multiplier_kind": "student_t",
+     "informative_limit_logit": 1.0,
+     "median_dispersion": 2.6508392161344276
+    },
+    "n_past_draws": 4,
+    "clones": [
+     0
+    ],
+    "n_clones": 1,
+    "n_excluded_unidentifiable": 0,
+    "n_excluded_imprecise": 0
+   },
+   {
+    "abstain": true,
+    "reason": "no clone has a forecast interval narrower than 1 logit units; nothing here is predictable",
+    "n_excluded_imprecise": 1
+   },
+   {
+    "abstain": false,
+    "days": [
+     120.0,
+     150.0
+    ],
+    "mean": [
+     [
+      0.4485867854712165,
+      0.5632309189501256
+     ]
+    ],
+    "lower": [
+     [
+      0.3245553807441091,
+      0.38393084220784623
+     ]
+    ],
+    "upper": [
+     [
+      0.5793609014771133,
+      0.7273991881335621
+     ]
+    ],
+    "mean_half_width_logit": 0.6268572685713345,
+    "interval_config": {
+     "method": "quasi_binomial_glm",
+     "sigma_floor": 0.1,
+     "multiplier": 4.303,
+     "multiplier_kind": "student_t",
+     "informative_limit_logit": 1.0,
+     "median_dispersion": 1.5146177486974048
+    },
+    "n_past_draws": 4,
+    "clones": [
+     0
+    ],
+    "n_clones": 1,
+    "n_excluded_unidentifiable": 0,
+    "n_excluded_imprecise": 0
+   },
+   {
+    "abstain": true,
+    "reason": "no clone has a forecast interval narrower than 1 logit units; nothing here is predictable",
+    "n_excluded_imprecise": 1
+   },
+   {
+    "abstain": false,
+    "days": [
+     120.0,
+     150.0
+    ],
+    "mean": [
+     [
+      0.3707419206838912,
+      0.4419504256500261
+     ]
+    ],
+    "lower": [
+     [
+      0.27777568580254064,
+      0.30677269897073417
+     ]
+    ],
+    "upper": [
+     [
+      0.47438526951362875,
+      0.5863145923637006
+     ]
+    ],
+    "mean_half_width_logit": 0.5042436827212997,
+    "interval_config": {
+     "method": "quasi_binomial_glm",
+     "sigma_floor": 0.1,
+     "multiplier": 4.303,
+     "multiplier_kind": "student_t",
+     "informative_limit_logit": 1.0,
+     "median_dispersion": 1.0
+    },
+    "n_past_draws": 4,
+    "clones": [
+     0
+    ],
+    "n_clones": 1,
+    "n_excluded_unidentifiable": 0,
+    "n_excluded_imprecise": 0
+   },
+   {
+    "abstain": false,
+    "days": [
+     120.0,
+     150.0
+    ],
+    "mean": [
+     [
+      0.42267681166307564,
+      0.5226581833546097
+     ]
+    ],
+    "lower": [
+     [
+      0.2756291815459864,
+      0.30808840915128244
+     ]
+    ],
+    "upper": [
+     [
+      0.5848361023636754,
+      0.7291789895315617
+     ]
+    ],
+    "mean_half_width_logit": 0.7771094494285823,
+    "interval_config": {
+     "method": "quasi_binomial_glm",
+     "sigma_floor": 0.1,
+     "multiplier": 4.303,
+     "multiplier_kind": "student_t",
+     "informative_limit_logit": 1.0,
+     "median_dispersion": 2.357556259636131
+    },
+    "n_past_draws": 4,
+    "clones": [
+     0
+    ],
+    "n_clones": 1,
+    "n_excluded_unidentifiable": 0,
+    "n_excluded_imprecise": 0
+   }
+  ],
+  "train_on_test_answers": false,
+  "seed": 0
+ },
+ "hierarchical_comparison": {
+  "evidence_kind": "synthetic",
+  "clinical_benefit": "UNKNOWN",
+  "protocol": "patient-level split; prior estimated on training patients only",
+  "n_train": 12,
+  "n_test": 12,
+  "prior": {
+   "mu": 0.012272329635875141,
+   "tau2": 1e-08,
+   "n_train": 12
+  },
+  "hierarchical": {
+   "mae": 0.03848813408875753,
+   "coverage": 0.041666666666666664,
+   "width": 0.004145604741144189
+  },
+  "unpooled": {
+   "mae": 0.060537881518950176,
+   "coverage": 0.9583333333333334,
+   "width": 0.3274302001778611
+  },
+  "width_ratio": 0.012661033523762572,
+  "coverage_gain": -0.9166666666666667,
+  "adopted": "unpooled",
+  "decision": "POOLING_REJECTED_COVERAGE_COLLAPSE",
+  "decision_reason": "accept only if coverage is within 0.05 of the unpooled model AND width is lower; width alone is not evidence of a better forecast",
+  "failure_analysis": "the prior slope is estimated on days 0-90 and extrapolated to day 150; the aggregate VAF trajectory is curved on the logit scale, so the prior is biased and the shrunken intervals no longer contain the truth",
+  "rows": [
+   {
+    "patient": 1,
+    "unpooled": {
+     "mae": 0.10267947004353853,
+     "coverage": 1.0,
+     "width": 0.2422767500604469
+    },
+    "hierarchical": {
+     "mae": 0.04559890768198252,
+     "coverage": 0.0,
+     "width": 2.1162765503068837e-06
+    }
+   },
+   {
+    "patient": 3,
+    "unpooled": {
+     "mae": 0.08965666758560087,
+     "coverage": 1.0,
+     "width": 0.2441379921266151
+    },
+    "hierarchical": {
+     "mae": 0.038848802679537525,
+     "coverage": 0.0,
+     "width": 2.1107672933395882e-06
+    }
+   },
+   {
+    "patient": 5,
+    "unpooled": {
+     "mae": 0.04909613516215386,
+     "coverage": 1.0,
+     "width": 0.5597295805650117
+    },
+    "hierarchical": {
+     "mae": 0.05154209179411132,
+     "coverage": 0.0,
+     "width": 0.019512134217296112
+    }
+   },
+   {
+    "patient": 7,
+    "unpooled": {
+     "mae": 0.043121888654757384,
+     "coverage": 1.0,
+     "width": 0.42168253783627363
+    },
+    "hierarchical": {
+     "mae": 0.04070802185597025,
+     "coverage": 0.0,
+     "width": 2.1123991406080123e-06
+    }
+   },
+   {
+    "patient": 9,
+    "unpooled": {
+     "mae": 0.012255306544476319,
+     "coverage": 1.0,
+     "width": 0.46609582486813333
+    },
+    "hierarchical": {
+     "mae": 0.018059735598960125,
+     "coverage": 0.0,
+     "width": 2.088974684455458e-06
+    }
+   },
+   {
+    "patient": 11,
+    "unpooled": {
+     "mae": 0.0631674977274719,
+     "coverage": 1.0,
+     "width": 0.365148750238956
+    },
+    "hierarchical": {
+     "mae": 0.03782800559998464,
+     "coverage": 0.0,
+     "width": 2.1098949531117572e-06
+    }
+   },
+   {
+    "patient": 13,
+    "unpooled": {
+     "mae": 0.11818700196448836,
+     "coverage": 0.5,
+     "width": 0.24174385920441838
+    },
+    "hierarchical": {
+     "mae": 0.041912263543760486,
+     "coverage": 0.0,
+     "width": 2.1133473682988235e-06
+    }
+   },
+   {
+    "patient": 15,
+    "unpooled": {
+     "mae": 0.055158475294474985,
+     "coverage": 1.0,
+     "width": 0.24773594999812018
+    },
+    "hierarchical": {
+     "mae": 0.02175183145914819,
+     "coverage": 0.0,
+     "width": 2.0933621328322882e-06
+    }
+   },
+   {
+    "patient": 17,
+    "unpooled": {
+     "mae": 0.023206471016765262,
+     "coverage": 1.0,
+     "width": 0.24255621413354336
+    },
+    "hierarchical": {
+     "mae": 0.04038655239729949,
+     "coverage": 0.0,
+     "width": 0.012722136582848986
+    }
+   },
+   {
+    "patient": 19,
+    "unpooled": {
+     "mae": 0.09694429702376237,
+     "coverage": 1.0,
+     "width": 0.29032412558434173
+    },
+    "hierarchical": {
+     "mae": 0.055032553418863456,
+     "coverage": 0.0,
+     "width": 2.122711580343495e-06
+    }
+   },
+   {
+    "patient": 21,
+    "unpooled": {
+     "mae": 0.06386350424334605,
+     "coverage": 1.0,
+     "width": 0.24777660810089264
+    },
+    "hierarchical": {
+     "mae": 0.054668943886435145,
+     "coverage": 0.0,
+     "width": 0.006585346879567272
+    }
+   },
+   {
+    "patient": 23,
+    "unpooled": {
+     "mae": 0.009117862966566137,
+     "coverage": 1.0,
+     "width": 0.35995420941758083
+    },
+    "hierarchical": {
+     "mae": 0.015519899149037175,
+     "coverage": 0.5,
+     "width": 0.010910771480314607
+    }
+   }
+  ],
+  "train_test_patient_level_disjoint": true
+ },
+ "mechanistic_comparison": {
+  "evidence_kind": "synthetic",
+  "clinical_benefit": "UNKNOWN",
+  "protocol": "patient-level split; three forecast models on identical test patients",
+  "n_train": 12,
+  "n_test": 12,
+  "r_prior": {
+   "mu": 0.020148350083752094,
+   "tau2": 0.0001262210102883316,
+   "n_train": 12
+  },
+  "arms": {
+   "linear_logit": {
+    "mae": 0.060537881518950176,
+    "coverage": 0.9583333333333334,
+    "width": 0.3274302001778611
+   },
+   "logistic": {
+    "mae": 0.10149988304211804,
+    "coverage": 0.75,
+    "width": 0.42631329139666413
+   },
+   "logistic_pooled": {
+    "mae": 0.11172865578698558,
+    "coverage": 0.75,
+    "width": 0.4162691355642904
+   }
+  },
+  "adopted": "linear_logit",
+  "decision": "ADOPT_LINEAR_LOGIT",
+  "decision_rule": "among arms with coverage >= 0.70 and within 0.05 of the best coverage, take the lowest MAE; width alone cannot win",
+  "rows": [
+   {
+    "patient": 1,
+    "linear_logit": {
+     "mae": 0.10267947004353853,
+     "coverage": 1.0,
+     "width": 0.2422767500604469
+    },
+    "logistic": {
+     "mae": 0.1441260706000496,
+     "coverage": 1.0,
+     "width": 0.8420389816856026
+    },
+    "logistic_pooled": {
+     "mae": 0.1562004013113328,
+     "coverage": 1.0,
+     "width": 0.8305563767869704
+    }
+   },
+   {
+    "patient": 3,
+    "linear_logit": {
+     "mae": 0.08965666758560087,
+     "coverage": 1.0,
+     "width": 0.2441379921266151
+    },
+    "logistic": {
+     "mae": 0.39136274274793637,
+     "coverage": 1.0,
+     "width": 1.0
+    },
+    "logistic_pooled": {
+     "mae": 0.4438833715147805,
+     "coverage": 1.0,
+     "width": 1.0
+    }
+   },
+   {
+    "patient": 5,
+    "linear_logit": {
+     "mae": 0.04909613516215386,
+     "coverage": 1.0,
+     "width": 0.5597295805650117
+    },
+    "logistic": {
+     "mae": 0.10127078947289386,
+     "coverage": 0.0,
+     "width": 0.07129037084589551
+    },
+    "logistic_pooled": {
+     "mae": 0.1017448266572282,
+     "coverage": 0.0,
+     "width": 0.07143892027382076
+    }
+   },
+   {
+    "patient": 7,
+    "linear_logit": {
+     "mae": 0.043121888654757384,
+     "coverage": 1.0,
+     "width": 0.42168253783627363
+    },
+    "logistic": {
+     "mae": 0.08273276452444087,
+     "coverage": 0.5,
+     "width": 0.14893359475141738
+    },
+    "logistic_pooled": {
+     "mae": 0.08647865242935535,
+     "coverage": 0.5,
+     "width": 0.15510099905485258
+    }
+   },
+   {
+    "patient": 9,
+    "linear_logit": {
+     "mae": 0.012255306544476319,
+     "coverage": 1.0,
+     "width": 0.46609582486813333
+    },
+    "logistic": {
+     "mae": 0.1070897022619027,
+     "coverage": 0.5,
+     "width": 0.2473398229944586
+    },
+    "logistic_pooled": {
+     "mae": 0.11531740540013963,
+     "coverage": 0.5,
+     "width": 0.26326947296530384
+    }
+   },
+   {
+    "patient": 11,
+    "linear_logit": {
+     "mae": 0.0631674977274719,
+     "coverage": 1.0,
+     "width": 0.365148750238956
+    },
+    "logistic": {
+     "mae": 0.05158888887730312,
+     "coverage": 1.0,
+     "width": 0.25455583651406766
+    },
+    "logistic_pooled": {
+     "mae": 0.05624478531904975,
+     "coverage": 1.0,
+     "width": 0.2532433809830501
+    }
+   },
+   {
+    "patient": 13,
+    "linear_logit": {
+     "mae": 0.11818700196448836,
+     "coverage": 0.5,
+     "width": 0.24174385920441838
+    },
+    "logistic": {
+     "mae": 0.053458307805698546,
+     "coverage": 1.0,
+     "width": 0.6344446348760977
+    },
+    "logistic_pooled": {
+     "mae": 0.05629919942642672,
+     "coverage": 1.0,
+     "width": 0.58493515268986
+    }
+   },
+   {
+    "patient": 15,
+    "linear_logit": {
+     "mae": 0.055158475294474985,
+     "coverage": 1.0,
+     "width": 0.24773594999812018
+    },
+    "logistic": {
+     "mae": 0.038879199287613464,
+     "coverage": 1.0,
+     "width": 0.1546021119900156
+    },
+    "logistic_pooled": {
+     "mae": 0.03989582858346194,
+     "coverage": 1.0,
+     "width": 0.1530153337633705
+    }
+   },
+   {
+    "patient": 17,
+    "linear_logit": {
+     "mae": 0.023206471016765262,
+     "coverage": 1.0,
+     "width": 0.24255621413354336
+    },
+    "logistic": {
+     "mae": 0.05552024634983832,
+     "coverage": 1.0,
+     "width": 0.19597387807195427
+    },
+    "logistic_pooled": {
+     "mae": 0.05626954620059574,
+     "coverage": 1.0,
+     "width": 0.18786135091420214
+    }
+   },
+   {
+    "patient": 19,
+    "linear_logit": {
+     "mae": 0.09694429702376237,
+     "coverage": 1.0,
+     "width": 0.29032412558434173
+    },
+    "logistic": {
+     "mae": 0.06318219818933338,
+     "coverage": 1.0,
+     "width": 1.0
+    },
+    "logistic_pooled": {
+     "mae": 0.09893728224381174,
+     "coverage": 1.0,
+     "width": 1.0
+    }
+   },
+   {
+    "patient": 21,
+    "linear_logit": {
+     "mae": 0.06386350424334605,
+     "coverage": 1.0,
+     "width": 0.24777660810089264
+    },
+    "logistic": {
+     "mae": 0.011436582380968813,
+     "coverage": 1.0,
+     "width": 0.5243074411955728
+    },
+    "logistic_pooled": {
+     "mae": 0.011695036699878453,
+     "coverage": 1.0,
+     "width": 0.4532487488445359
+    }
+   },
+   {
+    "patient": 23,
+    "linear_logit": {
+     "mae": 0.009117862966566137,
+     "coverage": 1.0,
+     "width": 0.35995420941758083
+    },
+    "logistic": {
+     "mae": 0.11735110400743759,
+     "coverage": 0.0,
+     "width": 0.042272823834887896
+    },
+    "logistic_pooled": {
+     "mae": 0.11777753365776608,
+     "coverage": 0.0,
+     "width": 0.042559890495519115
+    }
+   }
+  ],
+  "train_test_patient_level_disjoint": true
+ },
+ "biology_stress": {
+  "evidence_kind": "synthetic",
+  "clinical_benefit": "UNKNOWN",
+  "note": "no training is involved; this is a robustness sweep of the incumbent model across growth laws it was not validated on",
+  "threshold": 0.7,
+  "rows": [
+   {
+    "scenario": "linear_ramp",
+    "depth": 800,
+    "n_patients": 12,
+    "coverage": 1.0,
+    "mae": 0.04879154434231655,
+    "width": 0.3291407277372302,
+    "passed": true
+   },
+   {
+    "scenario": "linear_ramp",
+    "depth": 2000,
+    "n_patients": 12,
+    "coverage": 0.9583333333333334,
+    "mae": 0.04824935973600857,
+    "width": 0.2674036611282049,
+    "passed": true
+   },
+   {
+    "scenario": "exponential",
+    "depth": 800,
+    "n_patients": 12,
+    "coverage": 1.0,
+    "mae": 0.04358440714826403,
+    "width": 0.2762488733990645,
+    "passed": true
+   },
+   {
+    "scenario": "exponential",
+    "depth": 2000,
+    "n_patients": 12,
+    "coverage": 1.0,
+    "mae": 0.03408482278081467,
+    "width": 0.20368886526932298,
+    "passed": true
+   },
+   {
+    "scenario": "logistic",
+    "depth": 800,
+    "n_patients": 12,
+    "coverage": 0.7916666666666666,
+    "mae": 0.166729499454805,
+    "width": 0.38091021934746366,
+    "passed": true
+   },
+   {
+    "scenario": "logistic",
+    "depth": 2000,
+    "n_patients": 12,
+    "coverage": 0.6666666666666666,
+    "mae": 0.16624086929418694,
+    "width": 0.34507918448543723,
+    "passed": false
+   },
+   {
+    "scenario": "saturating",
+    "depth": 800,
+    "n_patients": 12,
+    "coverage": 1.0,
+    "mae": 0.18643676538011533,
+    "width": 0.6879805811515328,
+    "passed": true
+   },
+   {
+    "scenario": "saturating",
+    "depth": 2000,
+    "n_patients": 12,
+    "coverage": 1.0,
+    "mae": 0.1827326789620404,
+    "width": 0.5873813647309817,
+    "passed": true
+   },
+   {
+    "scenario": "slow_linear",
+    "depth": 800,
+    "n_patients": 12,
+    "coverage": 1.0,
+    "mae": 0.02627621143990587,
+    "width": 0.2819038561531814,
+    "passed": true
+   },
+   {
+    "scenario": "slow_linear",
+    "depth": 2000,
+    "n_patients": 12,
+    "coverage": 1.0,
+    "mae": 0.022148434527980418,
+    "width": 0.18104037398364703,
+    "passed": true
+   }
+  ],
+  "min_coverage": 0.6666666666666666,
+  "failures": [
+   {
+    "scenario": "logistic",
+    "depth": 2000,
+    "coverage": 0.6666666666666666
+   }
+  ],
+  "passed": false
+ },
+ "envelope_abstention": {
+  "evidence_kind": "synthetic",
+  "clinical_benefit": "UNKNOWN",
+  "in_envelope_scenarios": [
+   "linear_ramp",
+   "exponential",
+   "slow_linear"
+  ],
+  "out_of_envelope_scenarios": [
+   "logistic",
+   "saturating"
+  ],
+  "appropriate_abstention_rate": 0.5833333333333333,
+  "false_abstention_rate": 0.3888888888888889,
+  "rows": [
+   {
+    "scenario": "linear_ramp",
+    "depth": 800,
+    "in_envelope": true,
+    "n_patients": 12,
+    "abstention_rate": 0.5
+   },
+   {
+    "scenario": "linear_ramp",
+    "depth": 2000,
+    "in_envelope": true,
+    "n_patients": 12,
+    "abstention_rate": 0.4166666666666667
+   },
+   {
+    "scenario": "exponential",
+    "depth": 800,
+    "in_envelope": true,
+    "n_patients": 12,
+    "abstention_rate": 0.16666666666666666
+   },
+   {
+    "scenario": "exponential",
+    "depth": 2000,
+    "in_envelope": true,
+    "n_patients": 12,
+    "abstention_rate": 0.4166666666666667
+   },
+   {
+    "scenario": "logistic",
+    "depth": 800,
+    "in_envelope": false,
+    "n_patients": 12,
+    "abstention_rate": 0.6666666666666666
+   },
+   {
+    "scenario": "logistic",
+    "depth": 2000,
+    "in_envelope": false,
+    "n_patients": 12,
+    "abstention_rate": 0.4166666666666667
+   },
+   {
+    "scenario": "saturating",
+    "depth": 800,
+    "in_envelope": false,
+    "n_patients": 12,
+    "abstention_rate": 0.5
+   },
+   {
+    "scenario": "saturating",
+    "depth": 2000,
+    "in_envelope": false,
+    "n_patients": 12,
+    "abstention_rate": 0.75
+   },
+   {
+    "scenario": "slow_linear",
+    "depth": 800,
+    "in_envelope": true,
+    "n_patients": 12,
+    "abstention_rate": 0.3333333333333333
+   },
+   {
+    "scenario": "slow_linear",
+    "depth": 2000,
+    "in_envelope": true,
+    "n_patients": 12,
+    "abstention_rate": 0.5
+   }
+  ],
+  "thresholds": {
+   "min_appropriate": 0.75,
+   "max_false": 0.1
+  },
+  "passed": false,
+  "decision": "ENVELOPE_CHECK_UNUSABLE"
+ },
+ "model_average": {
+  "evidence_kind": "synthetic",
+  "clinical_benefit": "UNKNOWN",
+  "rule": "every scenario must reach the coverage floor WITHOUT paying more than 1.5x the single-model width",
+  "thresholds": {
+   "min_coverage": 0.7,
+   "max_width_ratio": 1.5
+  },
+  "rows": [
+   {
+    "scenario": "linear_ramp",
+    "depth": 800,
+    "n_patients": 12,
+    "single_coverage": 1.0,
+    "single_width": 0.3291407277372302,
+    "mixture_coverage": 0.875,
+    "mixture_width": 0.3554914611513025,
+    "width_ratio": 1.0800591698123407,
+    "mean_weights": {
+     "logit_linear": 0.12668860052788677,
+     "logistic": 0.5599819577766274,
+     "vaf_linear": 0.3133294416954859
+    },
+    "passed": true
+   },
+   {
+    "scenario": "linear_ramp",
+    "depth": 2000,
+    "n_patients": 12,
+    "single_coverage": 0.9583333333333334,
+    "single_width": 0.2674036611282049,
+    "mixture_coverage": 0.6666666666666666,
+    "mixture_width": 0.22112396933091208,
+    "width_ratio": 0.8269294758267938,
+    "mean_weights": {
+     "logit_linear": 0.09793991936757386,
+     "logistic": 0.7708371485147115,
+     "vaf_linear": 0.1312229321177145
+    },
+    "passed": false
+   },
+   {
+    "scenario": "exponential",
+    "depth": 800,
+    "n_patients": 12,
+    "single_coverage": 1.0,
+    "single_width": 0.2762488733990645,
+    "mixture_coverage": 0.75,
+    "mixture_width": 0.41703450616061927,
+    "width_ratio": 1.5096333281988745,
+    "mean_weights": {
+     "logit_linear": 0.2153523595695543,
+     "logistic": 0.570772185214787,
+     "vaf_linear": 0.21387545521565868
+    },
+    "passed": false
+   },
+   {
+    "scenario": "exponential",
+    "depth": 2000,
+    "n_patients": 12,
+    "single_coverage": 1.0,
+    "single_width": 0.20368886526932298,
+    "mixture_coverage": 0.875,
+    "mixture_width": 0.48424812421614466,
+    "width_ratio": 2.3773912411749096,
+    "mean_weights": {
+     "logit_linear": 0.12471275785369869,
+     "logistic": 0.6643149675382737,
+     "vaf_linear": 0.21097227460802762
+    },
+    "passed": false
+   },
+   {
+    "scenario": "logistic",
+    "depth": 800,
+    "n_patients": 12,
+    "single_coverage": 0.7916666666666666,
+    "single_width": 0.38091021934746366,
+    "mixture_coverage": 0.75,
+    "mixture_width": 0.33077865598463574,
+    "width_ratio": 0.8683900803483083,
+    "mean_weights": {
+     "logit_linear": 0.07350256212536077,
+     "logistic": 0.7451826545262622,
+     "vaf_linear": 0.18131478334837714
+    },
+    "passed": true
+   },
+   {
+    "scenario": "logistic",
+    "depth": 2000,
+    "n_patients": 12,
+    "single_coverage": 0.6666666666666666,
+    "single_width": 0.34507918448543723,
+    "mixture_coverage": 0.6666666666666666,
+    "mixture_width": 0.2933114670371611,
+    "width_ratio": 0.8499830769987785,
+    "mean_weights": {
+     "logit_linear": 0.013461375175002717,
+     "logistic": 0.72967382237607,
+     "vaf_linear": 0.25686480244892734
+    },
+    "passed": false
+   },
+   {
+    "scenario": "saturating",
+    "depth": 800,
+    "n_patients": 12,
+    "single_coverage": 1.0,
+    "single_width": 0.6879805811515328,
+    "mixture_coverage": 0.9166666666666666,
+    "mixture_width": 0.5075550105328038,
+    "width_ratio": 0.7377461289434434,
+    "mean_weights": {
+     "logit_linear": 0.06357150830007655,
+     "logistic": 0.7516599551929377,
+     "vaf_linear": 0.18476853650698566
+    },
+    "passed": true
+   },
+   {
+    "scenario": "saturating",
+    "depth": 2000,
+    "n_patients": 12,
+    "single_coverage": 1.0,
+    "single_width": 0.5873813647309817,
+    "mixture_coverage": 0.9166666666666666,
+    "mixture_width": 0.4934055495755869,
+    "width_ratio": 0.8400088583020755,
+    "mean_weights": {
+     "logit_linear": 0.043011180381247356,
+     "logistic": 0.8432572041857888,
+     "vaf_linear": 0.11373161543296395
+    },
+    "passed": true
+   },
+   {
+    "scenario": "slow_linear",
+    "depth": 800,
+    "n_patients": 12,
+    "single_coverage": 1.0,
+    "single_width": 0.2819038561531814,
+    "mixture_coverage": 0.9166666666666666,
+    "mixture_width": 0.3578178038055382,
+    "width_ratio": 1.2692902065557645,
+    "mean_weights": {
+     "logit_linear": 0.1873929150737025,
+     "logistic": 0.5886101122613573,
+     "vaf_linear": 0.22399697266494015
+    },
+    "passed": true
+   },
+   {
+    "scenario": "slow_linear",
+    "depth": 2000,
+    "n_patients": 12,
+    "single_coverage": 1.0,
+    "single_width": 0.18104037398364703,
+    "mixture_coverage": 0.8333333333333334,
+    "mixture_width": 0.30593325233175633,
+    "width_ratio": 1.6898620213819853,
+    "mean_weights": {
+     "logit_linear": 0.18321294975510097,
+     "logistic": 0.6332891044728487,
+     "vaf_linear": 0.1834979457720504
+    },
+    "passed": false
+   }
+  ],
+  "failures": [
+   {
+    "scenario": "linear_ramp",
+    "depth": 2000,
+    "coverage": 0.6666666666666666,
+    "width_ratio": 0.8269294758267938
+   },
+   {
+    "scenario": "exponential",
+    "depth": 800,
+    "coverage": 0.75,
+    "width_ratio": 1.5096333281988745
+   },
+   {
+    "scenario": "exponential",
+    "depth": 2000,
+    "coverage": 0.875,
+    "width_ratio": 2.3773912411749096
+   },
+   {
+    "scenario": "logistic",
+    "depth": 2000,
+    "coverage": 0.6666666666666666,
+    "width_ratio": 0.8499830769987785
+   },
+   {
+    "scenario": "slow_linear",
+    "depth": 2000,
+    "coverage": 0.8333333333333334,
+    "width_ratio": 1.6898620213819853
+   }
+  ],
+  "passed": false,
+  "decision": "MODEL_AVERAGE_REJECTED"
+ },
+ "sampling_density": {
+  "evidence_kind": "synthetic",
+  "clinical_benefit": "UNKNOWN",
+  "protocol": "observation window fixed at days 0-90; only the sampling interval varies",
+  "threshold": 0.7,
+  "rows": [
+   {
+    "n_draws": 4,
+    "interval_days": 30.0,
+    "scenario": "linear_ramp",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 1.0,
+    "mae": 0.06623898047023224,
+    "width": 0.3630622160946269,
+    "max_model_weight": 0.7957985951264607
+   },
+   {
+    "n_draws": 4,
+    "interval_days": 30.0,
+    "scenario": "linear_ramp",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.875,
+    "mae": 0.06701031284067974,
+    "width": 0.2719387910306521,
+    "max_model_weight": 0.8568064907501972
+   },
+   {
+    "n_draws": 4,
+    "interval_days": 30.0,
+    "scenario": "exponential",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 1.0,
+    "mae": 0.06299021688356847,
+    "width": 0.32852716844206764,
+    "max_model_weight": 0.8400449789753652
+   },
+   {
+    "n_draws": 4,
+    "interval_days": 30.0,
+    "scenario": "exponential",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.9166666666666666,
+    "mae": 0.05619192362875129,
+    "width": 0.24457865791700892,
+    "max_model_weight": 0.8075502855687032
+   },
+   {
+    "n_draws": 4,
+    "interval_days": 30.0,
+    "scenario": "logistic",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 0.5833333333333333,
+    "mae": 0.20807800315467362,
+    "width": 0.33867028006652955,
+    "max_model_weight": 0.8181950685604661
+   },
+   {
+    "n_draws": 4,
+    "interval_days": 30.0,
+    "scenario": "logistic",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.5416666666666666,
+    "mae": 0.20393678146736782,
+    "width": 0.3239228498937595,
+    "max_model_weight": 0.9047390473234768
+   },
+   {
+    "n_draws": 4,
+    "interval_days": 30.0,
+    "scenario": "saturating",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 1.0,
+    "mae": 0.2339918058351842,
+    "width": 0.6974875395176399,
+    "max_model_weight": 0.7661674753005656
+   },
+   {
+    "n_draws": 4,
+    "interval_days": 30.0,
+    "scenario": "saturating",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 1.0,
+    "mae": 0.22937770140952335,
+    "width": 0.6146095025318219,
+    "max_model_weight": 0.8220332887632826
+   },
+   {
+    "n_draws": 4,
+    "interval_days": 30.0,
+    "scenario": "slow_linear",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 1.0,
+    "mae": 0.0318710063588762,
+    "width": 0.2994341843088969,
+    "max_model_weight": 0.7547182338285928
+   },
+   {
+    "n_draws": 4,
+    "interval_days": 30.0,
+    "scenario": "slow_linear",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 1.0,
+    "mae": 0.03189380163144133,
+    "width": 0.21878233280951132,
+    "max_model_weight": 0.7157274088235266
+   },
+   {
+    "n_draws": 6,
+    "interval_days": 18.0,
+    "scenario": "linear_ramp",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 0.875,
+    "mae": 0.07551230116052324,
+    "width": 0.19382477505133922,
+    "max_model_weight": 0.5683150690679567
+   },
+   {
+    "n_draws": 6,
+    "interval_days": 18.0,
+    "scenario": "linear_ramp",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.65,
+    "mae": 0.06580864837534318,
+    "width": 0.13329333259196452,
+    "max_model_weight": 0.6171699325839006
+   },
+   {
+    "n_draws": 6,
+    "interval_days": 18.0,
+    "scenario": "exponential",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 0.925,
+    "mae": 0.04105157346605807,
+    "width": 0.1878737960825733,
+    "max_model_weight": 0.5266206403285791
+   },
+   {
+    "n_draws": 6,
+    "interval_days": 18.0,
+    "scenario": "exponential",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.75,
+    "mae": 0.04300475099452389,
+    "width": 0.11197864013324521,
+    "max_model_weight": 0.5814143926698396
+   },
+   {
+    "n_draws": 6,
+    "interval_days": 18.0,
+    "scenario": "logistic",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 0.1,
+    "mae": 0.2042809008524183,
+    "width": 0.1492544190593325,
+    "max_model_weight": 0.7014519343595862
+   },
+   {
+    "n_draws": 6,
+    "interval_days": 18.0,
+    "scenario": "logistic",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.025,
+    "mae": 0.19974241404507065,
+    "width": 0.13283738649249627,
+    "max_model_weight": 0.8127471697730356
+   },
+   {
+    "n_draws": 6,
+    "interval_days": 18.0,
+    "scenario": "saturating",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 0.425,
+    "mae": 0.22838706148986684,
+    "width": 0.3543504890195871,
+    "max_model_weight": 0.803719179219152
+   },
+   {
+    "n_draws": 6,
+    "interval_days": 18.0,
+    "scenario": "saturating",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.375,
+    "mae": 0.21929745500786546,
+    "width": 0.33880668703003225,
+    "max_model_weight": 0.840835803564296
+   },
+   {
+    "n_draws": 6,
+    "interval_days": 18.0,
+    "scenario": "slow_linear",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 0.875,
+    "mae": 0.043745769964895855,
+    "width": 0.16825121278624408,
+    "max_model_weight": 0.502433143433943
+   },
+   {
+    "n_draws": 6,
+    "interval_days": 18.0,
+    "scenario": "slow_linear",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.85,
+    "mae": 0.03868646406956058,
+    "width": 0.11173885196925856,
+    "max_model_weight": 0.4884185098901214
+   },
+   {
+    "n_draws": 8,
+    "interval_days": 12.857142857142858,
+    "scenario": "linear_ramp",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 0.9285714285714286,
+    "mae": 0.05787029082824756,
+    "width": 0.1633258678872197,
+    "max_model_weight": 0.5517105067208142
+   },
+   {
+    "n_draws": 8,
+    "interval_days": 12.857142857142858,
+    "scenario": "linear_ramp",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.375,
+    "mae": 0.06028854810566221,
+    "width": 0.10423292301515938,
+    "max_model_weight": 0.6695834868055746
+   },
+   {
+    "n_draws": 8,
+    "interval_days": 12.857142857142858,
+    "scenario": "exponential",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 0.8214285714285715,
+    "mae": 0.04452309419754845,
+    "width": 0.14738970805004803,
+    "max_model_weight": 0.512473986285066
+   },
+   {
+    "n_draws": 8,
+    "interval_days": 12.857142857142858,
+    "scenario": "exponential",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.6607142857142856,
+    "mae": 0.04196038296198549,
+    "width": 0.09076336147903849,
+    "max_model_weight": 0.6645895776309585
+   },
+   {
+    "n_draws": 8,
+    "interval_days": 12.857142857142858,
+    "scenario": "logistic",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 0.017857142857142856,
+    "mae": 0.19637191144449043,
+    "width": 0.12031068593013923,
+    "max_model_weight": 0.7418798603980963
+   },
+   {
+    "n_draws": 8,
+    "interval_days": 12.857142857142858,
+    "scenario": "logistic",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.017857142857142856,
+    "mae": 0.1940863350593471,
+    "width": 0.09861885164151254,
+    "max_model_weight": 0.7613949593760767
+   },
+   {
+    "n_draws": 8,
+    "interval_days": 12.857142857142858,
+    "scenario": "saturating",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 0.1964285714285714,
+    "mae": 0.20788554623864194,
+    "width": 0.2717843530395465,
+    "max_model_weight": 0.8238269913722756
+   },
+   {
+    "n_draws": 8,
+    "interval_days": 12.857142857142858,
+    "scenario": "saturating",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.14285714285714285,
+    "mae": 0.2052473620246476,
+    "width": 0.24810698188253497,
+    "max_model_weight": 0.8891729277306177
+   },
+   {
+    "n_draws": 8,
+    "interval_days": 12.857142857142858,
+    "scenario": "slow_linear",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 1.0,
+    "mae": 0.03054167950486352,
+    "width": 0.13416333211963244,
+    "max_model_weight": 0.46321365954746385
+   },
+   {
+    "n_draws": 8,
+    "interval_days": 12.857142857142858,
+    "scenario": "slow_linear",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.8571428571428571,
+    "mae": 0.02984226452388339,
+    "width": 0.08890587721434218,
+    "max_model_weight": 0.4941872432772785
+   },
+   {
+    "n_draws": 10,
+    "interval_days": 10.0,
+    "scenario": "linear_ramp",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 0.7638888888888888,
+    "mae": 0.04934788250324382,
+    "width": 0.1316464045085861,
+    "max_model_weight": 0.5918288799389826
+   },
+   {
+    "n_draws": 10,
+    "interval_days": 10.0,
+    "scenario": "linear_ramp",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.2777777777777778,
+    "mae": 0.05560553976832294,
+    "width": 0.08493052971713605,
+    "max_model_weight": 0.6372782364337763
+   },
+   {
+    "n_draws": 10,
+    "interval_days": 10.0,
+    "scenario": "exponential",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 0.7222222222222222,
+    "mae": 0.05102616007676685,
+    "width": 0.11795393849775937,
+    "max_model_weight": 0.5124780857932998
+   },
+   {
+    "n_draws": 10,
+    "interval_days": 10.0,
+    "scenario": "exponential",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.5416666666666667,
+    "mae": 0.0436330351677561,
+    "width": 0.07334554416732075,
+    "max_model_weight": 0.5563709187236436
+   },
+   {
+    "n_draws": 10,
+    "interval_days": 10.0,
+    "scenario": "logistic",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 0.027777777777777776,
+    "mae": 0.18651916264798793,
+    "width": 0.10421463577537018,
+    "max_model_weight": 0.700349074220956
+   },
+   {
+    "n_draws": 10,
+    "interval_days": 10.0,
+    "scenario": "logistic",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.0,
+    "mae": 0.1881630480696861,
+    "width": 0.08504056541000293,
+    "max_model_weight": 0.8670852278640477
+   },
+   {
+    "n_draws": 10,
+    "interval_days": 10.0,
+    "scenario": "saturating",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 0.125,
+    "mae": 0.19240591736532325,
+    "width": 0.2232917205125071,
+    "max_model_weight": 0.8850151105428358
+   },
+   {
+    "n_draws": 10,
+    "interval_days": 10.0,
+    "scenario": "saturating",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.05555555555555555,
+    "mae": 0.19546913091746665,
+    "width": 0.2006778938325378,
+    "max_model_weight": 0.9753294625738684
+   },
+   {
+    "n_draws": 10,
+    "interval_days": 10.0,
+    "scenario": "slow_linear",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 0.9305555555555556,
+    "mae": 0.018567118845514444,
+    "width": 0.10252296949381494,
+    "max_model_weight": 0.49120328148494385
+   },
+   {
+    "n_draws": 10,
+    "interval_days": 10.0,
+    "scenario": "slow_linear",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.8333333333333334,
+    "mae": 0.022215558908854724,
+    "width": 0.07070046842777515,
+    "max_model_weight": 0.5159767388919781
+   },
+   {
+    "n_draws": 12,
+    "interval_days": 8.181818181818182,
+    "scenario": "linear_ramp",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 0.8295454545454546,
+    "mae": 0.04326000886617662,
+    "width": 0.10840380002847341,
+    "max_model_weight": 0.5242037866375788
+   },
+   {
+    "n_draws": 12,
+    "interval_days": 8.181818181818182,
+    "scenario": "linear_ramp",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.19318181818181818,
+    "mae": 0.05263382285182852,
+    "width": 0.07308267112264208,
+    "max_model_weight": 0.6761818734673252
+   },
+   {
+    "n_draws": 12,
+    "interval_days": 8.181818181818182,
+    "scenario": "exponential",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 0.5454545454545454,
+    "mae": 0.055554203443694536,
+    "width": 0.10053349142323884,
+    "max_model_weight": 0.4880880390099601
+   },
+   {
+    "n_draws": 12,
+    "interval_days": 8.181818181818182,
+    "scenario": "exponential",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.375,
+    "mae": 0.04995668259261381,
+    "width": 0.06286139891029621,
+    "max_model_weight": 0.5655992583923288
+   },
+   {
+    "n_draws": 12,
+    "interval_days": 8.181818181818182,
+    "scenario": "logistic",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 0.0,
+    "mae": 0.18040947820840186,
+    "width": 0.08809415349318424,
+    "max_model_weight": 0.8125346009426502
+   },
+   {
+    "n_draws": 12,
+    "interval_days": 8.181818181818182,
+    "scenario": "logistic",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.0,
+    "mae": 0.18330546985803592,
+    "width": 0.07522074621673784,
+    "max_model_weight": 0.8827997949893086
+   },
+   {
+    "n_draws": 12,
+    "interval_days": 8.181818181818182,
+    "scenario": "saturating",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 0.05681818181818182,
+    "mae": 0.18547577344644275,
+    "width": 0.1902447791386481,
+    "max_model_weight": 0.9016875423957555
+   },
+   {
+    "n_draws": 12,
+    "interval_days": 8.181818181818182,
+    "scenario": "saturating",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.011363636363636364,
+    "mae": 0.18871285363981732,
+    "width": 0.1719176961692025,
+    "max_model_weight": 0.9831384234695114
+   },
+   {
+    "n_draws": 12,
+    "interval_days": 8.181818181818182,
+    "scenario": "slow_linear",
+    "depth": 800,
+    "n_patients": 8,
+    "coverage": 1.0,
+    "mae": 0.018066044790581205,
+    "width": 0.087043346961669,
+    "max_model_weight": 0.45273360685489705
+   },
+   {
+    "n_draws": 12,
+    "interval_days": 8.181818181818182,
+    "scenario": "slow_linear",
+    "depth": 2000,
+    "n_patients": 8,
+    "coverage": 0.8409090909090908,
+    "mae": 0.01888101637138417,
+    "width": 0.05947132730462812,
+    "max_model_weight": 0.4787070911725125
+   }
+  ],
+  "passing_densities": [],
+  "threshold_density": null,
+  "decision": "NO_DENSITY_UP_TO_MAX"
+ },
+ "rolling_origin": {
+  "evidence_kind": "synthetic",
+  "clinical_benefit": "UNKNOWN",
+  "protocol": "rolling origin; targets are later draws never seen by any model",
+  "threshold": 0.7,
+  "rows": [
+   {
+    "origin_day": 60.0,
+    "horizon_days": 30.0,
+    "scenario": "linear_ramp",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.024799217663666284,
+    "width": 0.4936798109866071,
+    "passed": true
+   },
+   {
+    "origin_day": 60.0,
+    "horizon_days": 30.0,
+    "scenario": "linear_ramp",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.014944444444444408,
+    "width": 0.13581095984797872,
+    "passed": true
+   },
+   {
+    "origin_day": 60.0,
+    "horizon_days": 30.0,
+    "scenario": "exponential",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.023762350280019107,
+    "width": 0.423701195162133,
+    "passed": true
+   },
+   {
+    "origin_day": 60.0,
+    "horizon_days": 30.0,
+    "scenario": "exponential",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 0.8333333333333334,
+    "mae": 0.030518715325267985,
+    "width": 0.13754103576960888,
+    "passed": true
+   },
+   {
+    "origin_day": 60.0,
+    "horizon_days": 30.0,
+    "scenario": "logistic",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.082120744809464,
+    "width": 0.572012462813842,
+    "passed": true
+   },
+   {
+    "origin_day": 60.0,
+    "horizon_days": 30.0,
+    "scenario": "logistic",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 0.6666666666666666,
+    "mae": 0.026408132616830098,
+    "width": 0.23183017349846016,
+    "passed": false
+   },
+   {
+    "origin_day": 60.0,
+    "horizon_days": 30.0,
+    "scenario": "saturating",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.14219495888672984,
+    "width": 0.9728843829040058,
+    "passed": true
+   },
+   {
+    "origin_day": 60.0,
+    "horizon_days": 30.0,
+    "scenario": "saturating",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.0953936756414863,
+    "width": 0.7849977662416189,
+    "passed": true
+   },
+   {
+    "origin_day": 60.0,
+    "horizon_days": 30.0,
+    "scenario": "slow_linear",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.013149813187767428,
+    "width": 0.4162752099777296,
+    "passed": true
+   },
+   {
+    "origin_day": 60.0,
+    "horizon_days": 30.0,
+    "scenario": "slow_linear",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.010888888888888887,
+    "width": 0.1237004283965664,
+    "passed": true
+   },
+   {
+    "origin_day": 60.0,
+    "horizon_days": 60.0,
+    "scenario": "linear_ramp",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.058733701100222045,
+    "width": 0.6868415677287999,
+    "passed": true
+   },
+   {
+    "origin_day": 60.0,
+    "horizon_days": 60.0,
+    "scenario": "linear_ramp",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 0.8333333333333334,
+    "mae": 0.02065277777777776,
+    "width": 0.13589571633717226,
+    "passed": true
+   },
+   {
+    "origin_day": 60.0,
+    "horizon_days": 60.0,
+    "scenario": "exponential",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.04825808649970146,
+    "width": 0.6322064935369174,
+    "passed": true
+   },
+   {
+    "origin_day": 60.0,
+    "horizon_days": 60.0,
+    "scenario": "exponential",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 0.5,
+    "mae": 0.07518240121203361,
+    "width": 0.1376268719593017,
+    "passed": false
+   },
+   {
+    "origin_day": 60.0,
+    "horizon_days": 60.0,
+    "scenario": "logistic",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.18654463113382827,
+    "width": 0.6396484681239217,
+    "passed": true
+   },
+   {
+    "origin_day": 60.0,
+    "horizon_days": 60.0,
+    "scenario": "logistic",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 0.5,
+    "mae": 0.11620601248111033,
+    "width": 0.2319748533653638,
+    "passed": false
+   },
+   {
+    "origin_day": 60.0,
+    "horizon_days": 60.0,
+    "scenario": "saturating",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.2715563365290135,
+    "width": 0.9946923262752421,
+    "passed": true
+   },
+   {
+    "origin_day": 60.0,
+    "horizon_days": 60.0,
+    "scenario": "saturating",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.19899268251536759,
+    "width": 0.7306910437256331,
+    "passed": true
+   },
+   {
+    "origin_day": 60.0,
+    "horizon_days": 60.0,
+    "scenario": "slow_linear",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.024494227567524035,
+    "width": 0.6418402769702558,
+    "passed": true
+   },
+   {
+    "origin_day": 60.0,
+    "horizon_days": 60.0,
+    "scenario": "slow_linear",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 0.8333333333333334,
+    "mae": 0.014930555555555544,
+    "width": 0.12377762698226498,
+    "passed": true
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 30.0,
+    "scenario": "linear_ramp",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.038924249395218734,
+    "width": 0.16784687554959254,
+    "passed": true
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 30.0,
+    "scenario": "linear_ramp",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.00887500000000003,
+    "width": 0.0849690068737332,
+    "passed": true
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 30.0,
+    "scenario": "linear_ramp",
+    "model": "logistic",
+    "n": 6,
+    "coverage": 0.6666666666666666,
+    "mae": 0.0420207555895129,
+    "width": 0.23166404132879762,
+    "passed": false
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 30.0,
+    "scenario": "exponential",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.014702875768520399,
+    "width": 0.17216630874812844,
+    "passed": true
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 30.0,
+    "scenario": "exponential",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 0.6666666666666666,
+    "mae": 0.0386546234342559,
+    "width": 0.13481689623364884,
+    "passed": false
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 30.0,
+    "scenario": "exponential",
+    "model": "logistic",
+    "n": 6,
+    "coverage": 0.8333333333333334,
+    "mae": 0.08318312895577382,
+    "width": 0.6926401947738153,
+    "passed": true
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 30.0,
+    "scenario": "logistic",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 0.6666666666666666,
+    "mae": 0.12342822434753065,
+    "width": 0.2813063587733993,
+    "passed": false
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 30.0,
+    "scenario": "logistic",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 0.16666666666666666,
+    "mae": 0.09548379025888803,
+    "width": 0.13688861786709114,
+    "passed": false
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 30.0,
+    "scenario": "logistic",
+    "model": "logistic",
+    "n": 6,
+    "coverage": 0.6666666666666666,
+    "mae": 0.02901564897757623,
+    "width": 0.09187340203935594,
+    "passed": false
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 30.0,
+    "scenario": "saturating",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.13718405788203927,
+    "width": 0.5372779206837576,
+    "passed": true
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 30.0,
+    "scenario": "saturating",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 0.8333333333333334,
+    "mae": 0.10707601584870081,
+    "width": 0.3667630005720126,
+    "passed": true
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 30.0,
+    "scenario": "saturating",
+    "model": "logistic",
+    "n": 6,
+    "coverage": 0.8333333333333334,
+    "mae": 0.013066669967984093,
+    "width": 0.18031543281448736,
+    "passed": true
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 30.0,
+    "scenario": "slow_linear",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.01614713572743244,
+    "width": 0.12831167651828448,
+    "passed": true
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 30.0,
+    "scenario": "slow_linear",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.005125000000000032,
+    "width": 0.06921731947438581,
+    "passed": true
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 30.0,
+    "scenario": "slow_linear",
+    "model": "logistic",
+    "n": 6,
+    "coverage": 0.8333333333333334,
+    "mae": 0.03210851832563238,
+    "width": 0.5438745040987565,
+    "passed": true
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 60.0,
+    "scenario": "linear_ramp",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 0.8333333333333334,
+    "mae": 0.071308242053156,
+    "width": 0.2332301868291564,
+    "passed": true
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 60.0,
+    "scenario": "linear_ramp",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.011675000000000027,
+    "width": 0.08499447465536424,
+    "passed": true
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 60.0,
+    "scenario": "linear_ramp",
+    "model": "logistic",
+    "n": 6,
+    "coverage": 0.5,
+    "mae": 0.09447759406937195,
+    "width": 0.23978384016947532,
+    "passed": false
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 60.0,
+    "scenario": "exponential",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.045279619891275685,
+    "width": 0.24861967839236543,
+    "passed": true
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 60.0,
+    "scenario": "exponential",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 0.3333333333333333,
+    "mae": 0.10049395020115197,
+    "width": 0.1348573049355954,
+    "passed": false
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 60.0,
+    "scenario": "exponential",
+    "model": "logistic",
+    "n": 6,
+    "coverage": 0.8333333333333334,
+    "mae": 0.2632657458240167,
+    "width": 0.7919890464684807,
+    "passed": true
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 60.0,
+    "scenario": "logistic",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 0.3333333333333333,
+    "mae": 0.2160668523914797,
+    "width": 0.2800016370166501,
+    "passed": false
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 60.0,
+    "scenario": "logistic",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 0.0,
+    "mae": 0.21290188533944576,
+    "width": 0.13692964752667983,
+    "passed": false
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 60.0,
+    "scenario": "logistic",
+    "model": "logistic",
+    "n": 6,
+    "coverage": 0.6666666666666666,
+    "mae": 0.04186329900284482,
+    "width": 0.07833373929392902,
+    "passed": false
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 60.0,
+    "scenario": "saturating",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.23599369824726604,
+    "width": 0.6275555733052574,
+    "passed": true
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 60.0,
+    "scenario": "saturating",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 0.5,
+    "mae": 0.19420270536148965,
+    "width": 0.36687293053768594,
+    "passed": false
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 60.0,
+    "scenario": "saturating",
+    "model": "logistic",
+    "n": 6,
+    "coverage": 0.8333333333333334,
+    "mae": 0.016771767561206925,
+    "width": 0.17965786789098812,
+    "passed": true
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 60.0,
+    "scenario": "slow_linear",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.032504840221542985,
+    "width": 0.19663618174601896,
+    "passed": true
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 60.0,
+    "scenario": "slow_linear",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.006158333333333367,
+    "width": 0.06923806599882243,
+    "passed": true
+   },
+   {
+    "origin_day": 90.0,
+    "horizon_days": 60.0,
+    "scenario": "slow_linear",
+    "model": "logistic",
+    "n": 6,
+    "coverage": 0.6666666666666666,
+    "mae": 0.10394352831267568,
+    "width": 0.5493699265208548,
+    "passed": false
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 30.0,
+    "scenario": "linear_ramp",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 0.6666666666666666,
+    "mae": 0.042464359776762384,
+    "width": 0.12283830374954724,
+    "passed": false
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 30.0,
+    "scenario": "linear_ramp",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.00975833333333335,
+    "width": 0.06500737107143596,
+    "passed": true
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 30.0,
+    "scenario": "linear_ramp",
+    "model": "logistic",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.025208784436160713,
+    "width": 0.14832199172082075,
+    "passed": true
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 30.0,
+    "scenario": "exponential",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.027302482754482365,
+    "width": 0.1125880066889308,
+    "passed": true
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 30.0,
+    "scenario": "exponential",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 0.5,
+    "mae": 0.06419395020115204,
+    "width": 0.1419537224471499,
+    "passed": false
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 30.0,
+    "scenario": "exponential",
+    "model": "logistic",
+    "n": 6,
+    "coverage": 0.8333333333333334,
+    "mae": 0.05464091513595498,
+    "width": 0.6542761726605213,
+    "passed": true
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 30.0,
+    "scenario": "logistic",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 0.6666666666666666,
+    "mae": 0.14499580563122957,
+    "width": 0.26176589471644035,
+    "passed": false
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 30.0,
+    "scenario": "logistic",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 0.16666666666666666,
+    "mae": 0.14056855200611237,
+    "width": 0.22791677223232956,
+    "passed": false
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 30.0,
+    "scenario": "logistic",
+    "model": "logistic",
+    "n": 6,
+    "coverage": 0.6666666666666666,
+    "mae": 0.020433768244710864,
+    "width": 0.0756727670866774,
+    "passed": false
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 30.0,
+    "scenario": "saturating",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.13594164069058004,
+    "width": 0.35893954366189534,
+    "passed": true
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 30.0,
+    "scenario": "saturating",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 0.8333333333333334,
+    "mae": 0.11560270536148966,
+    "width": 0.32178533687725414,
+    "passed": true
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 30.0,
+    "scenario": "saturating",
+    "model": "logistic",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.009305185513569644,
+    "width": 0.1281700950274066,
+    "passed": true
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 30.0,
+    "scenario": "slow_linear",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.02263176724931251,
+    "width": 0.0839736478830131,
+    "passed": true
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 30.0,
+    "scenario": "slow_linear",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.006741666666666697,
+    "width": 0.049677492641422794,
+    "passed": true
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 30.0,
+    "scenario": "slow_linear",
+    "model": "logistic",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.017328948829769594,
+    "width": 0.32592840574071485,
+    "passed": true
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 60.0,
+    "scenario": "linear_ramp",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 0.6666666666666666,
+    "mae": 0.06741739576313227,
+    "width": 0.15677978289452077,
+    "passed": false
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 60.0,
+    "scenario": "linear_ramp",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.012683333333333305,
+    "width": 0.065018740113696,
+    "passed": true
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 60.0,
+    "scenario": "linear_ramp",
+    "model": "logistic",
+    "n": 6,
+    "coverage": 0.5,
+    "mae": 0.04743289773089466,
+    "width": 0.1365194291279741,
+    "passed": false
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 60.0,
+    "scenario": "exponential",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 0.3333333333333333,
+    "mae": 0.08140023383159532,
+    "width": 0.14629714777740796,
+    "passed": false
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 60.0,
+    "scenario": "exponential",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 0.0,
+    "mae": 0.14591666666666667,
+    "width": 0.14197854852214528,
+    "passed": false
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 60.0,
+    "scenario": "exponential",
+    "model": "logistic",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.15205913109152844,
+    "width": 0.7536767327454076,
+    "passed": true
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 60.0,
+    "scenario": "logistic",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 0.0,
+    "mae": 0.22267657202438496,
+    "width": 0.2513331366441582,
+    "passed": false
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 60.0,
+    "scenario": "logistic",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 0.0,
+    "mae": 0.25424374596745486,
+    "width": 0.22094015286977356,
+    "passed": false
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 60.0,
+    "scenario": "logistic",
+    "model": "logistic",
+    "n": 6,
+    "coverage": 0.6666666666666666,
+    "mae": 0.024260819125615785,
+    "width": 0.07426237005246339,
+    "passed": false
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 60.0,
+    "scenario": "saturating",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.21447308841931853,
+    "width": 0.4171530750264705,
+    "passed": true
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 60.0,
+    "scenario": "saturating",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 0.16666666666666666,
+    "mae": 0.18877970220827986,
+    "width": 0.3218416134353324,
+    "passed": false
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 60.0,
+    "scenario": "saturating",
+    "model": "logistic",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.010501187567778921,
+    "width": 0.1280745941585055,
+    "passed": true
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 60.0,
+    "scenario": "slow_linear",
+    "model": "logit_linear",
+    "n": 6,
+    "coverage": 0.8333333333333334,
+    "mae": 0.040215332255010845,
+    "width": 0.12074579977912185,
+    "passed": true
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 60.0,
+    "scenario": "slow_linear",
+    "model": "vaf_linear",
+    "n": 6,
+    "coverage": 1.0,
+    "mae": 0.00820000000000006,
+    "width": 0.04968618066408706,
+    "passed": true
+   },
+   {
+    "origin_day": 120.0,
+    "horizon_days": 60.0,
+    "scenario": "slow_linear",
+    "model": "logistic",
+    "n": 6,
+    "coverage": 0.8333333333333334,
+    "mae": 0.033495556765310484,
+    "width": 0.3930512068909502,
+    "passed": true
+   }
+  ],
+  "summary": {
+   "logit_linear": {
+    "min_coverage": 0.0,
+    "mean_mae": 0.09355575139930689,
+    "mean_width": 0.37930496436211913,
+    "passed": false
+   },
+   "vaf_linear": {
+    "min_coverage": 0.0,
+    "mean_mae": 0.07771510819935057,
+    "mean_width": 0.19883998905578712,
+    "passed": false
+   },
+   "logistic": {
+    "min_coverage": 0.5,
+    "mean_mae": 0.05571919255139448,
+    "mean_width": 0.3198727880305191,
+    "passed": false
+   }
+  },
+  "passing_models": [],
+  "decision": "NO_MODEL_PASSES_ALL_HORIZONS"
+ },
+ "causal_benchmark": {
+  "generated_utc": "2026-11-10T21:14:06Z",
+  "seed": 20261110,
+  "n_replicates": 200,
+  "truth": {
+   "true_ate": -0.15,
+   "bias_tolerance": 0.02,
+   "coverage_floor": 0.9,
+   "nominal_coverage": 0.95,
+   "n_per_replicate": 400
+  },
+  "decision": "AIPW_RECOVERS_ATE_UNDER_ASSUMPTIONS",
+  "passing_aipw_scenarios": [
+   "randomized",
+   "confounded_linear",
+   "confounded_nonlinear"
+  ],
+  "negative_control_passed": true,
+  "double_robustness_demonstrated": true,
+  "scenarios": [
+   {
+    "id": "randomized",
+    "description": "A ~ Bernoulli(0.5); linear outcome. All estimators should be unbiased.",
+    "propensity": "randomized",
+    "outcome": "linear",
+    "tau": -0.15,
+    "n": 400,
+    "sample_oracle_ate": -0.15017281542550795,
+    "estimators": {
+     "naive": {
+      "mean_estimate": -0.1486393008947615,
+      "bias": 0.0013606991052385053,
+      "rmse": 0.07663592321302784,
+      "coverage_95": 0.945,
+      "mean_ci_width": 0.302174412680329,
+      "n_clipped": 0,
+      "max_weight": null,
+      "verdict": "RECOVERS_ATE"
+     },
+     "regression": {
+      "mean_estimate": -0.1496758404538773,
+      "bias": 0.00032415954612269315,
+      "rmse": 0.05207471896656838,
+      "coverage_95": 0.945,
+      "mean_ci_width": 0.19796670390932836,
+      "n_clipped": 0,
+      "max_weight": null,
+      "verdict": "RECOVERS_ATE"
+     },
+     "ipw": {
+      "mean_estimate": -0.14946804352519724,
+      "bias": 0.0005319564748027528,
+      "rmse": 0.05229797824470222,
+      "coverage_95": 0.99,
+      "mean_ci_width": 0.30301608934588314,
+      "n_clipped": 0,
+      "max_weight": 3.8596468371109287,
+      "verdict": "RECOVERS_ATE"
+     },
+     "aipw": {
+      "mean_estimate": -0.14942660405083213,
+      "bias": 0.0005733959491678597,
+      "rmse": 0.05217474976755839,
+      "coverage_95": 0.94,
+      "mean_ci_width": 0.1970739439633869,
+      "n_clipped": 0,
+      "max_weight": 3.8596468371109287,
+      "verdict": "RECOVERS_ATE"
+     }
+    }
+   },
+   {
+    "id": "confounded_linear",
+    "description": "Treatment assigned by a logistic rule in X1/X2; outcome linear in X. Naive is confounded; adjustment should recover the effect.",
+    "propensity": "observed",
+    "outcome": "linear",
+    "tau": -0.15,
+    "n": 400,
+    "sample_oracle_ate": -0.14990524193767982,
+    "estimators": {
+     "naive": {
+      "mean_estimate": 0.4099632001998376,
+      "bias": 0.5599632001998376,
+      "rmse": 0.5649142295951248,
+      "coverage_95": 0.0,
+      "mean_ci_width": 0.2863978662120925,
+      "n_clipped": 0,
+      "max_weight": null,
+      "verdict": "BIASED"
+     },
+     "regression": {
+      "mean_estimate": -0.1634336439953274,
+      "bias": -0.013433643995327399,
+      "rmse": 0.05697890471848937,
+      "coverage_95": 0.95,
+      "mean_ci_width": 0.2268163427785984,
+      "n_clipped": 0,
+      "max_weight": null,
+      "verdict": "RECOVERS_ATE"
+     },
+     "ipw": {
+      "mean_estimate": -0.14469061878833117,
+      "bias": 0.005309381211668823,
+      "rmse": 0.08899492617507718,
+      "coverage_95": 0.99,
+      "mean_ci_width": 0.4547671932667425,
+      "n_clipped": 92,
+      "max_weight": 81.78508889505036,
+      "verdict": "RECOVERS_ATE"
+     },
+     "aipw": {
+      "mean_estimate": -0.15286944265571184,
+      "bias": -0.0028694426557118458,
+      "rmse": 0.06917425841739251,
+      "coverage_95": 0.95,
+      "mean_ci_width": 0.25718474720413986,
+      "n_clipped": 92,
+      "max_weight": 81.78508889505036,
+      "verdict": "RECOVERS_ATE"
+     }
+    }
+   },
+   {
+    "id": "confounded_nonlinear",
+    "description": "Same assignment, but the outcome carries X1^2 and X1*X2 terms. A linear outcome model is misspecified; IPW and AIPW should survive on the correct propensity, regression adjustment should not.",
+    "propensity": "observed",
+    "outcome": "nonlinear",
+    "tau": -0.15,
+    "n": 400,
+    "sample_oracle_ate": -0.1500024274658227,
+    "estimators": {
+     "naive": {
+      "mean_estimate": 0.39863997206599266,
+      "bias": 0.5486399720659927,
+      "rmse": 0.5574114012743985,
+      "coverage_95": 0.0,
+      "mean_ci_width": 0.3788998437536212,
+      "n_clipped": 0,
+      "max_weight": null,
+      "verdict": "BIASED"
+     },
+     "regression": {
+      "mean_estimate": -0.18576313748619477,
+      "bias": -0.03576313748619478,
+      "rmse": 0.09846784644954772,
+      "coverage_95": 0.945,
+      "mean_ci_width": 0.374004668737116,
+      "n_clipped": 0,
+      "max_weight": null,
+      "verdict": "BIASED"
+     },
+     "ipw": {
+      "mean_estimate": -0.13806818453943367,
+      "bias": 0.01193181546056632,
+      "rmse": 0.1352841682308734,
+      "coverage_95": 0.955,
+      "mean_ci_width": 0.5747846768694024,
+      "n_clipped": 88,
+      "max_weight": 91.10486408084363,
+      "verdict": "RECOVERS_ATE"
+     },
+     "aipw": {
+      "mean_estimate": -0.1366457548660216,
+      "bias": 0.013354245133978399,
+      "rmse": 0.1525571641783498,
+      "coverage_95": 0.93,
+      "mean_ci_width": 0.5308082995072677,
+      "n_clipped": 88,
+      "max_weight": 91.10486408084363,
+      "verdict": "RECOVERS_ATE"
+     }
+    }
+   },
+   {
+    "id": "near_positivity",
+    "description": "Assignment almost determined by X (coefficients 3.0/-2.2). The estimand is unchanged but overlap nearly fails; this is a stress arm, not a validity claim.",
+    "propensity": "near_positivity",
+    "outcome": "linear",
+    "tau": -0.15,
+    "n": 400,
+    "sample_oracle_ate": -0.1500123369840021,
+    "estimators": {
+     "naive": {
+      "mean_estimate": 0.6905396937561872,
+      "bias": 0.8405396937561872,
+      "rmse": 0.8429406599858925,
+      "coverage_95": 0.0,
+      "mean_ci_width": 0.2582674481737184,
+      "n_clipped": 0,
+      "max_weight": null,
+      "verdict": "BIASED"
+     },
+     "regression": {
+      "mean_estimate": -0.18995309956924403,
+      "bias": -0.03995309956924403,
+      "rmse": 0.08052192804285789,
+      "coverage_95": 0.92,
+      "mean_ci_width": 0.2840317725895087,
+      "n_clipped": 0,
+      "max_weight": null,
+      "verdict": "BIASED"
+     },
+     "ipw": {
+      "mean_estimate": 0.05461962546464767,
+      "bias": 0.20461962546464768,
+      "rmse": 0.2542745865067406,
+      "coverage_95": 0.66,
+      "mean_ci_width": 0.6315616811626427,
+      "n_clipped": 18367,
+      "max_weight": 100.0,
+      "verdict": "BIASED"
+     },
+     "aipw": {
+      "mean_estimate": -0.1659476386891717,
+      "bias": -0.015947638689171706,
+      "rmse": 0.1197707738635703,
+      "coverage_95": 0.9,
+      "mean_ci_width": 0.4061876208965052,
+      "n_clipped": 18367,
+      "max_weight": 100.0,
+      "verdict": "RECOVERS_ATE"
+     }
+    }
+   },
+   {
+    "id": "unmeasured_confounding",
+    "description": "A hidden U drives both assignment and outcome and is absent from X. Negative control: every estimator must be biased here.",
+    "propensity": "unmeasured",
+    "outcome": "linear",
+    "tau": -0.15,
+    "n": 400,
+    "sample_oracle_ate": -0.14957495565426027,
+    "estimators": {
+     "naive": {
+      "mean_estimate": 0.7519695453273232,
+      "bias": 0.9019695453273232,
+      "rmse": 0.9062505989900259,
+      "coverage_95": 0.0,
+      "mean_ci_width": 0.34861641343646865,
+      "n_clipped": 0,
+      "max_weight": null,
+      "verdict": "BIASED"
+     },
+     "regression": {
+      "mean_estimate": 0.30116603383428325,
+      "bias": 0.4511660338342832,
+      "rmse": 0.4588237166384761,
+      "coverage_95": 0.0,
+      "mean_ci_width": 0.33534243460513274,
+      "n_clipped": 0,
+      "max_weight": null,
+      "verdict": "BIASED"
+     },
+     "ipw": {
+      "mean_estimate": 0.3264519426038456,
+      "bias": 0.4764519426038456,
+      "rmse": 0.4879731115727549,
+      "coverage_95": 0.06,
+      "mean_ci_width": 0.4581541199357075,
+      "n_clipped": 25,
+      "max_weight": 61.63274595633598,
+      "verdict": "BIASED"
+     },
+     "aipw": {
+      "mean_estimate": 0.319136520034389,
+      "bias": 0.469136520034389,
+      "rmse": 0.4786692235062363,
+      "coverage_95": 0.0,
+      "mean_ci_width": 0.3577145760686672,
+      "n_clipped": 25,
+      "max_weight": 61.63274595633598,
+      "verdict": "BIASED"
+     }
+    }
+   }
+  ],
+  "estimand": "sample-average treatment effect E[Y(1) - Y(0)] on the simulated target population, negative = lower burden on treatment",
+  "what_this_does_not_establish": [
+   "that any treatment works: the outcomes are generated by this module",
+   "that the simulator's biology is correct: the benchmark tests an estimator, not the model of cancer",
+   "that unmeasured confounding is detectable in real data: the negative control shows the failure only because the hidden variable was generated, not because any diagnostic found it",
+   "that a recovery transfers to patients: the propensity and outcome models are correctly specified by construction in the valid scenarios",
+   "that a valid estimate implies a safe or beneficial treatment: effect estimation and clinical usefulness are separate claims"
+  ]
+ },
+ "adversarial": {
+  "evidence_kind": "synthetic",
+  "clinical_benefit": "UNKNOWN",
+  "cases": [
+   {
+    "case": "deep_clean",
+    "valid_input": true,
+    "mae": 0.0007049607272832549,
+    "js_bits": 0.20006354719903738,
+    "abstain": false,
+    "reasons": []
+   },
+   {
+    "case": "shallow",
+    "valid_input": false,
+    "mae": 0.0018045812079714014,
+    "js_bits": 0.7988153342078294,
+    "abstain": true,
+    "reasons": [
+     "depth 80 below 200"
+    ]
+   },
+   {
+    "case": "low_purity",
+    "valid_input": false,
+    "mae": 0.001475021189505438,
+    "js_bits": 0.58617628648832,
+    "abstain": true,
+    "reasons": [
+     "purity 0.25 below 0.40"
+    ]
+   },
+   {
+    "case": "high_dropout",
+    "valid_input": false,
+    "mae": 0.0010577853512866826,
+    "js_bits": 0.3682011140948132,
+    "abstain": true,
+    "reasons": [
+     "missing fraction 0.67 above 0.25"
+    ]
+   },
+   {
+    "case": "noisy_shedding",
+    "valid_input": true,
+    "mae": 0.0008105348314590321,
+    "js_bits": 0.25341382170891097,
+    "abstain": false,
+    "reasons": []
+   },
+   {
+    "case": "sparse_draws",
+    "valid_input": false,
+    "mae": 0.0011935429134635875,
+    "js_bits": 0.4351525926603711,
+    "abstain": true,
+    "reasons": [
+     "2 draws below 3"
+    ]
+   }
+  ],
+  "n_cases": 6,
+  "abstention_rate": 0.6666666666666666,
+  "appropriate_abstention_rate": 1.0,
+  "false_abstention_rate": 0.0,
+  "note": "refusing an out-of-range assay is the intended behaviour; only abstention on valid inputs counts against the model"
+ },
+ "promotion": {
+  "gates": {
+   "max_clone_mae": 0.02,
+   "min_interval_coverage": 0.75,
+   "max_forecast_mae": 0.1,
+   "min_forecast_coverage": 0.7,
+   "max_false_abstention_rate": 0.1,
+   "min_appropriate_abstention": 0.75,
+   "min_forecast_n": 10
+  },
+  "checks": {
+   "level1_mathematics": true,
+   "clone_mae": true,
+   "interval_coverage": true,
+   "forecast_mae": true,
+   "forecast_coverage": true,
+   "forecast_sample_size": true,
+   "false_abstention": true,
+   "appropriate_abstention": true,
+   "biology_stress_coverage": false,
+   "envelope_abstention": false,
+   "model_average_stress": false,
+   "causal_estimator_validity": true
+  },
+  "failed": [
+   "biology_stress_coverage",
+   "envelope_abstention",
+   "model_average_stress"
+  ],
+  "passed": false,
+  "decision": "DO NOT PROMOTE",
+  "note": "a pass here is a pass against SYNTHETIC ground truth only; it is not evidence of clinical validity, and levels 4-7 remain unevaluated"
+ },
+ "interpretation": "levels 1-3 test mathematics, hidden-truth recovery and blind forecasting inside this simulator. They cannot establish clinical predictive accuracy"
+}

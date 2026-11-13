@@ -39,7 +39,7 @@ export interface TierInfo {
   tone: TierTone;
 }
 
-const SOURCE = 'danon/cure.py::EvidenceStatus';
+const SOURCE = 'danon/provenance.py::EvidenceStatus';
 
 export const EVIDENCE_TIERS: Record<string, TierInfo> = {
   established: { label: 'established', source: `${SOURCE}.established`, tone: 'real' },
@@ -68,6 +68,6 @@ export function tierInfo(tier: string): TierInfo {
 
 /** One sentence naming the vocabulary, for the landing page. */
 export const TIER_VOCABULARY_NOTE =
-  'Tier names come from danon/cure.py::EvidenceStatus — the vocabulary this ' +
+  'Tier names come from danon/provenance.py::EvidenceStatus — the vocabulary this ' +
   'repository uses for how well a mechanism is supported in humans. It is not ' +
   'the audit result: whether a claim currently passes is reported separately.';

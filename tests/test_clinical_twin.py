@@ -40,7 +40,7 @@ from danon.clinical_twin import (
     stream3_report,
     stream4_resolution_report,
 )
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 from danon.evosteer import DEFAULT_CLONES
 
 

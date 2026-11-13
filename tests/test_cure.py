@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from danon.cure import (
+from danon.cardio.cure import (
     ASTEROID_LDL_ON_TREATMENT_MG_DL,
     ASTEROID_PAV_CHANGE_PCT,
     GLAGOV_LDL_ON_TREATMENT_MG_DL,

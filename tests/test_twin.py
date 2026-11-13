@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from danon.twin import (
+from danon.cardio.twin import (
     POST_STENT_RESIDUAL_STENOSIS_PCT,
     ScanInputs,
     TwinPatient,
@@ -19,7 +19,7 @@ from danon.twin import (
     risk_category_of,
     simulate_treatment,
 )
-from danon.prevention import Sex, risk_category
+from danon.cardio.prevention import Sex, risk_category
 
 
 def _demo_patient(**overrides) -> TwinPatient:
@@ -94,7 +94,7 @@ def test_baseline_risk_matches_prevention_engine():
     what triage() computes for the same inputs."""
     patient = _demo_patient()
     twin = CardiovascularTwin(patient)
-    from danon.prevention import triage as prevention_triage
+    from danon.cardio.prevention import triage as prevention_triage
     direct = prevention_triage(
         patient.to_risk_profile(), patient.to_enhancers(),
         established_ascvd=patient.established_ascvd,

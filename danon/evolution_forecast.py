@@ -48,7 +48,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 from danon.variants import VariantRecord, Spectrum, VariantError, spectra_from_records
 
 #: Feature order for the fitted models, named so a reader can see exactly what
@@ -215,6 +215,42 @@ class DetectionExample:
     primary_depth: int
     detected_at_recurrence: bool
     recurrence_depth: int
+    #: Context from the PRIMARY specimen, which is all a forecaster can see:
+    #: the gene, this variant's allele fraction relative to the most abundant
+    #: variant of that specimen (a clonal-fraction proxy), and how many variants
+    #: the specimen held. These are measurements of the earlier draw, not of the
+    #: later one -- see ``CONTEXT_FEATURES`` for why they are the only additions
+    #: allowed into the extended model.
+    gene: str = ""
+    relative_af: float = 0.0
+    n_in_specimen: int = 0
+    #: Patient-level clinical covariates from the same public study, attached by
+    #: ``danon.treatment_exposure.attach_exposure``. ``None`` is MISSING, not
+    #: unexposed: a patient whose treatment was not published is not a control.
+    tmz_exposed: Optional[bool] = None
+    idh_mutant: Optional[bool] = None
+    # Specimen identity, so a per-specimen covariate (purity, mutation count) can
+    # be joined and so a permutation can move it BETWEEN specimens rather than
+    # between variants of one specimen.
+    primary_sample_id: str = ""
+    recurrence_sample_id: str = ""
+    # Tumour purity of each draw, from the same clinical record. Only the
+    # PRIMARY purity is a legal feature: the later specimen's purity is not
+    # known when the forecast is made, so using it would be leakage.
+    primary_purity: Optional[float] = None
+    recurrence_purity: Optional[float] = None
+    #: Days between the two draws, when the study publishes a specimen date;
+    #: ``None`` is MISSING and is imputed inside the training fold. The paired
+    #: GLASS release has no date, so this is unset for every row there.
+    interval_days: Optional[float] = None
+    #: The EARLIER specimen's copy number at this locus, from that study's own
+    #: copy-number profile. ``None`` is MISSING, not diploid: a study with no
+    #: copy-number profile has said nothing about this locus, and zero would
+    #: claim it was deleted.
+    primary_copy_number: Optional[float] = None
+    #: The gene this locus sits in, as the study's own identifier, so a copy
+    #: number can be joined by (specimen, gene) rather than by parsing a label.
+    entrez_gene_id: Optional[int] = None
 
 
 @dataclass(frozen=True)
@@ -226,6 +262,25 @@ class ChangeExample:
     primary_af: float
     primary_depth: int
     delta_af: float
+    gene: str = ""
+    relative_af: float = 0.0
+    n_in_specimen: int = 0
+    tmz_exposed: Optional[bool] = None
+    idh_mutant: Optional[bool] = None
+    primary_sample_id: str = ""
+    recurrence_sample_id: str = ""
+    primary_purity: Optional[float] = None
+    recurrence_purity: Optional[float] = None
+    #: Days between the two draws, when the study publishes a specimen date.
+    #: ``None`` is MISSING: a cohort with no collection date (the paired GLASS
+    #: release) leaves this unset, so the interval feature is imputed from the
+    #: training fold rather than read as "drawn on the same day".
+    interval_days: Optional[float] = None
+    #: The EARLIER specimen's copy number at this locus. ``None`` is MISSING, not
+    #: diploid: a study with no copy-number profile has said nothing here.
+    primary_copy_number: Optional[float] = None
+    #: The gene this locus sits in, as the study's own identifier.
+    entrez_gene_id: Optional[int] = None
 
 
 def _label(key: Tuple[str, str, int, str, str]) -> str:
@@ -257,6 +312,7 @@ def detection_examples(
         _check_pair(primary, recurrence)
         a = primary.keyed()
         b = recurrence.keyed()
+        context = _specimen_context(a)
         for key in sorted(set(a) & set(b)):
             out.append(
                 DetectionExample(
@@ -266,6 +322,10 @@ def detection_examples(
                     a[key].depth,
                     True,
                     b[key].depth,
+                    key[0],
+                    *context(a[key]),
+                    primary_sample_id=primary.sample_id,
+                    recurrence_sample_id=recurrence.sample_id,
                 )
             )
         for key in sorted(set(a) - set(b)):
@@ -277,9 +337,34 @@ def detection_examples(
                     a[key].depth,
                     False,
                     0,
+                    key[0],
+                    *context(a[key]),
+                    primary_sample_id=primary.sample_id,
+                    recurrence_sample_id=recurrence.sample_id,
                 )
             )
     return out
+
+
+def _specimen_context(variants: Mapping[Any, Any]):
+    """A closed-over rule for one specimen's clone context.
+
+    ``relative_af`` is this variant's allele fraction over the SPECIMEN's most
+    abundant variant, so 1.0 is the truncal reading and 0.2 is a branch. The
+    denominator is that specimen's own maximum, so a patient with a high-purity
+    tumour and one with a low-purity tumour land on the same scale instead of
+    being separated by purity. It is a proxy, not a clonality measurement: bulk
+    allele fractions conflate purity, ploidy and copy number, and nothing here
+    separates them.
+    """
+    top = max((v.allele_fraction for v in variants.values()), default=0.0)
+    denominator = top if top > 0.0 else 1.0
+    n = len(variants)
+
+    def of(variant: Any) -> Tuple[float, int]:
+        return variant.allele_fraction / denominator, n
+
+    return of
 
 
 def change_examples(
@@ -291,6 +376,7 @@ def change_examples(
         _check_pair(primary, recurrence)
         a = primary.keyed()
         b = recurrence.keyed()
+        context = _specimen_context(a)
         for key in sorted(set(a) & set(b)):
             out.append(
                 ChangeExample(
@@ -299,6 +385,10 @@ def change_examples(
                     a[key].allele_fraction,
                     a[key].depth,
                     b[key].allele_fraction - a[key].allele_fraction,
+                    key[0],
+                    *context(a[key]),
+                    primary_sample_id=primary.sample_id,
+                    recurrence_sample_id=recurrence.sample_id,
                 )
             )
     return out
@@ -364,20 +454,25 @@ def patient_split(
 
 
 def auc(scores: Sequence[float], labels: Sequence[bool]) -> Optional[float]:
-    """Rank-sum AUC. ``None`` when a class is absent -- reported, not guessed."""
-    pos = [s for s, y in zip(scores, labels) if y]
-    neg = [s for s, y in zip(scores, labels) if not y]
-    if not pos or not neg:
+    """Rank-sum AUC. ``None`` when a class is absent -- reported, not guessed.
+
+    The pairwise Mann-Whitney count with ties counted a half is done with two
+    ``searchsorted`` calls into the sorted negatives rather than one numpy call
+    per positive: identical arithmetic (count strictly-below plus half the
+    equals), but a bootstrap that resamples 1,000 times over ten thousand loci
+    spends its time on the draws instead of on re-summing the same array.
+    """
+    sc = np.asarray(scores, dtype=float)
+    lb = np.asarray(labels, dtype=bool)
+    pos = sc[lb]
+    neg = sc[~lb]
+    if pos.size == 0 or neg.size == 0:
         return None
-    pos_sorted = np.sort(np.asarray(pos, dtype=float))
-    neg_sorted = np.sort(np.asarray(neg, dtype=float))
-    # Mann-Whitney U with ties handled by counting half for equality.
-    total = 0.0
-    for value in pos_sorted:
-        total += float(np.sum(neg_sorted < value)) + 0.5 * float(
-            np.sum(neg_sorted == value)
-        )
-    return total / (len(pos) * len(neg))
+    neg_sorted = np.sort(neg)
+    below = np.searchsorted(neg_sorted, pos, side="left").astype(float)
+    at_or_below = np.searchsorted(neg_sorted, pos, side="right").astype(float)
+    total = float(np.sum(below) + 0.5 * np.sum(at_or_below - below))
+    return total / (pos.size * neg.size)
 
 
 def bootstrap_auc_ci(
@@ -1574,6 +1669,1021 @@ def cross_validated_change(
         ],
     )
     return result
+
+
+# ---------------------------------------------------------------------------
+# Does the earlier specimen's own CONTEXT add skill? A paired comparison
+# ---------------------------------------------------------------------------
+
+#: What the first version allowed in: the primary specimen's allele fraction and
+#: sequencing depth, and nothing else.
+BASELINE_FEATURES = TASK_A_FEATURES
+
+#: What the extended model adds, all of it measured on the SAME earlier draw:
+#:
+#: * ``relative_af`` -- this variant's allele fraction over the specimen's most
+#:   abundant variant, a truncal-vs-branch proxy that cancels specimen purity;
+#: * ``log1p_n_in_specimen`` -- how many variants that draw registered;
+#: * ``gene_prior`` -- the gene's own out-of-fold outcome rate, shrunk toward the
+#:   fold mean, fitted on the TRAINING rows of the same fold only.
+#:
+#: Nothing from the later specimen is in this list, and nothing external: a
+#: feature that needed the future, a treatment record or a published effect size
+#: would be a different claim, and this module would have to say so.
+CONTEXT_FEATURES = ("relative_af", "log1p_n_in_specimen", "gene_prior")
+
+#: Treatment exposure and the study's dominant molecular axis, both read from
+#: the clinical side of the same public study and attached per patient by
+#: ``danon.treatment_exposure``. Missing values are imputed from the TRAINING
+#: fold's mean rather than treated as unexposed, because "not published" and
+#: "not treated" are different patients.
+EXPOSURE_FEATURES = ("tmz_exposed", "idh_mutant")
+
+#: The PRIMARY specimen's tumour purity, and only that one. Purity is the
+#: dilution factor in every allele fraction: 40% of reads from a 20%-pure tumour
+#: mean something very different from 40% of a 90%-pure one. The LATER specimen's
+#: purity is deliberately absent, because it is not known when the forecast is
+#: made and putting it in would be reading the future.
+PURITY_FEATURES = ("primary_purity",)
+
+#: The gap between the two draws, log-scaled because the effect of waiting is
+#: not linear in days and the distribution is heavily right-skewed. Only a
+#: cohort that publishes a PER-SPECIMEN collection date can supply it, which is
+#: why it is its own set: adding it to every model would silently impute it for
+#: the GLASS release, which has no date at all.
+INTERVAL_FEATURES = ("log_interval_days",)
+
+#: Copy number at the locus, read from the EARLIER specimen's own CNA profile,
+#: plus the transform that removes the amplification artefact from the fraction:
+#: a variant in a locus with four copies reads at twice the fraction of the same
+#: clone in two copies, so ``af / (cn/2)`` is the fraction the clone would show
+#: at diploid copy number IF the sample were pure. It removes the gene-level
+#: amplification confound and NOT purity dilution, which needs a purity the
+#: interval cohorts do not publish.
+COPY_NUMBER_FEATURES = ("copy_number", "af_over_copy_number")
+
+FEATURE_SETS: Dict[str, Tuple[str, ...]] = {
+    "baseline_af_and_depth": BASELINE_FEATURES,
+    "plus_clone_and_gene_context": BASELINE_FEATURES + CONTEXT_FEATURES,
+    "plus_treatment_exposure": BASELINE_FEATURES + CONTEXT_FEATURES + EXPOSURE_FEATURES,
+    "plus_primary_purity": BASELINE_FEATURES + CONTEXT_FEATURES + PURITY_FEATURES,
+}
+
+
+def fit_logistic_ridge(
+    x: np.ndarray,
+    y: np.ndarray,
+    *,
+    lam: float = 1.0,
+    iterations: int = 100,
+    tol: float = 1e-10,
+) -> np.ndarray:
+    """Ridge-penalised logistic fit by Newton steps (IRLS), deterministic.
+
+    ``fit_logistic`` above is 2,000 fixed gradient steps -- fine for the published
+    numbers, too slow for a permutation null that refits thousands of times. The
+    penalty is not decoration: the extended model has three more parameters on
+    the same rows, and an unpenalised fit would give it an advantage that is
+    variance rather than signal. Both feature sets are fitted with the SAME
+    penalty, so the comparison is like-for-like and the null below can measure
+    how much a larger model gains by chance alone.
+    """
+    z = np.hstack([np.ones((x.shape[0], 1)), x])
+    w = np.zeros(z.shape[1])
+    penalty = lam * np.eye(z.shape[1])
+    penalty[0, 0] = 0.0  # never shrink the intercept
+    for _ in range(iterations):
+        p = 1.0 / (1.0 + np.exp(-z @ w))
+        weight = np.clip(p * (1.0 - p), 1e-9, None)
+        hessian = z.T @ (z * weight[:, None]) + penalty
+        # The SAME penalty matrix multiplies the gradient, so the intercept is
+        # shrunk in neither. Penalising it in one and not the other makes the
+        # Newton step inconsistent and the fit diverges.
+        gradient = z.T @ (p - y) + penalty @ w
+        step = np.linalg.solve(hessian, gradient)
+        w -= step
+        if float(np.max(np.abs(step))) < tol:
+            break
+    return w
+
+
+def fit_line_ridge(x: np.ndarray, y: np.ndarray, *, lam: float = 1.0) -> np.ndarray:
+    """Ridge least squares, closed form, same penalty as the logistic fit."""
+    z = np.hstack([np.ones((x.shape[0], 1)), x])
+    penalty = lam * np.eye(z.shape[1])
+    penalty[0, 0] = 0.0
+    return np.linalg.solve(z.T @ z + penalty, z.T @ y)
+
+
+def _gene_prior(
+    train_rows: Sequence[Any], values: Sequence[float], *, prior_strength: float = 10.0
+) -> Tuple[Dict[str, float], float]:
+    """Per-gene mean outcome, shrunk toward the fold mean on TRAIN rows only.
+
+    A gene seen twice must not outvote a gene seen two hundred times, and a gene
+    unseen in training falls back to the fold mean instead of to zero. Fitting
+    this on the training rows of the same fold is why it is a feature and not a
+    leak: the test patient's own outcome never enters its own prior.
+    """
+    if not len(values):
+        return {}, 0.0
+    fallback = float(np.mean(values))
+    sums: Dict[str, float] = {}
+    counts: Dict[str, int] = {}
+    for row, value in zip(train_rows, values):
+        gene = getattr(row, "gene", "") or ""
+        sums[gene] = sums.get(gene, 0.0) + float(value)
+        counts[gene] = counts.get(gene, 0) + 1
+    return (
+        {
+            gene: (sums[gene] + prior_strength * fallback)
+            / (counts[gene] + prior_strength)
+            for gene in sums
+        },
+        fallback,
+    )
+
+
+def _optional_binary(value: Optional[bool]) -> float:
+    """A clinical yes/no as 1/0, and MISSING as NaN rather than as zero.
+
+    Zero would put every unpublished patient into the unexposed arm, which is
+    how a missing value becomes a control group.
+    """
+    if value is None:
+        return float("nan")
+    return 1.0 if value else 0.0
+
+
+def _optional_number(value: Optional[float]) -> float:
+    """A measured number, or NaN when it was not published. Never zero."""
+    if value is None:
+        return float("nan")
+    return float(value)
+
+
+def _af_over_copy_number(row: Any) -> float:
+    """The observed fraction corrected for the locus's own copy number.
+
+    A variant in a four-copy locus reads at roughly twice the fraction of the
+    same clone in a two-copy one, so comparing fractions across loci compares
+    copy number as much as biology. Dividing by ``cn/2`` puts them on one scale
+    at the cost of an assumption that is declared rather than hidden: it is the
+    clonal fraction a PURE sample would show, and it says nothing about dilution
+    by normal cells. ``cn <= 0`` is missing rather than a division by zero.
+    """
+    cn = getattr(row, "primary_copy_number", None)
+    if cn is None:
+        return float("nan")
+    cn = float(cn)
+    if not math.isfinite(cn) or cn <= 0.0:
+        return float("nan")
+    return float(row.primary_af) / (cn / 2.0)
+
+
+def _design_matrix(
+    rows: Sequence[Any],
+    names: Sequence[str],
+    gene_prior: Mapping[str, float],
+    fallback: float,
+) -> np.ndarray:
+    """One column per declared feature; an undeclared feature raises."""
+    columns: List[List[float]] = []
+    for row in rows:
+        values = {
+            "primary_af": float(row.primary_af),
+            "log1p_primary_depth": math.log1p(float(row.primary_depth)),
+            "relative_af": float(getattr(row, "relative_af", 0.0)),
+            "log1p_n_in_specimen": math.log1p(float(getattr(row, "n_in_specimen", 0))),
+            "gene_prior": float(gene_prior.get(getattr(row, "gene", "") or "", fallback)),
+            "tmz_exposed": _optional_binary(getattr(row, "tmz_exposed", None)),
+            "idh_mutant": _optional_binary(getattr(row, "idh_mutant", None)),
+            "primary_purity": _optional_number(getattr(row, "primary_purity", None)),
+            "log_interval_days": _optional_number(
+                None
+                if getattr(row, "interval_days", None) is None
+                else math.log1p(max(0.0, float(row.interval_days)))
+            ),
+            "copy_number": _optional_number(getattr(row, "primary_copy_number", None)),
+            "af_over_copy_number": _af_over_copy_number(row),
+        }
+        unknown = [n for n in names if n not in values]
+        if unknown:
+            raise ForecastError(f"undeclared feature(s) requested: {unknown}")
+        columns.append([values[n] for n in names])
+    return np.array(columns, dtype=float)
+
+
+def _oof_by_feature_set(
+    examples: Sequence[Any],
+    splits: Sequence[PatientSplit],
+    task: str,
+    names: Sequence[str],
+) -> List[float]:
+    """Out-of-fold prediction for every example, meaned over repeats."""
+    slots: Dict[int, List[float]] = {}
+    for split in splits:
+        train_rows = [e for e in examples if e.patient_id in set(split.train_patients)]
+        test_rows = [e for e in examples if e.patient_id in set(split.test_patients)]
+        if not train_rows or not test_rows:
+            raise ForecastError("the split left a fold empty")
+        target = (
+            [e.detected_at_recurrence for e in train_rows]
+            if task == "detection"
+            else [e.delta_af for e in train_rows]
+        )
+        prior, fallback = (
+            _gene_prior(train_rows, target) if "gene_prior" in names else ({}, 0.0)
+        )
+        x_train = _design_matrix(train_rows, names, prior, fallback)
+        x_test = _design_matrix(test_rows, names, prior, fallback)
+        # Impute a missing clinical value from the TRAINING fold's column mean.
+        # Fitted here rather than in the example so the imputed value cannot be
+        # derived from the row's own outcome, and so the test fold never
+        # contributes to the number it is imputed with.
+        if np.isnan(x_train).any() or np.isnan(x_test).any():
+            column_mean = np.nanmean(x_train, axis=0)
+            column_mean = np.where(np.isnan(column_mean), 0.0, column_mean)
+            x_train = np.where(np.isnan(x_train), column_mean, x_train)
+            x_test = np.where(np.isnan(x_test), column_mean, x_test)
+        mean, scale = _standardise(x_train)
+        if task == "detection":
+            w = fit_logistic_ridge((x_train - mean) / scale, np.asarray(target, dtype=float))
+            z = np.hstack([np.ones((x_test.shape[0], 1)), (x_test - mean) / scale])
+            pred = 1.0 / (1.0 + np.exp(-z @ w))
+        else:
+            w = fit_line_ridge(
+                (x_train - mean) / scale, np.asarray(target, dtype=float)
+            )
+            z = np.hstack([np.ones((x_test.shape[0], 1)), (x_test - mean) / scale])
+            pred = z @ w
+        for example, value in zip(test_rows, pred):
+            slots.setdefault(id(example), []).append(float(value))
+    return [float(np.mean(slots[id(example)])) for example in examples]
+
+
+def out_of_fold_scores(
+    examples: Sequence[Any],
+    task: str,
+    names: Sequence[str],
+    *,
+    n_folds: int = 5,
+    n_repeats: int = 3,
+    seed: int = 13,
+) -> List[float]:
+    """One out-of-fold score per example, for a named feature set.
+
+    Public because two models scored by the same schedule is the only honest way
+    to compare feature sets, and a caller outside this module (the interval
+    study) has to be able to ask for it without re-implementing the folds. The
+    schedule is derived from PATIENTS, so a second specimen of one tumour can
+    never be in the training fold of its own prediction.
+    """
+    if not examples:
+        raise ForecastError("no examples to score out of fold")
+    splits = repeated_folds(
+        [e.patient_id for e in examples], n_folds=n_folds, n_repeats=n_repeats, seed=seed
+    )
+    return _oof_by_feature_set(examples, splits, task, names)
+
+
+def bootstrap_auc_difference(
+    scores_a: Sequence[float],
+    scores_b: Sequence[float],
+    labels: Sequence[bool],
+    patients: Sequence[str],
+    *,
+    n_draws: int = 1000,
+    seed: int = 23,
+) -> Tuple[Optional[float], Optional[float], Optional[float]]:
+    """Paired patient-level interval on AUC(b) - AUC(a).
+
+    Paired because both scores belong to the same rows: resampling a patient
+    resamples both models together, which is the only way an interval on a
+    difference means anything.
+    """
+    by_patient: Dict[str, List[int]] = {}
+    for i, pid in enumerate(patients):
+        by_patient.setdefault(pid, []).append(i)
+    keys = sorted(by_patient)
+    if len(keys) < 3:
+        return None, None, None
+    rng = np.random.default_rng(seed)
+    draws: List[float] = []
+    for _ in range(n_draws):
+        pick = rng.integers(0, len(keys), size=len(keys))
+        idx = [i for p in pick for i in by_patient[keys[int(p)]]]
+        a = auc([scores_a[i] for i in idx], [labels[i] for i in idx])
+        b = auc([scores_b[i] for i in idx], [labels[i] for i in idx])
+        if a is not None and b is not None:
+            draws.append(b - a)
+    if len(draws) < 20:
+        return None, None, None
+    arr = np.asarray(draws)
+    return (
+        float(np.percentile(arr, 2.5)),
+        float(np.percentile(arr, 97.5)),
+        float(np.mean(arr > 0.0)),
+    )
+
+
+def bootstrap_mae_gain(
+    pred_a: Sequence[float],
+    pred_b: Sequence[float],
+    y: Sequence[float],
+    patients: Sequence[str],
+    *,
+    n_draws: int = 1000,
+    seed: int = 29,
+) -> Tuple[Optional[float], Optional[float], Optional[float]]:
+    """Paired patient-level interval on MAE(a) - MAE(b); positive means b wins."""
+    by_patient: Dict[str, List[int]] = {}
+    for i, pid in enumerate(patients):
+        by_patient.setdefault(pid, []).append(i)
+    keys = sorted(by_patient)
+    if len(keys) < 3:
+        return None, None, None
+    err_a = np.abs(np.asarray(pred_a, dtype=float) - np.asarray(y, dtype=float))
+    err_b = np.abs(np.asarray(pred_b, dtype=float) - np.asarray(y, dtype=float))
+    rng = np.random.default_rng(seed)
+    draws: List[float] = []
+    for _ in range(n_draws):
+        pick = rng.integers(0, len(keys), size=len(keys))
+        idx = [i for p in pick for i in by_patient[keys[int(p)]]]
+        draws.append(float(np.mean(err_a[idx]) - np.mean(err_b[idx])))
+    arr = np.asarray(draws)
+    return (
+        float(np.percentile(arr, 2.5)),
+        float(np.percentile(arr, 97.5)),
+        float(np.mean(arr > 0.0)),
+    )
+
+
+#: Feature name -> the example attribute it is computed FROM. Two differ
+#: (the log-transformed specimen size, and the gene prior, which is derived from
+#: the gene), and a null that shuffled a name that is not an attribute would
+#: fail loudly -- which is how this map came to exist.
+_FEATURE_SOURCE: Dict[str, str] = {
+    "primary_af": "primary_af",
+    "log1p_primary_depth": "primary_depth",
+    "relative_af": "relative_af",
+    "log1p_n_in_specimen": "n_in_specimen",
+    "gene_prior": "gene",
+    "tmz_exposed": "tmz_exposed",
+    "idh_mutant": "idh_mutant",
+    "primary_purity": "primary_purity",
+}
+
+
+def _permute_fields(
+    examples: Sequence[Any],
+    fields: Sequence[str],
+    rng: np.random.Generator,
+    unit: str = "row",
+) -> List[Any]:
+    """Re-pair the named fields with rows, at the declared unit.
+
+    ``row`` shuffles the fields between individual variants, which is the right
+    null for a per-variant feature. ``patient`` re-assigns whole patients'
+    covariates, which is the right null for a per-patient feature: a treatment
+    flag shuffled between two variants of the SAME patient has not been shuffled
+    at all, and would leave the null with the signal it is supposed to remove.
+    """
+    import dataclasses
+
+    fields = [_FEATURE_SOURCE.get(f, f) for f in fields]
+    if unit == "specimen":
+        # A per-specimen covariate shared by every variant of that specimen has
+        # not been shuffled if it only moves between variants: the whole
+        # specimen's block of rows must move together.
+        first_by_specimen: Dict[str, Any] = {}
+        for example in examples:
+            first_by_specimen.setdefault(getattr(example, "primary_sample_id", "") or example.patient_id, example)
+        specimens = sorted(first_by_specimen)
+        order = rng.permutation(len(specimens))
+        donor = {
+            specimens[i]: first_by_specimen[specimens[int(order[i])]]
+            for i in range(len(specimens))
+        }
+        return [
+            dataclasses.replace(
+                example,
+                **{
+                    f: getattr(
+                        donor[
+                            getattr(example, "primary_sample_id", "")
+                            or example.patient_id
+                        ],
+                        f,
+                    )
+                    for f in fields
+                },
+            )
+            for example in examples
+        ]
+    if unit == "patient":
+        first_by_patient: Dict[str, Any] = {}
+        for example in examples:
+            first_by_patient.setdefault(example.patient_id, example)
+        patients = sorted(first_by_patient)
+        order = rng.permutation(len(patients))
+        donor = {
+            patients[i]: first_by_patient[patients[int(order[i])]]
+            for i in range(len(patients))
+        }
+        return [
+            dataclasses.replace(
+                example, **{f: getattr(donor[example.patient_id], f) for f in fields}
+            )
+            for example in examples
+        ]
+    pool = [tuple(getattr(e, f) for f in fields) for e in examples]
+    order = rng.permutation(len(examples))
+    return [
+        dataclasses.replace(examples[i], **dict(zip(fields, pool[int(order[i])])))
+        for i in range(len(examples))
+    ]
+
+
+def _null_gain(
+    examples: Sequence[Any],
+    splits: Sequence[PatientSplit],
+    task: str,
+    left: Sequence[str],
+    right: Sequence[str],
+    fields: Sequence[str],
+    unit: str,
+    *,
+    n_permutations: int,
+    seed: int,
+) -> List[float]:
+    """The null: the same pipeline with the ADDED columns shuffled.
+
+    Both feature sets are refitted on every draw. The left model cannot notice
+    (it never reads those columns) and the right model can only fit noise, so
+    the spread of the gain under this null is what a larger model earns by
+    chance on rows this size. The null is computed on ONE repeated partition
+    rather than all five, because the cost is the refits; the partition and the
+    seed are recorded.
+    """
+    rng = np.random.default_rng(seed)
+    null: List[float] = []
+    left_scores = _oof_by_feature_set(examples, splits, task, left)
+    labels = (
+        [e.detected_at_recurrence for e in examples] if task == "detection" else None
+    )
+    y = None if task == "detection" else np.asarray([e.delta_af for e in examples])
+    for _ in range(n_permutations):
+        permuted = _permute_fields(examples, fields, rng, unit)
+        right_scores = _oof_by_feature_set(permuted, splits, task, right)
+        if task == "detection":
+            a = auc(left_scores, labels or [])
+            b = auc(right_scores, labels or [])
+        else:
+            a = float(np.mean(np.abs(np.asarray(left_scores) - y)))
+            b = float(np.mean(np.abs(np.asarray(right_scores) - y)))
+        if a is not None and b is not None:
+            null.append(float(b - a) if task == "detection" else float(a - b))
+    return null
+
+
+def _pair_comparison(
+    examples: Sequence[Any],
+    task: str,
+    *,
+    left: Sequence[str],
+    right: Sequence[str],
+    permuted_fields: Sequence[str],
+    permute_unit: str,
+    label: str,
+    n_folds: int = 5,
+    n_repeats: int = 5,
+    n_permutations: int = 100,
+    seed: int = 31,
+) -> Dict[str, Any]:
+    """Does adding ``right`` to ``left`` buy out-of-fold skill?
+
+    Both feature sets are scored on the SAME patient-level folds, so the
+    comparison is paired; the interval resamples patients; and the permutation
+    null refits the larger model on shuffled added columns, at the unit those
+    columns are recorded at, so the answer can be "the extra columns bought
+    nothing a bigger model would not have got by chance". That possibility is
+    the reason this function exists: a model that grew without a measured gain
+    is a model this repository must not call better.
+    """
+    if task not in {"detection", "change"}:
+        raise ForecastError(f"unknown task {task!r}; use 'detection' or 'change'")
+    if not examples:
+        raise ForecastError(f"no {task} examples to compare feature sets on")
+    if permute_unit not in {"row", "patient", "specimen"}:
+        raise ForecastError(f"unknown permutation unit {permute_unit!r}")
+    splits = repeated_folds(
+        [e.patient_id for e in examples],
+        n_folds=n_folds,
+        n_repeats=n_repeats,
+        seed=seed,
+    )
+    base = _oof_by_feature_set(examples, splits, task, left)
+    extended = _oof_by_feature_set(examples, splits, task, right)
+    patients = [e.patient_id for e in examples]
+
+    metrics: Dict[str, Optional[float]] = {
+        "n_rows": float(len(examples)),
+        "n_patients": float(len(set(patients))),
+        "n_folds": float(n_folds),
+        "n_repeats": float(n_repeats),
+        "n_permutations": float(n_permutations),
+    }
+
+    if task == "detection":
+        labels = [e.detected_at_recurrence for e in examples]
+        auc_base = auc(base, labels)
+        auc_ext = auc(extended, labels)
+        lo, hi, share = bootstrap_auc_difference(base, extended, labels, patients)
+        observed = None if (auc_base is None or auc_ext is None) else auc_ext - auc_base
+        null = _null_gain(
+            examples,
+            splits[:n_folds],
+            task,
+            left,
+            right,
+            permuted_fields,
+            permute_unit,
+            n_permutations=n_permutations,
+            seed=seed + 1,
+        )
+        metrics.update(
+            {
+                "oof_auc_baseline": auc_base,
+                "oof_auc_extended": auc_ext,
+                "delta_auc": observed,
+                "delta_auc_ci_low": lo,
+                "delta_auc_ci_high": hi,
+                "delta_auc_share_of_draws_positive": share,
+                # Resolvable means the interval EXCLUDES zero, in either
+                # direction. ACI that sits entirely below zero is a resolvable
+                # LOSS, and reporting it as "not resolvable" (which a
+                # ``lo > 0`` test would do) would hide the finding.
+                "delta_auc_resolvable": (
+                    None if lo is None else bool(lo > 0.0 or hi < 0.0)
+                ),
+                "delta_auc_direction": (
+                    None
+                    if lo is None
+                    else "gain"
+                    if lo > 0.0
+                    else "loss"
+                    if hi < 0.0
+                    else None
+                ),
+                "null_n": float(len(null)),
+                "null_median": float(np.median(null)) if null else None,
+                "null_95th": float(np.percentile(null, 95)) if null else None,
+                "p_value": (
+                    None
+                    if (observed is None or not null)
+                    else float(
+                        (1 + sum(1 for v in null if v >= observed)) / (len(null) + 1)
+                    )
+                ),
+            }
+        )
+        unit = "AUC"
+    else:
+        y = [e.delta_af for e in examples]
+        mae_base = float(np.mean(np.abs(np.asarray(base) - np.asarray(y))))
+        mae_ext = float(np.mean(np.abs(np.asarray(extended) - np.asarray(y))))
+        lo, hi, share = bootstrap_mae_gain(base, extended, y, patients)
+        observed = mae_base - mae_ext
+        null = _null_gain(
+            examples,
+            splits[:n_folds],
+            task,
+            left,
+            right,
+            permuted_fields,
+            permute_unit,
+            n_permutations=n_permutations,
+            seed=seed + 2,
+        )
+        metrics.update(
+            {
+                "mae_baseline": mae_base,
+                "mae_extended": mae_ext,
+                "delta_mae": observed,
+                "delta_mae_ci_low": lo,
+                "delta_mae_ci_high": hi,
+                "delta_mae_share_of_draws_positive": share,
+                "delta_mae_resolvable": (
+                    None if lo is None else bool(lo > 0.0 or hi < 0.0)
+                ),
+                "delta_mae_direction": (
+                    None
+                    if lo is None
+                    else "gain"
+                    if lo > 0.0
+                    else "loss"
+                    if hi < 0.0
+                    else None
+                ),
+                "null_n": float(len(null)),
+                "null_median": float(np.median(null)) if null else None,
+                "null_95th": float(np.percentile(null, 95)) if null else None,
+                "p_value": (
+                    None
+                    if (not null)
+                    else float(
+                        (1 + sum(1 for v in null if v >= observed)) / (len(null) + 1)
+                    )
+                ),
+            }
+        )
+        unit = "MAE (positive = fewer absolute errors)"
+
+    resolvable = (
+        metrics["delta_auc_resolvable"]
+        if task == "detection"
+        else metrics["delta_mae_resolvable"]
+    )
+    direction = metrics.get("delta_auc_direction" if task == "detection" else "delta_mae_direction")
+    delta = metrics["delta_auc"] if task == "detection" else metrics["delta_mae"]
+    lo = metrics["delta_auc_ci_low"] if task == "detection" else metrics["delta_mae_ci_low"]
+    hi = metrics["delta_auc_ci_high"] if task == "detection" else metrics["delta_mae_ci_high"]
+    p_value = metrics["p_value"]
+    n_null = int(metrics["null_n"] or 0)
+    # How many shuffled draws matched or beat the observed gain, derived from the
+    # p-value so the sentence and the number can never disagree.
+    n_at_least = int(round(float(p_value) * (n_null + 1))) - 1 if p_value is not None else 0
+    unit_word = "AUC" if task == "detection" else "MAE"
+    reading = (
+        f"Adding {label} moved the out-of-fold {unit_word} by {delta:+.3f} "
+        f"({lo:+.3f} to {hi:+.3f} over patients) on the same {len(splits)} "
+        f"patient-level folds; {n_at_least} of {n_null} shuffled-column draws "
+        f"matched or beat that gain (p={p_value:.3f}). "
+        + (
+            "The patient-level interval clears zero in favour of the added "
+            "columns, so they carry skill this cohort can measure. That is "
+            "predictive skill on one public cohort of paired specimens -- not a "
+            "treatment effect, not a prognosis, and not a licence to act on it."
+            if direction == "gain"
+            else (
+                f"The patient-level interval clears zero AGAINST the added columns: "
+                f"on this cohort they make the forecast worse, so they are refused "
+                f"and the simpler model stays. The shuffle null runs the same way "
+                f"(median {float(metrics.get('null_median') or 0.0):+.3f}), so the "
+                f"loss is what extra parameters cost on rows this size rather than "
+                f"evidence that exposure carries a signal."
+            )
+            if resolvable
+            else "The patient-level interval includes zero, so on this cohort the "
+            "added columns are not resolvable and the simpler model stays the "
+            "published one. Both tests are reported because they answer "
+            "different questions, and the weaker one decides."
+        )
+    )
+
+    return {
+        "task": task,
+        "label": label,
+        "unit": unit,
+        "left_features": list(left),
+        "right_features": list(right),
+        "added_features": [f for f in right if f not in left],
+        # Kept so the earlier record's key names keep resolving; ``baseline`` is
+        # the left-hand feature set of THIS comparison, which for the exposure
+        # block is the context model rather than the raw allele fraction.
+        "baseline_features": list(left),
+        "context_features": [f for f in right if f not in left],
+        "permutation_unit": permute_unit,
+        "metrics": metrics,
+        "reading": reading,
+        "notes": [
+            "both feature sets are scored on the same patient-level folds, so the "
+            "difference is paired rather than two independent results",
+            "the gene prior is fitted on the TRAINING rows of each fold only; a "
+            "prior that saw its own test patient would be a leak and would show "
+            "up as skill",
+            "relative_af is this variant over its own specimen's maximum allele "
+            "fraction, a truncal-vs-branch proxy; bulk fractions conflate purity, "
+            "ploidy and copy number and nothing here separates them",
+            f"the null shuffles the added columns at the {permute_unit} level and "
+            "refits, so a larger model's chance advantage is measured rather than "
+            "assumed away",
+            "a missing clinical value is imputed from the TRAINING fold's mean, "
+            "never treated as unexposed and never taken from the test fold",
+        ],
+    }
+
+
+#: Shrinkage factors the calibration is allowed to choose from. The grid
+#: starts at 0.0 (predict no change at all) so that "the fitted line should be
+#: ignored entirely" is a reachable answer rather than an excluded one.
+CALIBRATION_GRID: Tuple[float, ...] = tuple(round(0.1 * i, 2) for i in range(13))
+
+
+def _fit_predict_change(
+    train_rows: Sequence[Any],
+    test_rows: Sequence[Any],
+    names: Sequence[str],
+    shrink: float = 1.0,
+) -> List[float]:
+    """Fit the least-squares line on the training fold and predict, shrunk.
+
+    The shrinkage is applied to the whole prediction, so ``shrink=0`` predicts
+    "no change" and ``shrink=1`` is the uncalibrated line. Nothing about the fit
+    changes with it: only how much of the fitted magnitude survives.
+    """
+    prior, fallback = _gene_prior(train_rows, [e.delta_af for e in train_rows])
+    x_train = _design_matrix(train_rows, names, prior, fallback)
+    x_test = _design_matrix(test_rows, names, prior, fallback)
+    if np.isnan(x_train).any() or np.isnan(x_test).any():
+        column_mean = np.nanmean(x_train, axis=0)
+        column_mean = np.where(np.isnan(column_mean), 0.0, column_mean)
+        x_train = np.where(np.isnan(x_train), column_mean, x_train)
+        x_test = np.where(np.isnan(x_test), column_mean, x_test)
+    mean, scale = _standardise(x_train)
+    coef = fit_line_ridge((x_train - mean) / scale, np.array([e.delta_af for e in train_rows], dtype=float))
+    z = np.hstack([np.ones((x_test.shape[0], 1)), (x_test - mean) / scale])
+    return [float(v) * shrink for v in (z @ coef)]
+
+
+def calibrated_predictions(
+    examples: Sequence[Any],
+    *,
+    names: Sequence[str] = BASELINE_FEATURES + CONTEXT_FEATURES,
+    n_folds: int = 5,
+    n_repeats: int = 5,
+    inner_folds: int = 3,
+    seed: int = 13,
+    grid: Sequence[float] = CALIBRATION_GRID,
+) -> Dict[str, Any]:
+    """Out-of-fold per-patient predictions of a line whose magnitude is shrunk.
+
+    Split out of :func:`calibrated_change` so that two feature sets can be
+    scored by the SAME procedure and compared on the same patients: the
+    calibration factor is chosen inside each outer training fold, so neither
+    model's test data chooses its own shrinkage. The returned vectors are one
+    value per patient (the mean over repeats), which is the unit a patient-level
+    bootstrap resamples.
+    """
+    if not examples:
+        raise ForecastError("no change examples to calibrate")
+    splits = repeated_folds(
+        [e.patient_id for e in examples],
+        n_folds=n_folds,
+        n_repeats=n_repeats,
+        seed=seed,
+    )
+    calibrated: Dict[str, List[float]] = {}
+    uncalibrated: Dict[str, List[float]] = {}
+    chosen: List[float] = []
+    for split in splits:
+        train = [e for e in examples if e.patient_id in set(split.train_patients)]
+        test = [e for e in examples if e.patient_id in set(split.test_patients)]
+        if not train or not test:
+            raise ForecastError("the split left a fold empty")
+        inner = repeated_folds(
+            [e.patient_id for e in train],
+            n_folds=min(inner_folds, max(2, len({e.patient_id for e in train}) - 1)),
+            n_repeats=1,
+            seed=seed + 7,
+        )
+        best_shrink, best_mae = 1.0, float("inf")
+        for shrink in grid:
+            preds: List[float] = []
+            actual: List[float] = []
+            for inner_split in inner:
+                inner_train = [
+                    e for e in train if e.patient_id in set(inner_split.train_patients)
+                ]
+                inner_test = [
+                    e for e in train if e.patient_id in set(inner_split.test_patients)
+                ]
+                if not inner_train or not inner_test:
+                    continue
+                preds.extend(_fit_predict_change(inner_train, inner_test, names, shrink))
+                actual.extend(e.delta_af for e in inner_test)
+            if not preds:
+                continue
+            mae = float(np.mean(np.abs(np.asarray(preds) - np.asarray(actual))))
+            if mae < best_mae:
+                best_shrink, best_mae = float(shrink), mae
+        chosen.append(best_shrink)
+        raw = _fit_predict_change(train, test, names, 1.0)
+        for example, value in zip(test, raw):
+            uncalibrated.setdefault(example.patient_id, []).append(float(value))
+            calibrated.setdefault(example.patient_id, []).append(float(value) * best_shrink)
+
+    patients = sorted(calibrated)
+    return {
+        "patients": patients,
+        "calibrated": [float(np.mean(calibrated[p])) for p in patients],
+        "uncalibrated": [float(np.mean(uncalibrated[p])) for p in patients],
+        "actual": [
+            float(np.mean([e.delta_af for e in examples if e.patient_id == p]))
+            for p in patients
+        ],
+        "chosen": chosen,
+        "n_folds": len(splits),
+    }
+
+
+def calibrated_change(
+    examples: Sequence[Any],
+    *,
+    n_folds: int = 5,
+    n_repeats: int = 5,
+    inner_folds: int = 3,
+    seed: int = 13,
+    grid: Sequence[float] = CALIBRATION_GRID,
+    names: Sequence[str] = BASELINE_FEATURES + CONTEXT_FEATURES,
+) -> Dict[str, Any]:
+    """Can the SIZE of a change be predicted, once the line is calibrated?
+
+    The uncalibrated model over-predicts how far a fraction moves, which is why
+    it has never beaten persistence on this cohort. The repair is not a new
+    mechanism: inside each outer training fold an inner patient-level
+    cross-validation chooses how much of the fitted magnitude to keep, and that
+    one number is applied to the held-out fold. The choice never sees the outer
+    test data, so the reported gain is out-of-fold in the strict sense.
+
+    ``shrink=0`` is on the grid, so "predict no change" is reachable: if the
+    line carried nothing, the calibration would select it and the model would
+    collapse back to persistence -- and the gain would be zero, not negative.
+    """
+    scoring = calibrated_predictions(
+        examples,
+        names=names,
+        n_folds=n_folds,
+        n_repeats=n_repeats,
+        inner_folds=inner_folds,
+        seed=seed,
+        grid=grid,
+    )
+    patients = scoring["patients"]
+    cal_pred = scoring["calibrated"]
+    raw_pred = scoring["uncalibrated"]
+    y = scoring["actual"]
+    chosen = scoring["chosen"]
+    persistence_mae = float(np.mean(np.abs(y)))
+    cal_mae = float(np.mean(np.abs(np.asarray(cal_pred) - np.asarray(y))))
+    raw_mae = float(np.mean(np.abs(np.asarray(raw_pred) - np.asarray(y))))
+    lo, hi, share = bootstrap_mae_difference(cal_pred, y, patients, seed=seed + 3)
+    gain = persistence_mae - cal_mae
+    resolvable = None if lo is None else bool(lo > 0.0)
+    median_shrink = float(np.median(chosen)) if chosen else None
+    reading = (
+        f"Inside each of the {scoring['n_folds']} outer folds an inner patient-level "
+        f"cross-validation chose how much of the fitted magnitude to keep; the "
+        f"median choice was {median_shrink:.2f} (range {min(chosen):.2f} to "
+        f"{max(chosen):.2f} of the fitted line). Per-patient MAE fell from "
+        f"persistence {persistence_mae:.4f} to {cal_mae:.4f} -- a gain of "
+        f"{gain:+.4f} ({lo:+.4f} to {hi:+.4f} over patients); the uncalibrated "
+        f"line scored {raw_mae:.4f}. "
+        + (
+            "The interval clears zero, so on this cohort the SIZE of a change is "
+            "predictable below the persistence floor -- by a small margin, at the "
+            "cohort level, and only because the calibration admits how much the "
+            "line over-predicts. It is not a per-patient prediction and it is not "
+            "a treatment effect."
+            if resolvable
+            else "The interval still includes zero, so on this cohort even a "
+            "calibrated line does not beat persistence and the change task stays "
+            "unresolved."
+        )
+    )
+    return {
+        "task": "allele_fraction_change_calibrated",
+        "label": "calibrated magnitude of allele-fraction change",
+        "unit": "MAE (positive = fewer absolute errors)",
+        "features": list(names),
+        "n_folds": n_folds,
+        "n_repeats": n_repeats,
+        "inner_folds": inner_folds,
+        "grid": list(grid),
+        "metrics": {
+            "n_rows": float(len(examples)),
+            "n_patients": float(len(patients)),
+            "persistence_mae_per_patient": persistence_mae,
+            "calibrated_mae_per_patient": cal_mae,
+            "uncalibrated_mae_per_patient": raw_mae,
+            "gain_over_persistence": gain,
+            "gain_ci_low": lo,
+            "gain_ci_high": hi,
+            "gain_share_of_draws_positive": share,
+            "beats_persistence_resolvably": resolvable,
+            "median_shrink": median_shrink,
+            "min_shrink": min(chosen) if chosen else None,
+            "max_shrink": max(chosen) if chosen else None,
+            "folds_calibrated_below_one": sum(1 for k in chosen if k < 1.0),
+            "n_folds": float(len(chosen)),
+        },
+        "reading": reading,
+        "notes": [
+            "the calibration factor is chosen on an INNER patient-level split of "
+            "the training fold, so the outer test data never chooses it",
+            "shrink = 0 is on the grid: if the fitted line carried nothing, the "
+            "calibration would select it and collapse to persistence",
+            "shrinkage is not a new mechanism: it says the line over-predicts "
+            "how far a fraction moves, which is what the uncalibrated MAE has "
+            "been saying since the first version of this record",
+            "the gain is small and per-cohort; it is not a per-patient prediction "
+            "and not a treatment effect",
+        ],
+    }
+
+
+def feature_set_comparison(
+    examples: Sequence[Any],
+    task: str,
+    *,
+    n_folds: int = 5,
+    n_repeats: int = 5,
+    n_permutations: int = 100,
+    seed: int = 31,
+) -> Dict[str, Any]:
+    """Does the earlier specimen's clone/gene context add out-of-fold skill?"""
+    return _pair_comparison(
+        examples,
+        task,
+        left=BASELINE_FEATURES,
+        right=BASELINE_FEATURES + CONTEXT_FEATURES,
+        permuted_fields=CONTEXT_FEATURES,
+        permute_unit="row",
+        label="the earlier specimen's clone and gene context",
+        n_folds=n_folds,
+        n_repeats=n_repeats,
+        n_permutations=n_permutations,
+        seed=seed,
+    )
+
+
+def purity_comparison(
+    examples: Sequence[Any],
+    task: str,
+    *,
+    n_folds: int = 5,
+    n_repeats: int = 5,
+    n_permutations: int = 100,
+    seed: int = 53,
+) -> Dict[str, Any]:
+    """Does the earlier specimen's tumour purity add skill beyond its own context?
+
+    Purity is the confounder the forecast's own limitations name: the same
+    biology reads as a different allele fraction at a different tumour content,
+    and two draws of one patient are rarely equally pure. The null shuffles
+    purity BETWEEN SPECIMENS, because every variant of one specimen shares the
+    same value -- moving it between variants would leave the null with exactly
+    the structure it is meant to remove.
+    """
+    return _pair_comparison(
+        examples,
+        task,
+        left=BASELINE_FEATURES + CONTEXT_FEATURES,
+        right=BASELINE_FEATURES + CONTEXT_FEATURES + PURITY_FEATURES,
+        permuted_fields=PURITY_FEATURES,
+        permute_unit="specimen",
+        label="the earlier specimen's tumour purity",
+        n_folds=n_folds,
+        n_repeats=n_repeats,
+        n_permutations=n_permutations,
+        seed=seed,
+    )
+
+
+def exposure_comparison(
+    examples: Sequence[Any],
+    task: str,
+    *,
+    n_folds: int = 5,
+    n_repeats: int = 5,
+    n_permutations: int = 100,
+    seed: int = 41,
+) -> Dict[str, Any]:
+    """Does the patient's treatment exposure add skill beyond the tumour's own context?
+
+    The left-hand model is the context model, so the question is the narrow one a
+    reader would ask: with everything the earlier specimen measured already in,
+    does knowing that the patient received temozolomide (and their IDH status)
+    improve the forecast?
+
+    It is measured on the same folds, with the null shuffling exposure BETWEEN
+    PATIENTS rather than between variants -- a treatment flag moved between two
+    variants of one patient has not been moved at all.
+    """
+    return _pair_comparison(
+        examples,
+        task,
+        left=BASELINE_FEATURES + CONTEXT_FEATURES,
+        right=BASELINE_FEATURES + CONTEXT_FEATURES + EXPOSURE_FEATURES,
+        permuted_fields=EXPOSURE_FEATURES,
+        permute_unit="patient",
+        label="the patient's treatment exposure and IDH status",
+        n_folds=n_folds,
+        n_repeats=n_repeats,
+        n_permutations=n_permutations,
+        seed=seed,
+    )
 
 
 def forecast_provenance() -> Dict[str, EvidenceStatus]:

@@ -79,7 +79,7 @@ from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 from danon.predictive import (
     GDC_CLINICAL_PATH,
     PatientRow,

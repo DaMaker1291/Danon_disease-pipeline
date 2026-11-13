@@ -1,0 +1,212 @@
+{
+ "generated_utc": "2026-10-23T15:18:39Z",
+ "source": "cBioPortal REST API v2 -- bm_nsclc_mskcc_2023 (NSCLC brain metastases), nsclc_ctdx_msk_2022 (metastatic NSCLC ctDNA); mutations and discrete copy number fetched per gene over each study's full sample list",
+ "query": {
+  "base": "https://www.cbioportal.org/api",
+  "studies": [
+   "bm_nsclc_mskcc_2023",
+   "nsclc_ctdx_msk_2022"
+  ],
+  "sample_lists": [
+   "bm_nsclc_mskcc_2023_all",
+   "nsclc_ctdx_msk_2022_all"
+  ],
+  "entrez_gene_ids": {
+   "EGFR": 1956,
+   "MET": 4233,
+   "ERBB2": 2064,
+   "BRAF": 673,
+   "KRAS": 3845,
+   "PIK3CA": 5290,
+   "PTEN": 5728,
+   "NRAS": 4893,
+   "MAP2K1": 5604,
+   "FGFR1": 2260,
+   "CCND1": 595
+  },
+  "resistance_variants_probed": [
+   "T790M",
+   "C797S"
+  ],
+  "named_by_the_map": [
+   "BRAF",
+   "ERBB2",
+   "KRAS",
+   "MET",
+   "PIK3CA",
+   "PTEN"
+  ],
+  "control_gene_not_named_by_the_map": [
+   "CCND1",
+   "FGFR1",
+   "MAP2K1",
+   "NRAS"
+  ],
+  "discrete_cna_amplification_code": 2
+ },
+ "cohorts": [
+  {
+   "study_id": "bm_nsclc_mskcc_2023",
+   "label": "NSCLC brain metastases (MSK, Nat Commun 2023)",
+   "n_samples": 322,
+   "n_egfr_mutant_samples": 74,
+   "egfr_mutant_fraction": 0.2298,
+   "egfr_top_protein_changes": [
+    {
+     "change": "E746_A750del",
+     "samples": 23
+    },
+    {
+     "change": "L858R",
+     "samples": 16
+    },
+    {
+     "change": "T790M",
+     "samples": 10
+    },
+    {
+     "change": "L861Q",
+     "samples": 5
+    },
+    {
+     "change": "G719A",
+     "samples": 5
+    },
+    {
+     "change": "L747_T751del",
+     "samples": 3
+    },
+    {
+     "change": "S752_I759del",
+     "samples": 3
+    },
+    {
+     "change": "G719S",
+     "samples": 3
+    }
+   ],
+   "resistance_variants_observed": {
+    "T790M": {
+     "samples": 10
+    },
+    "C797S": {
+     "samples": 0
+    }
+   },
+   "bypass_events_among_egfr_mutant": {
+    "PIK3CA": 7,
+    "MET": 7,
+    "ERBB2": 5,
+    "KRAS": 2,
+    "FGFR1": 2,
+    "CCND1": 1
+   },
+   "map_named_events": 21,
+   "map_unnamed_events": 3,
+   "unnamed_genes_probed": [
+    "CCND1",
+    "FGFR1"
+   ],
+   "map_coverage_fraction": 0.875,
+   "note": "counts are SAMPLES carrying the event in this cohort; a selected series, not a prevalence estimate"
+  },
+  {
+   "study_id": "nsclc_ctdx_msk_2022",
+   "label": "Metastatic NSCLC ctDNA (MSK, Nat Med 2022)",
+   "n_samples": 2621,
+   "n_egfr_mutant_samples": 662,
+   "egfr_mutant_fraction": 0.2526,
+   "egfr_top_protein_changes": [
+    {
+     "change": "E746_A750del",
+     "samples": 217
+    },
+    {
+     "change": "L858R",
+     "samples": 205
+    },
+    {
+     "change": "T790M",
+     "samples": 87
+    },
+    {
+     "change": "L747_P753delinsS",
+     "samples": 31
+    },
+    {
+     "change": "C797S",
+     "samples": 20
+    },
+    {
+     "change": "S768I",
+     "samples": 19
+    },
+    {
+     "change": "L747_T751del",
+     "samples": 17
+    },
+    {
+     "change": "G719C",
+     "samples": 14
+    }
+   ],
+   "resistance_variants_observed": {
+    "T790M": {
+     "samples": 87
+    },
+    "C797S": {
+     "samples": 20
+    }
+   },
+   "bypass_events_among_egfr_mutant": {
+    "MET": 27,
+    "KRAS": 26,
+    "ERBB2": 25,
+    "PTEN": 24,
+    "PIK3CA": 22,
+    "BRAF": 9,
+    "NRAS": 9,
+    "CCND1": 5,
+    "FGFR1": 4
+   },
+   "map_named_events": 133,
+   "map_unnamed_events": 18,
+   "unnamed_genes_probed": [
+    "CCND1",
+    "FGFR1",
+    "NRAS"
+   ],
+   "map_coverage_fraction": 0.8808,
+   "note": "counts are SAMPLES carrying the event in this cohort; a selected series, not a prevalence estimate"
+  }
+ ],
+ "summary": {
+  "n_samples": 2943,
+  "n_egfr_mutant_samples": 736,
+  "t790m_samples": 97,
+  "c797s_samples": 20,
+  "map_named_events": 154,
+  "map_unnamed_events": 21,
+  "map_coverage_fraction": 0.88,
+  "unnamed_by_gene": {
+   "NRAS": 9,
+   "CCND1": 6,
+   "FGFR1": 6
+  },
+  "reading": "In two real MSK cohorts (2943 samples, 736 EGFR-mutant), 154 EGFR-mutant sample-events carry a mechanism this map names and 21 carry one it does not (NRAS 9, CCND1 6, FGFR1 6). T790M appears in 97 samples and C797S in 20."
+ },
+ "limits": [
+  "both cohorts are SELECTED series (resected brain metastases; a plasma ctDNA series), so every rate here is a rate in that cohort and not a prevalence in the disease",
+  "absence of a call is not absence of the alteration: a targeted panel, low tumour fraction and low purity all hide events",
+  "the cohorts are not paired pre/post-treatment series, so a T790M-positive sample is evidence the mechanism occurs, not a measured acquisition rate",
+  "samples are individuals, not independent units within a trial; the counts are descriptive and carry no interval",
+  "nothing here tests whether the triage changes a decision or an outcome"
+ ],
+ "what_this_cannot_show": [
+  "that the triage improves survival or time-to-right-treatment",
+  "that a named mechanism is present in a particular patient",
+  "that any design candidate in the dossier works",
+  "the prevalence of any mechanism in the population of EGFR-mutant patients",
+  "that the map is complete: the residual below is a MEASURED gap, and closing it by adding genes would eventually name alterations with no action attached to them"
+ ]
+}

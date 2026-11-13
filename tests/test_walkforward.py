@@ -28,7 +28,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 from danon.walkforward import (
     CENSUS_PATH,
     LongitudinalPair,

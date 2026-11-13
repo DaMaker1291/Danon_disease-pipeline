@@ -37,7 +37,7 @@ from danon.ablation import (
     what_an_ablation_cannot_show,
 )
 from danon.anisotropy import DiffusionField
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 from danon.evosteer import make_gbm_phantom
 
 ROOT = Path(__file__).resolve().parents[1]

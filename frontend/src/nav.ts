@@ -22,6 +22,7 @@ export type TabId =
   | 'evolution'
   | 'outcome'
   | 'trialdesign'
+  | 'dossier'
   | 'upload'
   | 'paraview'
   | 'forecast'
@@ -30,11 +31,13 @@ export type TabId =
 export type TabGroup =
   | 'Start here'
   | 'Patient twin (glioblastoma)'
+  | 'Design dossier (EGFR NSCLC)'
   | 'Data & provenance';
 
 export const GROUPS: TabGroup[] = [
   'Start here',
   'Patient twin (glioblastoma)',
+  'Design dossier (EGFR NSCLC)',
   'Data & provenance',
 ];
 
@@ -44,6 +47,7 @@ export type ScreenStatus =
   | 'measured real data'
   | 'live (needs local API)'
   | 'runs in your browser'
+  | 'published biology, no engine run'
   | 'audit of this repository';
 
 export interface TabDef {
@@ -70,9 +74,9 @@ export const TABS: TabDef[] = [
     id: 'overview',
     group: 'Start here',
     label: 'Overview',
-    desc: 'What this is, what is measured, and what it refuses to claim',
+    desc: 'The resistance-suppression objective, what is measured, and what is refused',
     purpose:
-      'A tumour twin for exploring spatial tumour-evolution hypotheses as decision support for a care team, with every screen declaring its evidence tier and a clinician signing off. It does not identify a clinically effective schedule on its own, predict an individual patient outcome, or act without that sign-off.',
+      'A tumour twin built around one question: which schedule keeps a glioblastoma controllable for longer before the resistant clone takes over. It compares an adaptive switching policy against continuous maximum-tolerated dosing on the same geometry and seed, and reports the difference as a simulation result. It does not cure a tumour, identify a clinically effective schedule on its own, or predict an individual patient outcome, and no screen may be read without that boundary.',
     source: 'danon/claims.py — the bound-claim registry, re-run and recorded as artifacts/claims.json',
     status: 'audit of this repository',
   },
@@ -80,7 +84,7 @@ export const TABS: TabDef[] = [
     id: 'tumorboard',
     group: 'Patient twin (glioblastoma)',
     label: 'Tumour Board',
-    desc: 'Five panels a tumour board reads, and the fields refused for lack of a source',
+    desc: 'Resistance kinetics, the paired outcome, and the fields refused for lack of a source',
     purpose:
       'The dashboard a tumour board would read: the data on file, the recorded frames, the clonal kinetics the switch rule acts on, the paired adaptive-vs-MTD outcome, and the audit bar — with every field this repository has no source for refused in place rather than filled in.',
     source:
@@ -126,9 +130,9 @@ export const TABS: TabDef[] = [
     id: 'evolution',
     group: 'Patient twin (glioblastoma)',
     label: '365-Day Evolution',
-    desc: 'Per-day engine frames, steering vs MTD',
+    desc: 'Resistance emerging under each policy, one frame per simulated day',
     purpose:
-      'Every frame is one simulated day: drug fields, sensitive and resistant burdens, and when resistance takes over under each policy.',
+      'Every frame is one simulated day: drug fields, sensitive and resistant burdens, and when resistance takes over under each policy. The divergence between the two resistant-fraction curves IS the result this product exists to show — the switch is a bet that a holiday keeps the sensitive clone competing, and this screen is where that bet is watched.',
     source: 'danon/evolution_export.py over the engine, recorded as artifacts/evolution.json',
     status: 'recorded engine output',
   },
@@ -136,9 +140,9 @@ export const TABS: TabDef[] = [
     id: 'outcome',
     group: 'Patient twin (glioblastoma)',
     label: 'Day-365 State',
-    desc: 'End-of-horizon burdens and outcome cards',
+    desc: 'Where resistance left each arm at the end of the horizon',
     purpose:
-      'The day-365 simulated end state and recorded model outcomes. These are not observed patient progression-free survival or survival estimates.',
+      'The day-365 simulated end state: how much tumour each arm carries, how much of it is resistant, and the recorded model outcomes. These are not observed patient progression-free survival or survival estimates, and a low simulated burden is not a cure.',
     source: 'engine runs recorded in outputs_real/outcome_cards.json',
     status: 'recorded engine output',
   },
@@ -146,13 +150,25 @@ export const TABS: TabDef[] = [
     id: 'trialdesign',
     group: 'Patient twin (glioblastoma)',
     label: 'Trial Design',
-    desc: 'The counterfactual, the noise floor, and the calendars a declared screen refuses',
+    desc: 'Whether the resistance benefit clears the noise floor, and the calendars refused',
     purpose:
       'What the model did under declared assumptions, where the two arms cannot be separated at the recorded replicate count, and which calendars the declared ANC screen refused. It names no calendar to administer.',
     source:
       'computed live in this browser from outputs_real/outcome_cards.json, beside the recorded danon/trial_design report served as artifacts/trial_design.json',
     status: 'runs in your browser',
     caveat: 'a model compared against itself, not patient-level validation',
+  },
+  {
+    id: 'dossier',
+    group: 'Design dossier (EGFR NSCLC)',
+    label: 'Candidate Dossier',
+    desc: 'Construct candidates, the resistance-aware sequence, and the assay each one needs',
+    purpose:
+      'A design dossier for one molecularly-defined cancer: EGFR-mutant non-small-cell lung cancer with CNS involvement. For each construct direction it records the payload, whether that payload fits the vector, the delivery route, whether it reaches the CNS compartment, the resistance mechanism it is aimed at, the safety flags that fire, and the one assay that would turn the design into a measurement. It is a research hypothesis and nothing more: no candidate here has been dosed in a human, every readiness stage is the in-silico baseline, and there is no dose field anywhere in the file.',
+    source:
+      'danon.cancer_dossier.build_candidate_dossier("egfr_nsclc_cns") — a registry of published target and resistance biology with its evidence tier, recorded as artifacts/dossier.json',
+    status: 'published biology, no engine run',
+    caveat: 'zero verified wet-lab gates; no dose exists here',
   },
   {
     id: 'upload',

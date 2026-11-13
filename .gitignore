@@ -27,6 +27,12 @@ node_modules/
 frontend/node_modules/
 frontend/build/
 frontend/dist/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.wheelcheck/
+.venv-api/
 # Twin-planner smoke artifacts and bulk image caches (never commit scans)
 data/twin_smoke/
 data/brats/
@@ -40,6 +46,13 @@ data/tcia_probe/*
 !data/tcia_probe/multimodal_evidence.json
 # GDC expression caches are runtime downloads, not sources (same rule as gdsc/)
 data/gdc/
+# cBioPortal and GLASS response caches: hashed API responses fetched at runtime.
+# They are reproducible cache files, not source or locked artifacts; keep them
+# out of the release baseline while retaining them locally.
+data/cbioportal_cache/
+data/cbioportal_interval/
+data/cbioportal_interval_cache/
+data/glass_paired/clinical_cache/
 # local agent tool state
 .freebuff/
 .wakatime-project

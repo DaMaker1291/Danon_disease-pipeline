@@ -14,7 +14,7 @@ import os
 import numpy as np
 import pytest
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 from danon.fluorescence_standard import (
     DAYS_LONG,
     DAYS_SHORT,

@@ -42,7 +42,7 @@ import numpy as np
 from dataclasses import dataclass, field
 from typing import Callable, Dict, List, Optional, Tuple
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -190,12 +190,12 @@ def _suite_function_count() -> Tuple[int, int]:
     Counts test *functions*, at module level and inside classes: an anchored
     `^def test_` misses every method in a test class, which understated this
     suite by more than half the first time it ran. Both roots are covered
-    because the documented command is `pytest tests/ danon/multiagent/`; a
-    count over `tests/` alone is not the number that command collects.
+    because the documented command is `pytest tests/ danon/cardio/multiagent/`;
+    a count over `tests/` alone is not the number that command collects.
     """
     total = 0
     classes = 0
-    for root in ("tests", "danon/multiagent"):
+    for root in ("tests", "danon/cardio/multiagent"):
         abs_root = os.path.join(ROOT, root)
         for name in sorted(os.listdir(abs_root)):
             if not (name.startswith("test_") and name.endswith(".py")):
@@ -234,7 +234,7 @@ def check_test_suite_is_counted_live() -> CheckResult:
         supported=total > 0,
         detail=(
             f"{total} test functions in {classes} classes across tests/ and "
-            f"danon/multiagent/ (pytest collects more than this wherever a "
+            f"danon/cardio/multiagent/ (pytest collects more than this wherever a "
             f"test is parametrised); README defers to this check rather than "
             f"quoting a count"
         ),
@@ -4024,6 +4024,719 @@ def check_alternating_two_drug_schedule_beats_single_drug_calendar() -> CheckRes
     )
 
 
+def check_the_interval_is_measured_where_a_date_exists() -> CheckResult:
+    """The one variable the forecast could not test is tested where it exists.
+
+    The paired GLASS release publishes no specimen date, so `evolution_forecast`
+    records the interval as unusable. That is a property of one cohort, not of
+    the public record -- and a repository that stopped there would be claiming a
+    gap it never looked for. This check re-derives the two cBioPortal cohorts
+    that DO publish a sample-level collection date, from the cached payloads,
+    and requires:
+
+    1. the record's coverage to match the scan that wrote it (how many studies
+       were scanned, how many publish a collection time, how many could carry an
+       interval at all);
+    2. every scored cohort's effect to re-derive under the recorded seeds;
+    3. the verdict to follow its own interval -- including when the verdict is
+       that the interval adds NOTHING, which is the answer here on both cohorts;
+    4. the reading to be the sentence those numbers derive.
+    """
+    record_path = os.path.join(ROOT, "outputs_real", "interval_evolution.json")
+    census_path = os.path.join(ROOT, "outputs_real", "interval_cohort_census.json")
+    for path in (record_path, census_path):
+        if not os.path.exists(path):
+            return CheckResult(
+                supported=False,
+                detail=(
+                    f"the interval effect cannot be re-derived: "
+                    f"{os.path.basename(path)} is missing (rebuild via "
+                    "_interval_cohort_probe.py then _interval_evolution_cohort.py)"
+                ),
+            )
+
+    import hashlib as _hashlib
+    import json as _json
+
+    from danon.interval_evolution import (
+        copy_number_attachment,
+        copy_number_effect,
+        purity_coverage,
+        detection_examples as _detection_rows,
+        interval_detection_effect,
+        interval_effect,
+        interval_examples,
+        pooled_fixed_effect,
+    )
+
+    with open(record_path, encoding="utf-8") as fh:
+        record = _json.load(fh)
+    with open(census_path, encoding="utf-8") as fh:
+        census_doc = _json.load(fh)
+
+    problems: List[str] = []
+    coverage = record.get("coverage") or {}
+    if coverage.get("n_studies_scanned") != census_doc.get("n_studies_scanned"):
+        problems.append("the record's study count does not match the scan")
+    if coverage.get("n_studies_that_can_carry_an_interval") != census_doc.get(
+        "n_studies_that_can_carry_an_interval"
+    ):
+        problems.append("the record's qualified-study count does not match the scan")
+
+    cache_dir = os.path.join(ROOT, "data", "cbioportal_interval")
+    rederived: List[str] = []
+    # Rows kept for the transport arm: the SAME examples each cohort was scored
+    # on, so the cross-cohort line cannot be re-derived from a second
+    # construction of the loci.
+    transport_inputs: Dict[str, list] = {}
+    for block in record.get("cohorts", []):
+        if not block.get("scored"):
+            continue
+        study_id = block["study_id"]
+        profile = block.get("molecular_profile")
+        if not profile:
+            problems.append(f"{study_id}: the record names no molecular profile")
+            continue
+        date_attribute = (block.get("census") or {}).get("date_attribute")
+        if not date_attribute:
+            problems.append(f"{study_id}: the record names no date attribute")
+            continue
+        clinical_url = (
+            "https://www.cbioportal.org/api/studies/"
+            f"{study_id}/clinical-data?clinicalDataType=SAMPLE"
+        )
+        mutation_url = (
+            "https://www.cbioportal.org/api/molecular-profiles/"
+            f"{profile}/mutations/fetch?projection=SUMMARY"
+        )
+        mutation_body = _json.dumps({"sampleListId": f"{study_id}_all"})
+        clinical_key = _hashlib.sha256(clinical_url.encode("utf-8")).hexdigest()
+        mutation_key = _hashlib.sha256((mutation_url + mutation_body).encode("utf-8")).hexdigest()
+        paths = [os.path.join(cache_dir, f"{k}.json") for k in (clinical_key, mutation_key)]
+        missing = [os.path.basename(p) for p in paths if not os.path.exists(p)]
+        if missing:
+            return CheckResult(
+                supported=False,
+                detail=(
+                    f"the {study_id} effect cannot be re-derived offline: "
+                    f"cached payload(s) absent ({', '.join(missing)}). Rerun "
+                    "_interval_evolution_cohort.py with network access."
+                ),
+            )
+        with open(paths[0], encoding="utf-8") as fh:
+            clinical = _json.load(fh)["payload"]
+        with open(paths[1], encoding="utf-8") as fh:
+            mutations = _json.load(fh)["payload"]
+
+        examples, live_census = interval_examples(
+            mutations, clinical, date_attribute=str(date_attribute)
+        )
+        live = interval_effect(examples)
+        stored = block.get("metrics") or {}
+        for key, value in live["metrics"].items():
+            theirs = stored.get(key)
+            if isinstance(value, float) and theirs is not None:
+                if abs(float(theirs) - value) > 1e-9:
+                    problems.append(f"{study_id}.{key}: record {theirs} vs live {value}")
+            elif theirs != value:
+                problems.append(f"{study_id}.{key}: record {theirs} vs live {value}")
+        for key in ("n_patients", "n_examples", "n_pairs_with_a_positive_interval"):
+            if (block.get("census") or {}).get(key) != live_census.get(key):
+                problems.append(f"{study_id}.census.{key} does not re-derive")
+        if live["verdict"] != block.get("verdict"):
+            problems.append(
+                f"{study_id}: verdict {block.get('verdict')!r} is not the one its "
+                f"interval derives ({live['verdict']!r})"
+            )
+        lo = live["metrics"].get("gain_ci_low")
+        claimed = block.get("verdict") == "adds_skill"
+        if lo is not None and claimed != bool(lo > 0.0):
+            problems.append(
+                f"{study_id}: the verdict does not follow the interval's lower bound"
+            )
+        if block.get("reading") != live["reading"]:
+            problems.append(f"{study_id}: the published reading is not the derived one")
+
+        # The confounders: purity (counted, not assumed) and the locus's own copy
+        # number, whose columns are re-derived from the cached CNA payload so a
+        # 'copy number adds nothing' verdict cannot be written by hand either.
+        live_purity = purity_coverage(clinical)
+        stored_purity = block.get("purity") or {}
+        if stored_purity.get("is_published") != live_purity["is_published"]:
+            problems.append(
+                f"{study_id}: the record's purity publication flag does not re-derive"
+            )
+        if stored_purity.get("n_rows_with_purity") != live_purity["n_rows_with_purity"]:
+            problems.append(f"{study_id}: the purity count does not re-derive")
+        if block.get("copy_number"):
+            cna_fetch = next(
+                (
+                    f
+                    for f in record.get("fetches", [])
+                    if f.get("resource") == "post"
+                    and "/molecular-data/fetch" in str(f.get("url"))
+                    and study_id in str((f.get("request_body") or {}).get("sampleListId"))
+                ),
+                None,
+            )
+            if cna_fetch is None:
+                problems.append(f"{study_id}: the copy-number fetch is not recorded")
+            else:
+                cna_body = cna_fetch.get("request_body") or {}
+                key = _hashlib.sha256(
+                    (str(cna_fetch["url"]) + _json.dumps(cna_body)).encode("utf-8")
+                ).hexdigest()
+                cna_path = os.path.join(cache_dir, f"{key}.json")
+                if not os.path.exists(cna_path):
+                    return CheckResult(
+                        supported=False,
+                        detail=(
+                            f"the {study_id} copy-number payload is absent from the "
+                            "cache, so its verdict cannot be re-derived offline"
+                        ),
+                    )
+                with open(cna_path, encoding="utf-8") as fh:
+                    cna_rows = _json.load(fh)["payload"]
+                change_with_cn, cn_census = copy_number_attachment(examples, cna_rows)
+                detect_with_cn, _ = copy_number_attachment(
+                    _detection_rows(mutations, clinical, date_attribute=str(date_attribute))[0],
+                    cna_rows,
+                )
+                live_cn = copy_number_effect(change_with_cn, "change")
+                live_cn_det = copy_number_effect(detect_with_cn, "detection")
+                for stored_block, live_block, name in (
+                    (block.get("copy_number"), live_cn, "copy_number"),
+                    (block.get("copy_number_detection"), live_cn_det, "copy_number_detection"),
+                ):
+                    if not stored_block:
+                        continue
+                    for metric, value in live_block["metrics"].items():
+                        theirs = (stored_block.get("metrics") or {}).get(metric)
+                        if isinstance(value, float) and theirs is not None:
+                            if abs(float(theirs) - value) > 1e-9:
+                                problems.append(
+                                    f"{study_id}.{name}.{metric}: record {theirs} vs live {value}"
+                                )
+                        elif theirs != value:
+                            problems.append(
+                                f"{study_id}.{name}.{metric}: record {theirs} vs live {value}"
+                            )
+                    if stored_block.get("verdict") != live_block["verdict"]:
+                        problems.append(
+                            f"{study_id}.{name}: the verdict is not the one its interval derives"
+                        )
+                    if stored_block.get("reading") != live_block["reading"]:
+                        problems.append(f"{study_id}.{name}: the reading is not the derived one")
+                if block.get("change_with_copy_number"):
+                    live_gap_cn = interval_effect(change_with_cn, base_names=tuple(block["change_with_copy_number"]["features_without_interval"]))
+                    if block["change_with_copy_number"].get("verdict") != live_gap_cn["verdict"]:
+                        problems.append(
+                            f"{study_id}: the gap-given-copy-number verdict does not re-derive"
+                        )
+                    for metric in ("gain_over_no_interval", "gain_ci_low", "gain_ci_high"):
+                        theirs = block["change_with_copy_number"]["metrics"].get(metric)
+                        mine = live_gap_cn["metrics"].get(metric)
+                        if isinstance(mine, float) and theirs is not None and abs(float(theirs) - mine) > 1e-9:
+                            problems.append(
+                                f"{study_id}.change_with_copy_number.{metric}: record {theirs} vs live {mine}"
+                            )
+
+        # The SECOND question on the same pairs: which loci persist. It is
+        # re-derived too, because a record that re-derives one task and quotes
+        # the other is exactly the gap this audit exists to close.
+        if block.get("detection"):
+            det_rows, det_census = _detection_rows(
+                mutations, clinical, date_attribute=str(date_attribute)
+            )
+            live_det = interval_detection_effect(det_rows)
+            det_stored = block["detection"].get("metrics") or {}
+            for key, value in live_det["metrics"].items():
+                theirs = det_stored.get(key)
+                if isinstance(value, float) and theirs is not None:
+                    if abs(float(theirs) - value) > 1e-9:
+                        problems.append(
+                            f"{study_id}.detection.{key}: record {theirs} vs live {value}"
+                        )
+                elif theirs != value:
+                    problems.append(
+                        f"{study_id}.detection.{key}: record {theirs} vs live {value}"
+                    )
+            if live_det["verdict"] != block["detection"].get("verdict"):
+                problems.append(
+                    f"{study_id}: the detection verdict is not the one its interval derives"
+                )
+            if block["detection"].get("reading") != live_det["reading"]:
+                problems.append(
+                    f"{study_id}: the detection reading is not the derived one"
+                )
+            for key in ("n_patients", "n_examples", "n_pairs_with_a_positive_interval"):
+                if (block.get("detection_census") or {}).get(key) != det_census.get(key):
+                    problems.append(f"{study_id}.detection_census.{key} does not re-derive")
+        if block.get("metrics"):
+            transport_inputs[study_id] = list(examples)
+        rederived.append(study_id)
+
+    # The summary is re-derived from the record's OWN per-cohort numbers, so a
+    # pooled figure cannot drift away from the cohorts it summarises.
+    for label, key, source in (
+        (
+            "change",
+            "pooled_change",
+            lambda b: (
+                b["metrics"].get("gain_over_no_interval"),
+                b["metrics"].get("gain_ci_low"),
+                b["metrics"].get("gain_ci_high"),
+            ),
+        ),
+        (
+            "detection",
+            "pooled_detection",
+            lambda b: (
+                b["detection"]["metrics"].get("delta_auc"),
+                b["detection"]["metrics"].get("delta_auc_ci_low"),
+                b["detection"]["metrics"].get("delta_auc_ci_high"),
+            ),
+        ),
+    ):
+        rows = [
+            b
+            for b in record.get("cohorts", [])
+            if b.get("scored")
+            and (b.get("detection") if label == "detection" else "metrics" in b)
+        ]
+        live_pooled = pooled_fixed_effect(
+            [(b["study_id"], *source(b)) for b in rows]
+        )
+        stored_pooled = record.get(key) or {}
+        for field in ("n_cohorts", "estimate", "ci_low", "ci_high", "clears_zero"):
+            theirs = stored_pooled.get(field)
+            mine = live_pooled.get(field)
+            if isinstance(mine, float) and isinstance(theirs, (int, float)):
+                if abs(float(theirs) - mine) > 1e-9:
+                    problems.append(f"pooled {label}.{field}: record {theirs} vs live {mine}")
+            elif theirs != mine:
+                problems.append(f"pooled {label}.{field}: record {theirs} vs live {mine}")
+        if stored_pooled.get("reading") != live_pooled.get("reading"):
+            problems.append(f"pooled {label}: the reading is not the derived one")
+
+    # The transport arm: the same rows, fitted on every OTHER cohort and applied
+    # to the held-out one with no refitting. It is re-derived here for the same
+    # reason the within-cohort numbers are -- it is the strongest statement this
+    # record makes about prediction, so it is the one that most needs a check.
+    stored_transport = record.get("transport")
+    if stored_transport:
+        from danon.evolution_transport import transport_change_effect
+
+        live_transport = transport_change_effect(transport_inputs)
+        for field in (
+            "n_cohorts",
+            "n_cohorts_beating_persistence",
+            "n_cohorts_where_refitting_wins",
+            "verdict",
+            "reading",
+        ):
+            if stored_transport.get(field) != live_transport.get(field):
+                problems.append(
+                    f"transport.{field}: record {stored_transport.get(field)!r} vs "
+                    f"live {live_transport.get(field)!r}"
+                )
+        for stored_row, live_row in zip(
+            stored_transport.get("cohorts", []), live_transport.get("cohorts", [])
+        ):
+            if stored_row.get("study_id") != live_row.get("study_id"):
+                problems.append("transport: the cohort order does not re-derive")
+                continue
+            for field in ("scored", "verdict", "chosen_shrink"):
+                if stored_row.get(field) != live_row.get(field):
+                    problems.append(
+                        f"transport.{stored_row.get('study_id')}.{field}: record "
+                        f"{stored_row.get(field)!r} vs live {live_row.get(field)!r}"
+                    )
+            for key, value in (live_row.get("metrics") or {}).items():
+                theirs = (stored_row.get("metrics") or {}).get(key)
+                if isinstance(value, float) and isinstance(theirs, (int, float)):
+                    if abs(float(theirs) - value) > 1e-9:
+                        problems.append(
+                            f"transport.{stored_row.get('study_id')}.{key}: "
+                            f"record {theirs} vs live {value}"
+                        )
+                elif theirs != value:
+                    problems.append(
+                        f"transport.{stored_row.get('study_id')}.{key}: record "
+                        f"{theirs!r} vs live {value!r}"
+                    )
+        recorded_pooled = stored_transport.get("pooled_gain_over_persistence") or {}
+        live_pooled_t = live_transport.get("pooled_gain_over_persistence") or {}
+        for field in ("estimate", "ci_low", "ci_high", "clears_zero"):
+            theirs = recorded_pooled.get(field)
+            mine = live_pooled_t.get(field)
+            if isinstance(mine, float) and isinstance(theirs, (int, float)):
+                if abs(float(theirs) - mine) > 1e-9:
+                    problems.append(
+                        f"transport.pooled.{field}: record {theirs} vs live {mine}"
+                    )
+            elif theirs != mine:
+                problems.append(f"transport.pooled.{field}: record {theirs} vs live {mine}")
+
+    # The shared-panel arm: the same transport with the panel-mismatch
+    # explanation removed. Re-derived for the same reason as the first arm --
+    # it is a published negative (or positive) result, not a diagnostic.
+    stored_shared = record.get("transport_shared_genes")
+    if stored_shared:
+        from danon.evolution_transport import transport_change_effect as _transport
+
+        try:
+            live_shared = _transport(transport_inputs, restrict_to_shared_genes=True)
+        except Exception as exc:  # noqa: BLE001 - the record must say why
+            problems.append(
+                f"the shared-panel transport arm no longer re-derives: {type(exc).__name__}"
+            )
+            live_shared = None
+        if live_shared is not None:
+            for field in (
+                "n_shared_genes",
+                "n_cohorts",
+                "n_cohorts_beating_persistence",
+                "n_cohorts_ranking_positively",
+                "verdict",
+                "reading",
+            ):
+                if stored_shared.get(field) != live_shared.get(field):
+                    problems.append(
+                        f"transport_shared.{field}: record "
+                        f"{stored_shared.get(field)!r} vs live {live_shared.get(field)!r}"
+                    )
+            theirs_share = stored_shared.get("rows_retained_share")
+            mine_share = live_shared.get("rows_retained_share")
+            if isinstance(mine_share, float) and isinstance(theirs_share, (int, float)):
+                if abs(float(theirs_share) - mine_share) > 1e-12:
+                    problems.append(
+                        f"transport_shared.rows_retained_share: record "
+                        f"{theirs_share} vs live {mine_share}"
+                    )
+            for stored_row, live_row in zip(
+                stored_shared.get("cohorts", []), live_shared.get("cohorts", [])
+            ):
+                if stored_row.get("study_id") != live_row.get("study_id"):
+                    problems.append("transport_shared: the cohort order does not re-derive")
+                    continue
+                for key, value in (live_row.get("metrics") or {}).items():
+                    theirs = (stored_row.get("metrics") or {}).get(key)
+                    if isinstance(value, float) and isinstance(theirs, (int, float)):
+                        if abs(float(theirs) - value) > 1e-9:
+                            problems.append(
+                                f"transport_shared.{stored_row.get('study_id')}.{key}: "
+                                f"record {theirs} vs live {value}"
+                            )
+                    elif theirs != value:
+                        problems.append(
+                            f"transport_shared.{stored_row.get('study_id')}.{key}: "
+                            f"record {theirs!r} vs live {value!r}"
+                        )
+
+    # The coverage PARTITION, re-derived rather than quoted. Every attempted
+    # cohort is either scored, refused because its collection column is a
+    # categorical label, or refused because no pair of dated draws has a positive
+    # interval, and those three buckets have to add up to the cohorts attempted.
+    # The claim's own sentence carries the two refusal counts, so they are read
+    # back out of that sentence and compared: prose that lists a number the
+    # record no longer supports is exactly the drift this whole check exists to
+    # stop, and it is how the counts on this record went stale once already.
+    # A phase-labelled study is one of the categorical refusals -- it declares a
+    # collection column that is a label, not a day count -- so the partition is
+    # taken over the interval cohorts AND the phase cohorts, which is the whole
+    # set of qualified studies.
+    def _refusal_reason(block: dict) -> str:
+        """The sentence a refused cohort carries, whichever field holds it.
+
+        A cohort can be refused before either task is scored (``reason``) or
+        after the change task alone is refused (``change_reason``); reading only
+        the first put all six of them in no bucket at all, which is how this
+        partition first failed.
+        """
+        return str(
+            block.get("reason")
+            or block.get("change_reason")
+            or block.get("detection_reason")
+            or ""
+        )
+
+    phase_blocks = (record.get("phase") or {}).get("cohorts", [])
+    attempted = list(record.get("cohorts", [])) + list(phase_blocks)
+    categorical = list(phase_blocks) + [
+        b
+        for b in record.get("cohorts", [])
+        if not b.get("scored") and "categorical" in _refusal_reason(b)
+    ]
+    no_pair = [
+        b
+        for b in record.get("cohorts", [])
+        if not b.get("scored")
+        and _refusal_reason(b).startswith("no pair of draws")
+    ]
+    scored_here = sum(1 for b in record.get("cohorts", []) if b.get("scored"))
+    unclassified = [
+        b
+        for b in attempted
+        if not b.get("scored")
+        and b not in categorical
+        and b not in no_pair
+        and not _refusal_reason(b)
+    ]
+    if unclassified:
+        problems.append(
+            "a refused cohort is in none of the declared buckets: "
+            + ", ".join(
+                f"{b.get('study_id')} ({_refusal_reason(b)})"
+                for b in unclassified
+            )
+        )
+    if len(categorical) + len(no_pair) + scored_here != len(attempted):
+        problems.append(
+            "the coverage partition does not add up to the cohorts attempted "
+            f"({len(categorical)} categorical + {len(no_pair)} without a pair + "
+            f"{scored_here} scored != {len(attempted)})"
+        )
+    # A phase-labelled cohort that also failed on read counts is still excluded
+    # for the categorical reason, but the reason it could not be scored as a
+    # PHASE is a second, narrower fact; both are named so neither can stand for
+    # the other.
+    for block in phase_blocks:
+        if not block.get("refusal"):
+            problems.append(
+                f"phase.{block.get('study_id')}: a refused phase cohort names no reason"
+            )
+    qualified_n = (record.get("coverage") or {}).get(
+        "n_studies_that_can_carry_an_interval"
+    )
+    if isinstance(qualified_n, int) and len(attempted) != qualified_n:
+        problems.append(
+            f"{len(attempted)} cohorts were attempted but {qualified_n} qualified "
+            "studies are declared"
+        )
+    sentence = next(
+        (
+            c.sentence
+            for c in CLAIMS
+            if c.id == "the_interval_is_measured_where_a_date_exists"
+        ),
+        "",
+    )
+    for pattern, count, label in (
+        (r"(\d+) of the \d+ are excluded", len(categorical), "categorical timepoint"),
+        (r"(\d+) of the rest have no pair", len(no_pair), "no positive interval"),
+    ):
+        match = re.search(pattern, sentence)
+        if match and int(match.group(1)) != count:
+            problems.append(
+                f"the claim's sentence says {match.group(1)} cohorts are refused for "
+                f"a {label} but the record holds {count}"
+            )
+
+    # The phase arm: a study that publishes a treatment PHASE and no day count
+    # cannot answer the interval question, but the record still has to say what
+    # it could and could not score. Both halves are re-derived -- the refusal
+    # censuses so a "no cohort could carry it" sentence cannot be written by
+    # hand, and the scored numbers on the same rules as every other arm.
+    stored_phase = record.get("phase")
+    if stored_phase:
+        from danon.phase_evolution import phase_arm as _phase_arm
+
+        def _cached(url: str, body: Optional[dict] = None):
+            key_text = url if body is None else url + _json.dumps(body)
+            key = _hashlib.sha256(key_text.encode("utf-8")).hexdigest()
+            path = os.path.join(cache_dir, f"{key}.json")
+            if not os.path.exists(path):
+                return None
+            with open(path, encoding="utf-8") as fh:
+                return _json.load(fh)["payload"]
+
+        for block in stored_phase.get("cohorts", []):
+            study_id = block.get("study_id")
+            profile = block.get("molecular_profile")
+            phase_attribute = block.get("phase_attribute")
+            census = block.get("census") or {}
+            order = census.get("phase_order") or {}
+            if not (profile and phase_attribute and order):
+                problems.append(
+                    f"phase.{study_id}: the record does not carry what it would take "
+                    "to re-derive it (profile, phase attribute or phase order)"
+                )
+                continue
+            clinical_url = (
+                "https://www.cbioportal.org/api/studies/"
+                f"{study_id}/clinical-data?clinicalDataType=SAMPLE"
+            )
+            mutation_url = (
+                "https://www.cbioportal.org/api/molecular-profiles/"
+                f"{profile}/mutations/fetch?projection=SUMMARY"
+            )
+            clinical_rows = _cached(clinical_url)
+            mutation_rows = _cached(
+                mutation_url, {"sampleListId": f"{study_id}_all"}
+            )
+            if clinical_rows is None or mutation_rows is None:
+                problems.append(
+                    f"phase.{study_id}: cached payload(s) absent, so its refusal "
+                    "cannot be re-derived offline"
+                )
+                continue
+            live_phase = _phase_arm(
+                study_id,
+                mutation_rows,
+                clinical_rows,
+                phase_attribute=str(phase_attribute),
+                phase_order={str(k): int(v) for k, v in order.items()},
+                keep_class=block.get("specimen_class"),
+            )
+            if bool(live_phase.get("scored")) != bool(block.get("scored")):
+                problems.append(
+                    f"phase.{study_id}: the record says scored={block.get('scored')} "
+                    f"but the cohort re-derives as scored={live_phase.get('scored')}"
+                )
+            if live_phase.get("refusal") != block.get("refusal"):
+                problems.append(
+                    f"phase.{study_id}: the refusal is {block.get('refusal')!r} but "
+                    f"re-derives as {live_phase.get('refusal')!r}"
+                )
+            for field in (
+                "n_pairs_declared",
+                "n_pairs",
+                "n_patients",
+                "n_examples",
+            ):
+                if (block.get("census") or {}).get(field) != (
+                    live_phase.get("census") or {}
+                ).get(field):
+                    problems.append(
+                        f"phase.{study_id}.census.{field}: record "
+                        f"{(block.get('census') or {}).get(field)} vs live "
+                        f"{(live_phase.get('census') or {}).get(field)}"
+                    )
+            for task in ("change", "detection"):
+                stored_task = block.get(task)
+                live_task = live_phase.get(task)
+                if bool(stored_task) != bool(live_task):
+                    problems.append(
+                        f"phase.{study_id}.{task}: the record and the re-derivation "
+                        "disagree on whether this task was scored"
+                    )
+                    continue
+                if not stored_task:
+                    continue
+                if stored_task.get("verdict") != live_task.get("verdict"):
+                    problems.append(
+                        f"phase.{study_id}.{task}: the verdict is not the one its "
+                        "interval derives"
+                    )
+                if stored_task.get("reading") != live_task.get("reading"):
+                    problems.append(
+                        f"phase.{study_id}.{task}: the reading is not the derived one"
+                    )
+                for key, value in (live_task.get("metrics") or {}).items():
+                    theirs = (stored_task.get("metrics") or {}).get(key)
+                    if isinstance(value, float) and isinstance(theirs, (int, float)):
+                        if abs(float(theirs) - value) > 1e-9:
+                            problems.append(
+                                f"phase.{study_id}.{task}.{key}: record {theirs} "
+                                f"vs live {value}"
+                            )
+                    elif theirs != value:
+                        problems.append(
+                            f"phase.{study_id}.{task}.{key}: record {theirs!r} "
+                            f"vs live {value!r}"
+                        )
+        if stored_phase.get("n_cohorts_scored") != sum(
+            1 for b in stored_phase.get("cohorts", []) if b.get("scored")
+        ):
+            problems.append(
+                "phase: the scored count is not the number of scored phase cohorts"
+            )
+
+    if problems:
+        return CheckResult(supported=False, detail="; ".join(problems))
+
+    scored = sum(1 for b in record.get("cohorts", []) if b.get("scored"))
+    change_scored = [b for b in record.get("cohorts", []) if b.get("scored") and "metrics" in b]
+    detect_scored = [b for b in record.get("cohorts", []) if b.get("scored") and b.get("detection")]
+
+    # The phase arm is reported even when -- especially when -- it scores
+    # nothing. A study that publishes a treatment phase and no day count is
+    # asked a different question rather than dropped, and no phase label is ever
+    # converted into a day count it did not measure.
+    phase_detail = ""
+    if stored_phase:
+        refused = "; ".join(
+            f"{b.get('study_id')} on {b.get('refusal')}"
+            for b in stored_phase.get("cohorts", [])
+            if not b.get("scored")
+        )
+        phase_detail = (
+            f" The {stored_phase.get('n_cohorts_attempted')} studies that publish "
+            f"a treatment phase and no day count were asked that question "
+            f"instead, under their own declared floors: "
+            f"{stored_phase.get('n_cohorts_scored')} of them could be scored"
+            + (f", the rest refused ({refused})" if refused else "")
+            + ". No phase label was turned into a day count -- the arm carries no "
+            "interval and no model fitted on one."
+        )
+    adding_change = sum(1 for b in change_scored if b.get("verdict") == "adds_skill")
+    adding_det = sum(1 for b in detect_scored if b["detection"].get("verdict") == "adds_skill")
+    pooled_change = record.get("pooled_change") or {}
+    pooled_det = record.get("pooled_detection") or {}
+    return CheckResult(
+        supported=True,
+        detail=(
+            f"the interval between two draws is tested where the public record "
+            f"publishes one. The scan covered {coverage.get('n_studies_scanned')} "
+            f"cBioPortal studies; "
+            f"{coverage.get('n_studies_with_a_sample_level_collection_time')} "
+            f"publish a sample-level collection time and "
+            f"{coverage.get('n_studies_that_can_carry_an_interval')} also carry "
+            f"more than one specimen per patient with read counts. "
+            f"{scored} were scored here ({', '.join(rederived)}). Adding "
+            f"log(1+days) to the earlier specimen's own reading clears zero out of "
+            f"fold in {adding_change} of {len(change_scored)} cohorts for the SIZE "
+            f"of a change (pooled {pooled_change.get('estimate'):+.4f}, interval "
+            f"{pooled_change.get('ci_low'):+.4f} to {pooled_change.get('ci_high'):+.4f}) "
+            f"and in {adding_det} of {len(detect_scored)} for WHICH loci persist "
+            f"(pooled {pooled_det.get('estimate'):+.4f}, interval "
+            f"{pooled_det.get('ci_low'):+.4f} to {pooled_det.get('ci_high'):+.4f}). "
+            f"Both summaries are inverse-variance summaries of heterogeneous "
+            f"cohorts, and the change summary sits below zero: on this record the "
+            f"gap between draws adds no usable skill, so the earlier specimen's own "
+            f"reading remains the published model. The two confounders are counted "
+            f"the same way rather than assumed: tumour purity is published for "
+            f"{record.get('n_cohorts_publishing_purity')} of {scored} cohorts, and a "
+            f"locus's copy number -- available in "
+            f"{record.get('n_cohorts_with_copy_number')} of {scored} at the declared "
+            f"half-cohort coverage -- adds no resolvable skill in "
+            f"{record.get('n_cohorts_where_copy_number_adds_change_skill')} of them "
+            f"for change and "
+            f"{record.get('n_cohorts_where_copy_number_adds_detection_skill')} for "
+            f"re-detection, so the gap is not hiding behind an amplification "
+            f"artefact either."
+            + phase_detail
+            + (
+                f" Every cohort, both tasks, both summaries and the "
+                f"copy-number columns re-derive from the cached payloads, and every "
+                f"verdict follows its own interval."
+            )
+            + (
+                f" The harder test is transport, re-derived on the same rows: each "
+                f"cohort was predicted by a line fitted on the others with no "
+                f"refitting, and it beat 'no change' in "
+                f"{record['transport'].get('n_cohorts_beating_persistence')} of "
+                f"{record['transport'].get('n_cohorts')} cohorts while a refit "
+                f"inside the cohort won in "
+                f"{record['transport'].get('n_cohorts_where_refitting_wins')}."
+                if record.get("transport")
+                else ""
+            )
+        ),
+    )
+
+
 def check_evolution_forecast_is_scored_against_baselines() -> CheckResult:
     """The forecast is re-derived, and its verdicts must match its intervals.
 
@@ -4906,7 +5619,7 @@ CLAIMS: Tuple[Claim, ...] = (
         f"{', '.join(m.name for m in EvidenceStatus)} -- including permanent "
         "PROVEN_FAILED entries for claims this project made and withdrew.",
         EvidenceStatus.ESTABLISHED,
-        "danon/cure.py::EvidenceStatus",
+        "danon/provenance.py::EvidenceStatus",
         "evidence_status_vocabulary",
         "A tier is an assertion about evidence; it is only as good as the "
         "citation behind the entry using it.",
@@ -6372,6 +7085,145 @@ CLAIMS: Tuple[Claim, ...] = (
         "prospective trials and regulatory review rather than a dataset.",
     ),
     Claim(
+        "the_interval_is_measured_where_a_date_exists",
+        "The variable the forecast could not test is tested where it exists, "
+        "and it comes back negative. The paired GLASS release publishes no "
+        "specimen date, so danon/evolution_forecast.py records the interval "
+        "between the two draws as unusable -- a property of ONE cohort, not of "
+        "the public record. The record is therefore scanned rather than "
+        "assumed: all 551 cBioPortal studies are enumerated, 58 publish a "
+        "SAMPLE-level collection time, and 14 also carry more than one specimen "
+        "per patient with mutation read counts -- the three things an interval "
+        "needs, counted rather than remembered. A categorical timepoint "
+        "('Pre-treatment'/'Post-treatment', 'Denovo'/'Relapse') is refused "
+        "rather than read as days, which is why 3 of the 14 are excluded; 6 of "
+        "the rest have no pair of dated draws, because their collection dates "
+        "put both specimens on the same day (rcc_cptac_gdc: 92 such pairs) or "
+        "publish one dated draw per patient. The 5 that can be scored are then "
+        "scored by danon/interval_evolution.py on repeated patient-level folds, "
+        "with two models that differ by exactly one column, log(1+days), and two "
+        "questions asked of the same pairs: 4,344 shared loci over 258 patients "
+        "for how far a locus MOVES, and 10,456 loci over 277 patients for WHICH "
+        "loci PERSIST. Neither question is helped in any cohort -- 0 of 5 clear "
+        "zero on change (gains -0.0010 on breast_msk_2018 to -0.0063 on "
+        "brca_mbcproject_wagle_2017) and 0 of 5 on re-detection (AUC deltas "
+        "-0.065 to +0.002), and the one interval that clears zero clears it the "
+        "wrong way: on breast_msk_2018 adding the gap LOWERS re-detection AUC "
+        "by 0.0067 (interval -0.0122 to -0.0004). Summarised by inverse "
+        "variance -- a summary of heterogeneous cohorts, not a pooled patient "
+        "sample -- the change effect is -0.0011 (-0.0018 to -0.0003) and the "
+        "re-detection delta -0.0051 (-0.0092 to -0.0010), and both summaries say "
+        "how concentrated their weight is: 73% of the change weight is one "
+        "cohort (aml_ohsu_2022, 74 patients). So the gap behaves like a column "
+        "carrying no usable signal, and the model pays the usual small price "
+        "for an extra one; the earlier specimen's own reading remains the "
+        "published model. The two confounders that would explain a null are "
+        "counted rather than left as excuses: tumour purity is published for NOT "
+        "ONE of the five cohorts (the attribute does not exist in any of their "
+        "sample-level clinical extracts), so the dilution that turns 'the clone "
+        "shrank' into 'more normal cells were in the biopsy' cannot be tested "
+        "here at all; and a locus's own copy number -- available in 4 of the 5 "
+        "studies, covering at least half the rows in only 1 -- adds no resolvable "
+        "skill either (change gain -0.0018, interval -0.0044 to +0.0006; "
+        "re-detection delta AUC -0.0013, interval -0.0055 to +0.0021), and with "
+        "those columns already in the model the gap still adds nothing "
+        "(-0.0010, interval -0.0022 to +0.0003). At a depth of 5 instead of 10 "
+        "the verdict is unchanged on the two cohorts tested, so it is not the "
+        "depth screen talking. Whether any of it survives leaving the cohort out "
+        "is then asked directly, by danon/evolution_transport.py: each cohort is "
+        "predicted by a line fitted on the OTHER four, with the shrinkage and "
+        "the gene prior learned there and applied here, and no refitting -- a "
+        "held-out cohort that chose its own shrinkage would be a refit wearing "
+        "transport's name. It beats predicting no change in 0 of 5 cohorts "
+        "(pooled gain +0.0004, interval -0.0071 to +0.0078, zero inside), so at "
+        "this coverage the change model's MAGNITUDE is a WITHIN-cohort result and "
+        "not a transportable one. The ORDERING does survive: the Spearman "
+        "correlation between the transported prediction and the realised "
+        "per-patient change is +0.459 (0.240 to 0.639) on aml_ohsu_2022, +0.621 "
+        "(0.340 to 0.790) on brca_mbcproject_2022, +0.614 (0.139 to 0.860) on "
+        "brca_mbcproject_wagle_2017 and +0.588 (0.457 to 0.698) on "
+        "breast_msk_2018 -- four of five clear of zero -- while the fifth "
+        "(-0.027, -0.564 to +0.627) is the 11-patient cohort and resolves nothing "
+        "either way. So what carries across cancers is WHICH loci move more, not "
+        "HOW FAR: a transported line can rank a cohort correctly and still be "
+        "wrong in absolute terms, which is why both readings are published and "
+        "neither is substituted for the other. Refitting inside the cohort is resolvably better "
+        "than transporting into it in 2 of 5: aml_ohsu_2022, where the "
+        "transported MAE is 0.1270 against 0.0791 refitted (difference 0.0478, "
+        "interval 0.0257 to 0.0695), and brca_mbcproject_2022, 0.1008 against "
+        "0.0773 (difference 0.0234, interval 0.0012 to 0.0456). Both are named "
+        "rather than averaged away; on the other three the transported line is "
+        "indistinguishable from the refitted one, which is what a shared "
+        "structure with little cohort-specific content looks like. Removing the "
+        "panel-mismatch explanation was then attempted rather than asserted, and "
+        "the record reports that it cannot be done at this coverage: across the "
+        "loci these five cohorts actually measured in BOTH draws, only 2 genes "
+        "are on every panel, retaining 2.3% of the rows, which leaves three "
+        "cohorts scorable -- on 11, 12 and 48 patients, down from 74, 41 and 114 "
+        "before the restriction -- and two below the declared patient floor. Transport "
+        "beats no change resolvably in 0 of those 3 (point estimates 0.1553 "
+        "against 0.0880, 0.1849 against 0.2220 and 0.2127 against 0.2324, every "
+        "interval spanning zero) and ranks positively in 2 of 3, so the mismatch "
+        "is NOT excluded by this arm -- the arm is too thin to exclude anything -- "
+        "and the transport verdict above stands unqualified. The three that "
+        "declare a treatment PHASE and no day count are asked their own "
+        "question instead of being dropped, by danon/phase_evolution.py: "
+        "consecutive declared phases are paired with the SAME specimen class on "
+        "both sides, because a tumour block paired with a plasma draw measures "
+        "the difference between assays. That arm scores nothing, and the reason "
+        "is counted rather than assumed: TRACERx declares 24 plasma-to-plasma "
+        "pairs and neither side of any of them publishes read counts (4,253 of "
+        "its ctDNA mutation rows carry no tumorAltCount/tumorRefCount), the MSK "
+        "alpelisib cohort declares 48 such pairs with the same defect, and "
+        "OHSU's 12 measurable AML pairs carry 51 change rows and 75 "
+        "re-detection rows, under the declared floors of 200 and 400. The phase "
+        "arm is therefore real, re-derived on every build, and publishes a "
+        "refusal with the count behind it rather than a number nobody measured "
+        "-- which is what makes the pool of public cohorts that can carry ANY "
+        "paired-draw prediction exhausted rather than merely sampled. The coverage is as much the finding as the verdict -- 14 of "
+        "551 studies could carry an interval at all -- so this is a NEGATIVE "
+        "result across five retrospective cohorts, not proof that time never "
+        "matters, and the gap remains confounded with why the second biopsy "
+        "happened and with treatment these studies do not publish per "
+        "specimen. The check re-derives every scored cohort on BOTH tasks from "
+        "the cached payloads under the recorded seeds, re-derives the census "
+        "counts and both summaries, and fails if a verdict stops following its "
+        "own interval or if a published reading stops being the sentence those "
+        "numbers derive.",
+        EvidenceStatus.ESTABLISHED,
+        "danon/interval_evolution.py::interval_effect + "
+        "danon/evolution_transport.py::transport_change_effect + "
+        "danon/claims.py::check_the_interval_is_measured_where_a_date_exists "
+        "over outputs_real/interval_evolution.json, "
+        "outputs_real/interval_cohort_census.json and the cached cBioPortal "
+        "payloads under data/cbioportal_interval, scanned by "
+        "_interval_cohort_probe.py and built by _interval_evolution_cohort.py, "
+        "attached to danon/app_artifacts.py::build_evolution_forecast_artifact "
+        "and rendered on the app's Evolution Forecast screen",
+        "the_interval_is_measured_where_a_date_exists",
+        "This is a NEGATIVE result across five cohorts totalling 258 patients "
+        "(change) and 277 (re-detection), not a demonstration that time between "
+        "draws is irrelevant: those cohorts are heterogeneous and the two "
+        "largest contributions differ by an order of magnitude in size, and the "
+        "studies publish no per-specimen therapy schedule, so an interval effect "
+        "and a treatment effect cannot be separated here. A short gap is also confounded "
+        "with why the second biopsy happened -- a suspected progression is "
+        "often re-biopsied quickly -- so nothing here is causal. The mutation "
+        "panel is declared, not the genome, so a change outside it is invisible; "
+        "allele fractions remain a provable lower bound on the fraction of "
+        "tumour cells carrying a variant and never a clone size. The transport "
+        "arm cannot separate a panel mismatch from a difference in clonal "
+        "dynamics: the five cohorts declare different gene panels, so a locus "
+        "one panel does not cover is invisible in that cohort rather than "
+        "unchanged, and a transported line cannot tell those apart -- the arm that "
+        "would remove that ambiguity keeps only 2 genes and 2.3% of the rows, so "
+        "it settles nothing. A rank correlation is an ordering, not a probability "
+        "and not a magnitude: nothing here says how far a locus will move or "
+        "what that means for anyone's care. Nothing here "
+        "is a prognosis or a treatment effect, and clinical_benefit stays "
+        "UNKNOWN.",
+    ),
+    Claim(
         "evolution_forecast_is_scored_against_baselines",
         "The one result in this repository measured in real patients is scored "
         "against a baseline under REPEATED patient-level cross-validation, and "
@@ -6643,6 +7495,72 @@ CLAIMS: Tuple[Claim, ...] = (
         "the artifact: v1's fraction-only metric saturated, and v2's prior "
         "support excluded the truth, so the arm LOST to the blind engine "
         "(50.2% vs 63.9%).",
+    ),
+    Claim(
+        "candidate_dossier_is_a_hypothesis_not_a_protocol",
+        "For EGFR-mutant NSCLC with CNS involvement the repository emits a "
+        "candidate dossier: construct directions compared on payload fit, "
+        "delivery route, CNS coverage and evidence tier; a resistance-aware "
+        "sequence of mechanism classes; and the one assay that would advance "
+        "each candidate -- with no dose field anywhere in the payload and every "
+        "candidate at the in-silico baseline of zero verified gates.",
+        EvidenceStatus.ESTABLISHED,
+        "danon/cancer_dossier.py::build_candidate_dossier + "
+        "forbidden_output_audit + "
+        "danon/app_artifacts.py::build_candidate_dossier_artifact",
+        "candidate_dossier_is_a_hypothesis_not_a_protocol",
+        "The dossier's CONTENT is a hypothesis. Target validity and resistance "
+        "mechanisms carry published-human evidence, but no candidate has been "
+        "transduced, dosed, imaged or trialled here, so candidate_efficacy and "
+        "predicts_this_patient stay UNKNOWN and the resistance map is marked "
+        "incomplete. The check proves the ABSENCE of a dose, the presence of a "
+        "named next assay, and that every refusal names the study that would "
+        "fill it -- never that any design works, and never that a given patient "
+        "would benefit.",
+        study="design_dossier",
+    ),
+    Claim(
+        "resistance_map_is_checked_against_real_cohorts",
+        "The dossier's resistance map was checked against two public MSK "
+        "sequencing cohorts -- NSCLC brain metastases and metastatic NSCLC ctDNA, "
+        "2,943 samples and 736 EGFR-mutant -- where the named mechanisms occur "
+        "(T790M in 97, C797S in 20) and the map covers 88% of the observed "
+        "EGFR-mutant bypass events, with the unnamed residual (NRAS, CCND1, "
+        "FGFR1) recorded rather than rounded away.",
+        EvidenceStatus.ESTABLISHED,
+        "_triage_cohort_probe.py + danon/triage_validation.py over "
+        "outputs_real/triage_cohort.json (cBioPortal REST API v2, "
+        "bm_nsclc_mskcc_2023 and nsclc_ctdx_msk_2022)",
+        "resistance_map_is_checked_against_real_cohorts",
+        "This is a COVERAGE measurement on two SELECTED series, not a prevalence "
+        "estimate: a resected brain-metastasis cohort and a plasma ctDNA cohort, "
+        "with no interval and no paired pre/post-treatment design. Absence of a "
+        "call is not absence of the alteration. It says nothing about whether the "
+        "triage changes a decision or an outcome -- that needs a prospective study "
+        "and stays UNKNOWN -- and the 12% residual is the measured part of the map "
+        "still missing.",
+        study="design_dossier",
+    ),
+    Claim(
+        "report_intake_keeps_an_untested_marker_untested",
+        "The dossier can read a real molecular report, and it keeps *not tested* "
+        "distinct from *tested and negative*: insufficiency phrasings (not "
+        "tested, not assessed, pending, QNS, insufficient tumour, a panel listing "
+        "with no result beside it) parse to not_assessed -- the gap -- and only an "
+        "explicit result statement can produce a negative. A mechanism the text "
+        "never mentions is never recorded as excluded, and a line the parser "
+        "cannot read is shown as unread rather than dropped.",
+        EvidenceStatus.ESTABLISHED,
+        "danon/report_intake.py::parse_report + report_intake_audit, served by "
+        "POST /api/dossier/triage and rendered by "
+        "frontend/src/components/CandidateDossier.tsx",
+        "report_intake_never_invents_a_negative",
+        "This is a property of the parser's rule list against a battery of "
+        "phrasings, not a property of any report. It cannot tell whether the "
+        "assay was complete or adequate, whether the detected mechanism is the "
+        "one driving progression, or whether reading a report faster changes an "
+        "outcome -- that last one needs a prospective study and stays UNKNOWN.",
+        study="design_dossier",
     ),
 )
 
@@ -9609,7 +10527,202 @@ def check_trial_design_screen_is_derived_not_prescribed() -> CheckResult:
     return CheckResult(True, verdict)
 
 
+def check_candidate_dossier_is_a_hypothesis_not_a_protocol() -> CheckResult:
+    """The dossier must be a design record, not an instruction.
+
+    Fails if a candidate leaves the in-silico baseline, if a dose field or a
+    cure phrase appears anywhere in the payload, if a refusal stops naming the
+    study that would fill it, or if the committed artifact stops matching a
+    fresh build -- a stale dossier is a screen showing a design nobody reviewed.
+    """
+    from danon.cancer_dossier import (
+        build_candidate_dossier,
+        forbidden_output_audit,
+    )
+
+    problems: List[str] = []
+    payload = build_candidate_dossier()
+
+    violations = forbidden_output_audit(payload)
+    if violations:
+        problems.append("output boundary: " + "; ".join(violations[:3]))
+
+    candidates = payload.get("design_candidates") or []
+    if not candidates:
+        problems.append("the dossier carries no design candidates")
+    for cand in candidates:
+        readiness = cand.get("readiness") or {}
+        if readiness.get("clinical_trial_eligibility") is not False:
+            problems.append(f"{cand.get('id')} claims clinical trial eligibility")
+        if readiness.get("verified_gates") != 0:
+            problems.append(
+                f"{cand.get('id')} reports {readiness.get('verified_gates')} verified gate(s)"
+            )
+        if not (cand.get("next_experiment") or {}).get("assay", "").strip():
+            problems.append(f"{cand.get('id')} names no next assay")
+        if len(cand.get("required_experiments") or []) != readiness.get("total_gates"):
+            problems.append(f"{cand.get('id')} gate count disagrees with its experiment list")
+
+    refusals = payload.get("refusals") or []
+    if not refusals:
+        problems.append("no field is refused")
+    for refusal in refusals:
+        if not refusal.get("would_come_from", "").strip():
+            problems.append(f"refusal {refusal.get('field')!r} names no source")
+
+    sequencing = payload.get("sequencing") or []
+    if not sequencing:
+        problems.append("no resistance-aware sequence")
+    for line in sequencing:
+        if not line.get("anticipates", "").strip():
+            problems.append(f"sequence line {line.get('line')} anticipates no escape")
+
+    recorded = os.path.join(ROOT, "outputs_real", "app_artifacts", "dossier.json")
+    if os.path.exists(recorded):
+        with open(recorded, encoding="utf-8") as fh:
+            committed = json.load(fh)
+        if committed.get("data") != payload:
+            problems.append("the committed artifact does not match a fresh build")
+    else:
+        problems.append("the committed artifact is absent, so the screen has no record")
+
+    verdict = (
+        f"{len(candidates)} design candidate(s) at the in-silico baseline with 0 "
+        f"verified gates and no dose field anywhere; {len(refusals)} refusal(s), each "
+        f"naming the study that would fill it; {len(sequencing)} resistance-aware "
+        f"sequence line(s), each naming the escape it invites"
+    )
+    if problems:
+        return CheckResult(False, verdict + ". Problems: " + "; ".join(problems))
+    return CheckResult(True, verdict)
+
+
+def check_resistance_map_is_checked_against_real_cohorts() -> CheckResult:
+    """The map must be measured against real tumours, and its gap published.
+
+    Fails if the record is missing, if no named mechanism appears in the
+    cohorts, if the residual is zero or is rounded away, if the dossier stops
+    agreeing with the record, or if coverage is allowed to be read as a
+    prevalence or an outcome result.
+    """
+    from danon.cancer_dossier import build_candidate_dossier
+    from danon.triage_validation import load_triage_cohort, triage_cohort_provenance
+
+    try:
+        record = load_triage_cohort()
+    except FileNotFoundError:
+        return CheckResult(
+            False,
+            "outputs_real/triage_cohort.json is absent, so the external check has "
+            "no bytes behind it",
+        )
+
+    problems: List[str] = []
+    summary = record["summary"]
+
+    if summary.get("n_egfr_mutant_samples", 0) <= 0:
+        problems.append("the cohorts contain no EGFR-mutant samples")
+    if summary.get("t790m_samples", 0) <= 0:
+        problems.append("T790M was never observed, so the map is not anchored")
+    if summary.get("c797s_samples", 0) <= 0:
+        problems.append("C797S was never observed, so the map is not anchored")
+
+    coverage = summary.get("map_coverage_fraction")
+    if coverage is None or not (0.0 < float(coverage) <= 1.0):
+        problems.append(f"coverage is not a fraction: {coverage!r}")
+
+    residual = summary.get("unnamed_by_gene") or {}
+    if summary.get("map_unnamed_events", 0) <= 0:
+        problems.append("the unnamed residual is empty, which would make coverage a tautology")
+    if sum(residual.values()) != summary.get("map_unnamed_events"):
+        problems.append("the residual does not add up to the unnamed-event count")
+
+    if not record.get("limits"):
+        problems.append("the record carries no limits")
+
+    external = build_candidate_dossier()["external_cohort"]
+    if external.get("status") != "recorded":
+        problems.append("the dossier does not carry the recorded cohort check")
+    if external.get("n_samples") != summary.get("n_samples"):
+        problems.append("the dossier disagrees with the record on sample count")
+    if external.get("map_coverage_fraction") != coverage:
+        problems.append("the dossier disagrees with the record on coverage")
+
+    provenance = triage_cohort_provenance()
+    if provenance["cohort_frequency_is_population_prevalence"] is not EvidenceStatus.PROVEN_FAILED:
+        problems.append("cohort frequency is being read as population prevalence")
+    if provenance["triage_improves_outcomes"] is not EvidenceStatus.UNKNOWN:
+        problems.append("an outcome benefit is being asserted from a coverage check")
+
+    verdict = (
+        f"{summary.get('n_samples')} samples, {summary.get('n_egfr_mutant_samples')} "
+        f"EGFR-mutant: T790M in {summary.get('t790m_samples')}, C797S in "
+        f"{summary.get('c797s_samples')}; {summary.get('map_named_events')} named vs "
+        f"{summary.get('map_unnamed_events')} unnamed EGFR-mutant bypass events "
+        f"({float(coverage or 0) * 100:.0f}% coverage); residual "
+        + ", ".join(f"{g} {n}" for g, n in residual.items())
+        + " -- a selected-series coverage measurement, not prevalence and not "
+        "an outcome result"
+    )
+    if problems:
+        return CheckResult(False, verdict + ". Problems: " + "; ".join(problems))
+    return CheckResult(True, verdict)
+
+
+def check_report_intake_keeps_an_untested_marker_untested() -> CheckResult:
+    """The parser must never read "not tested" as "negative".
+
+    A battery rather than a sentence, because the failure is phrasing-dependent:
+    a regex edit that collapses the two states changes what a clinician reads on
+    the dossier screen, so the audit re-runs every phrasing every time.
+    """
+    from danon.report_intake import (
+        STATUS_DETECTED,
+        STATUS_NOT_ASSESSED,
+        parse_report,
+        report_intake_audit,
+    )
+
+    problems = list(report_intake_audit())
+
+    # The distinction the screen renders, on one report holding all three states.
+    parsed = parse_report(
+        "MET amplification detected.\n"
+        "EGFR T790M not detected.\n"
+        "EGFR C797S: not tested."
+    )
+    statuses = {r.mechanism: r.status for r in parsed.readings}
+    if statuses.get("EGFR C797S") != STATUS_NOT_ASSESSED:
+        problems.append("an untested C797S was not recorded as not assessed")
+    if "EGFR C797S" in parsed.profile.tested:
+        problems.append("an untested mechanism reached the `tested` tuple")
+    if statuses.get("MET amplification") != STATUS_DETECTED:
+        problems.append("a detected mechanism was not recorded as detected")
+
+    if problems:
+        return CheckResult(
+            False,
+            "the report intake does not keep an untested marker distinct from a "
+            "negative one: " + "; ".join(problems[:5]),
+        )
+    return CheckResult(
+        True,
+        "a battery of insufficiency phrasings (not tested, not assessed, pending, "
+        "QNS, insufficient tumour, a panel listing with no result) parses to "
+        "not_assessed; an untested mechanism never reaches `tested`; a detected one "
+        "is carried as detected -- the three states stay distinct",
+    )
+
+
 CHECKS.update({
+    "report_intake_never_invents_a_negative":
+        check_report_intake_keeps_an_untested_marker_untested,
+    "resistance_map_is_checked_against_real_cohorts":
+        check_resistance_map_is_checked_against_real_cohorts,
+    "candidate_dossier_is_a_hypothesis_not_a_protocol":
+        check_candidate_dossier_is_a_hypothesis_not_a_protocol,
+    "the_interval_is_measured_where_a_date_exists":
+        check_the_interval_is_measured_where_a_date_exists,
     "evolution_forecast_is_scored_against_baselines":
         check_evolution_forecast_is_scored_against_baselines,
     "trial_design_screen_is_derived_not_prescribed":

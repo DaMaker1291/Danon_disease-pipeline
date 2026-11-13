@@ -79,7 +79,7 @@ interface DosingResponse {
 interface Props { }
 
 const MONO: React.CSSProperties = {
-  fontFamily: "'JetBrains Mono', monospace", fontSize: 11.5, fontVariantNumeric: 'tabular-nums',
+  fontFamily: "var(--font-mono)", fontSize: 11.5, fontVariantNumeric: 'tabular-nums',
 };
 
 function Field({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {

@@ -1,7 +1,7 @@
 {
  "key": "trial_design",
  "title": "Trial design \u2014 the counterfactual, the noise floor, the rule-out",
- "generated_utc": "2026-10-17T13:32:11Z",
+ "generated_utc": "2026-10-23T19:45:53Z",
  "source": "danon.trial_design over outputs_real/outcome_cards.json (recorded paired replicates) and danon.dosing.MyelosuppressionModel (the DECLARED ANC screen)",
  "notes": [
   "the counterfactual is a statement about what the model did under declared assumptions, not a prediction about a patient",

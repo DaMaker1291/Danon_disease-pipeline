@@ -8,6 +8,11 @@
  * because they are compared down a column.
  */
 :root {
+  /* Type: IBM Plex Sans for prose, IBM Plex Mono for every figure -- the
+     pairing IBM drew for engineering documentation, self-hosted through
+     @fontsource so the deployed site makes no third-party request. */
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --bg: #0b1015;
   --surface: #11161d;
   --surface2: #171e27;
@@ -31,7 +36,7 @@
 
 html, body, #root { height: 100%; }
 body {
-  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans);
   background: var(--bg);
   color: var(--text);
   overflow-x: hidden;
@@ -66,7 +71,9 @@ body {
 .h-left { display: flex; align-items: center; gap: 20px; }
 .logo-wrap { display: flex; align-items: center; gap: 12px; }
 .logo-icon { font-size: 28px; }
-h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+/* The instrument's nameplate: mono, so the product name belongs to the same
+   family as the numbers it reports. */
+h1 { font-size: 17px; font-weight: 600; font-family: var(--font-mono); letter-spacing: -0.02em; color: var(--text); }
 .h-sub { font-size: 11px; color: var(--text3); display: block; margin-top: 1px; }
 .h-badges { display: flex; gap: 8px; }
 .badge-status { font-size: 10px; padding: 2px 8px; border-radius: var(--radius-sm); font-weight: 600;
@@ -95,7 +102,7 @@ h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--te
 }
 .nav-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .nav-group-label {
-  font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  font-size: 10.5px; font-weight: 600; letter-spacing: 0.01em;
   color: var(--text3); padding-left: 2px;
 }
 .nav-group-items { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -150,8 +157,8 @@ h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--te
 
 .panel { padding: 16px; border-radius: var(--radius); height: 100%; display: flex; flex-direction: column; }
 .panel-title {
-  font-size: 12px; font-weight: 700; color: var(--text2);
-  text-transform: uppercase; letter-spacing: 0.08em;
+  font-size: 13px; font-weight: 600; color: var(--text2);
+  letter-spacing: 0.01em;
   margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
 }
 .canvas-container { width: 100%; flex: 1; border-radius: var(--radius-sm); overflow: hidden; background: #000; min-height: 350px; }
@@ -204,7 +211,7 @@ h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--te
 .input-group label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; }
 .input-group input, .input-group textarea, .input-group select {
   padding: 8px 12px; background: var(--surface2); border: 1px solid var(--border);
-  border-radius: 6px; color: var(--text); font-size: 13px; font-family: 'JetBrains Mono', monospace;
+  border-radius: 6px; color: var(--text); font-size: 13px; font-family: var(--font-mono);
   transition: border-color 0.2s; outline: none;
 }
 .input-group input:focus, .input-group textarea:focus { border-color: var(--accent); }
@@ -289,7 +296,7 @@ h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--te
 .seq-panel { display: flex; flex-direction: column; height: 100%; gap: 10px; overflow: hidden; }
 .readonly-badge { margin-left: auto; font-size: 9px; padding: 2px 8px; border-radius: 10px; background: rgba(245,158,11,0.15); color: var(--warning); letter-spacing: 0.06em; }
 .seq-empty { font-size: 12px; color: var(--text3); line-height: 1.7; padding: 20px; background: var(--surface2); border-radius: var(--radius-sm); }
-.seq-empty code { color: var(--accent2); font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+.seq-empty code { color: var(--accent2); font-family: var(--font-mono); font-size: 11px; }
 .score-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 .score-cell { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
 .score-cell span { font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; display: block; }
@@ -297,7 +304,7 @@ h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--te
 .score-cell.accent strong { color: var(--accent2); }
 .seq-meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: 10px; color: var(--text3); }
 .seq-block {
-  font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.9;
+  font-family: var(--font-mono); font-size: 11px; line-height: 1.9;
   letter-spacing: 1px; word-break: break-all; overflow-y: auto;
   max-height: 160px; padding: 12px; background: #05080f; border: 1px solid var(--border); border-radius: 8px;
   color: var(--text2);
@@ -313,7 +320,7 @@ h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--te
 .mut-table { width: 100%; border-collapse: collapse; font-size: 11px; }
 .mut-table th { position: sticky; top: 0; background: var(--surface); text-align: left; padding: 7px 10px; font-size: 9px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text3); border-bottom: 1px solid var(--border); }
 .mut-table td { padding: 6px 10px; border-bottom: 1px solid rgba(51,65,85,0.25); }
-.mut-table .mono { font-family: 'JetBrains Mono', monospace; }
+.mut-table .mono { font-family: var(--font-mono); }
 .mut-table .aa-old { color: var(--text3); }
 .mut-table .arrow { margin: 0 4px; color: var(--text3); }
 .mut-table .aa-new { font-weight: 800; }
@@ -361,7 +368,7 @@ h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--te
 .phase-card.h2 { background: linear-gradient(160deg, rgba(139,92,246,0.08), var(--surface2)); }
 .phase-card.fail { border-color: rgba(245,158,11,0.35); }
 .phase-top { display: flex; justify-content: space-between; align-items: center; }
-.phase-id { font-size: 10px; font-weight: 800; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+.phase-id { font-size: 10px; font-weight: 800; color: var(--text3); font-family: var(--font-mono); }
 .phase-dot { width: 8px; height: 8px; border-radius: 50%; }
 .phase-dot.pass { background: var(--success); }
 .phase-dot.warn { background: var(--warning); }
@@ -383,10 +390,10 @@ h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--te
 .h2-stats { display: flex; flex-wrap: wrap; gap: 6px; }
 .h2-stats .stat-chip { flex: 1; min-width: 74px; }
 .h2-row { display: flex; justify-content: space-between; gap: 10px; font-size: 10px; color: var(--text3); padding: 3px 0; border-top: 1px solid rgba(51,65,85,0.25); }
-.h2-row .mono, .h2-card .mono { font-family: 'JetBrains Mono', monospace; color: var(--text2); }
+.h2-row .mono, .h2-card .mono { font-family: var(--font-mono); color: var(--text2); }
 .mini-table { width: 100%; border-collapse: collapse; font-size: 10px; }
 .mini-table th { text-align: left; padding: 4px 6px; color: var(--text3); font-size: 8px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border); }
-.mini-table td { padding: 3px 6px; border-bottom: 1px solid rgba(51,65,85,0.2); font-family: 'JetBrains Mono', monospace; }
+.mini-table td { padding: 3px 6px; border-bottom: 1px solid rgba(51,65,85,0.2); font-family: var(--font-mono); }
 .mini-table tr.bad-row td { color: var(--warning); }
 
 /* ===== Translational Readiness Gateway ===== */
@@ -430,7 +437,7 @@ h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--te
 .plan-metric.accent-blue::before { background: var(--accent); }
 .plan-metric.accent-violet::before { background: var(--accent3); }
 .plan-metric-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; margin-bottom: 6px; }
-.plan-metric-value { font-size: 26px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.plan-metric-value { font-size: 26px; font-weight: 700; font-family: var(--font-mono); }
 .plan-metric-sub { font-size: 11px; color: #64748b; margin-top: 4px; }
 .plan-actions { display: flex; gap: 10px; margin-top: 14px; }
 .plan-note { font-size: 11.5px; color: #94a3b8; margin-top: 10px; line-height: 1.55; }
@@ -452,7 +459,7 @@ h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--te
 .chip.active { border-color: var(--accent); color: var(--accent); }
 .chip-dot { width: 8px; height: 8px; border-radius: 50%; }
 .vti-slider { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #94a3b8; }
-.vti-slider b { color: #e2e8f0; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+.vti-slider b { color: #e2e8f0; font-family: var(--font-mono); font-weight: 600; }
 .vti-slider input[type="range"] { width: 110px; }
 .vti-check { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #94a3b8; cursor: pointer; }
 .vti-footer { font-size: 11px; color: #475569; text-align: center; padding-top: 4px; }
@@ -465,7 +472,7 @@ h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--te
 .vti-legend { position: absolute; right: 12px; top: 12px; z-index: 5; background: rgba(4,7,13,0.78); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; backdrop-filter: blur(6px); min-width: 132px; }
 .vti-legend-row { display: flex; align-items: flex-start; gap: 8px; }
 .vti-legend-bar { width: 14px; height: 110px; border-radius: 4px; border: 1px solid rgba(148,163,184,0.25); }
-.vti-legend-ticks { display: flex; flex-direction: column; justify-content: space-between; height: 110px; font-size: 10px; color: #cbd5e1; font-family: 'JetBrains Mono', monospace; }
+.vti-legend-ticks { display: flex; flex-direction: column; justify-content: space-between; height: 110px; font-size: 10px; color: #cbd5e1; font-family: var(--font-mono); }
 .vti-legend-classes { display: flex; flex-direction: column; gap: 6px; }
 .vti-legend-classes i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .vti-legend-classes span { font-size: 11px; color: #cbd5e1; }
@@ -476,7 +483,7 @@ h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--te
 .vti-scalebar-bar { height: 3px; background: #e2e8f0; border-radius: 2px; min-width: 24px; box-shadow: 0 0 6px rgba(0,0,0,0.8); position: relative; }
 .vti-scalebar-bar::before, .vti-scalebar-bar::after { content: ''; position: absolute; top: -3px; width: 1.5px; height: 9px; background: #e2e8f0; }
 .vti-scalebar-bar::before { left: 0; } .vti-scalebar-bar::after { right: 0; }
-.vti-scalebar-label { margin-top: 4px; font-size: 10px; color: #e2e8f0; font-family: 'JetBrains Mono', monospace; text-shadow: 0 1px 3px rgba(0,0,0,0.9); }
+.vti-scalebar-label { margin-top: 4px; font-size: 10px; color: #e2e8f0; font-family: var(--font-mono); text-shadow: 0 1px 3px rgba(0,0,0,0.9); }
 .vti-cine { position: absolute; right: 12px; bottom: 12px; z-index: 5; display: flex; gap: 6px; }
 .vti-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border); background: rgba(4,7,13,0.78); color: #94a3b8; font-size: 13px; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(6px); }
 .vti-btn:hover { border-color: var(--accent2); color: #e2e8f0; }
@@ -499,7 +506,7 @@ h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--te
 .page-header-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .page-header-top h2 { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
 .page-header-purpose { font-size: 12.5px; color: var(--text2); line-height: 1.6; margin-top: 5px; max-width: 110ch; }
-.page-header-source { font-size: 10.5px; color: var(--text3); line-height: 1.55; margin-top: 4px; font-family: 'JetBrains Mono', monospace; max-width: 120ch; }
+.page-header-source { font-size: 10.5px; color: var(--text3); line-height: 1.55; margin-top: 4px; font-family: var(--font-mono); max-width: 120ch; }
 
 .chip {
   display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px;
@@ -523,7 +530,32 @@ h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--te
 
 /* ---- overview ---- */
 .overview { display: flex; flex-direction: column; gap: 16px; max-width: 1400px; }
-.overview h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+.overview h3 { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+.overview-intro h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.3; }
+
+/* The resistance-control readout: three figures from the recorded run, set
+   as the page's thesis rather than as decoration. Numbers use the mono face
+   and tabular numerals so the three columns compare down the page. */
+.objective-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px; margin: 14px 0 4px;
+}
+.objective-cell {
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 12px 14px; border-radius: var(--radius-sm);
+  background: var(--surface2); border: 1px solid var(--border);
+  border-left: 2px solid var(--accent);
+}
+.objective-label {
+  font-size: 10px; color: var(--text3); text-transform: uppercase;
+  letter-spacing: 0.06em; line-height: 1.4;
+}
+.objective-value {
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  font-size: 24px; font-weight: 600; color: var(--accent2); letter-spacing: -0.02em;
+}
+.objective-sub { font-size: 11px; color: var(--text2); line-height: 1.5; }
+.objective-sub b { font-family: var(--font-mono); color: var(--text); font-weight: 600; }
 .overview h4 { font-size: 12.5px; font-weight: 600; color: var(--accent); margin-bottom: 6px; }
 .overview p { font-size: 12.5px; color: var(--text2); line-height: 1.7; margin-bottom: 8px; max-width: 100ch; }
 .overview-warn { color: #fbbf24 !important; font-size: 12px !important; }
@@ -531,11 +563,11 @@ h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--te
 .overview-legend { display: flex; flex-direction: column; gap: 9px; }
 .legend-row { display: flex; align-items: baseline; gap: 12px; font-size: 12px; color: var(--text2); line-height: 1.6; }
 .legend-row > span:last-child { max-width: 110ch; }
-.overview-counter { margin-left: 12px; font-size: 11px; color: var(--text3); font-weight: 400; font-family: 'JetBrains Mono', monospace; }
+.overview-counter { margin-left: 12px; font-size: 11px; color: var(--text3); font-weight: 400; font-family: var(--font-mono); }
 .overview-note { margin-top: 10px; font-size: 10.5px; color: var(--text3); line-height: 1.6; max-width: 120ch; }
 .overview-tier { color: var(--text2); }
 .overview-fail-chip { margin-left: 8px; }
-.overview-stamp { margin-top: 12px; font-size: 10px; color: var(--text3); font-family: 'JetBrains Mono', monospace; line-height: 1.6; }
+.overview-stamp { margin-top: 12px; font-size: 10px; color: var(--text3); font-family: var(--font-mono); line-height: 1.6; }
 .overview-list { display: flex; flex-direction: column; gap: 7px; padding-left: 18px; }
 .overview-list li { font-size: 12px; color: var(--text2); line-height: 1.65; max-width: 120ch; }
 .overview-group { margin-bottom: 14px; }
@@ -556,7 +588,7 @@ h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--te
 .claim-row { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border); border-left-width: 2px; border-radius: var(--radius-sm); background: var(--surface2); }
 .claim-row-fail { border-left-color: #fbbf24; }
 .claim-sentence { font-size: 12.5px; color: var(--text); line-height: 1.65; max-width: 130ch; }
-.claim-meta { font-size: 10px; color: var(--text3); font-family: 'JetBrains Mono', monospace; margin-top: 4px; }
+.claim-meta { font-size: 10px; color: var(--text3); font-family: var(--font-mono); margin-top: 4px; }
 .claim-detail { font-size: 11.5px; color: var(--text2); line-height: 1.6; margin-top: 5px; max-width: 130ch; }
 .claim-limit { font-size: 11px; color: #fbbf24; line-height: 1.55; margin-top: 5px; max-width: 130ch; }
 .verify-filters { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 12px; }
@@ -652,7 +684,7 @@ h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--te
 }
 .scan-elapsed {
   margin-top: 6px; text-align: center; font-size: 9.5px;
-  color: var(--text3); font-family: 'JetBrains Mono', monospace;
+  color: var(--text3); font-family: var(--font-mono);
 }
 .scan-result { margin-top: 8px; animation: scan-fade 0.25s ease-out; }
 .scan-result span { width: 100%; }
@@ -783,6 +815,14 @@ h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--te
 .fc-verdict.is-resolved {
   border-left-color: var(--accent2); background: rgba(6, 78, 59, 0.20);
 }
+/*
+  A resolved NEGATIVE is not a win. The interval cleared zero, but the added
+  column made the prediction worse -- styling that green would tell a reader the
+  opposite of what the number says, so it gets the danger border.
+*/
+.fc-verdict.is-negative {
+  border-left-color: var(--danger); background: rgba(120, 20, 20, 0.20);
+}
 
 .fc-crosscheck {
   margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--border);
@@ -801,7 +841,7 @@ h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--te
 .fc-reliability td:first-child { text-align: left; }
 .fc-reliability td {
   text-align: right; padding: 4px 0; border-bottom: 1px solid var(--border);
-  font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
 }
 .fc-reliability tr:last-child td { border-bottom: none; }
 .fc-calibration-reading { margin: 10px 0 0; color: var(--text2); font-size: 11.5px; line-height: 1.65; }
@@ -817,6 +857,312 @@ h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--te
 .fc-pooling-head { color: var(--text3); font-size: 10.5px; line-height: 1.55; margin-bottom: 8px; }
 .fc-pooling .fc-figures { margin-top: 4px; }
 .fc-pooling-reading { margin: 10px 0 0; color: var(--text2); font-size: 11.5px; line-height: 1.65; }
+
+/*
+  The transport block: the same record's hardest test. It sits inside the
+  interval panel because it scores the same rows -- a separate screen would
+  invite reading it as a different cohort's result.
+*/
+.fc-transport {
+  margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--border);
+}
+.fc-transport .fc-figures { margin-top: 6px; }
+.fc-transport .fc-reliability { margin-top: 12px; }
+.fc-transport .fc-notes { margin-top: 12px; }
+/* The second arm answers the same question with one explanation removed; a rule
+   between the two keeps it from reading as more rows of the same result. */
+.fc-transport-arm.is-shared {
+  margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
+}
+.fc-rank-ci { color: var(--text3); font-size: 10.5px; }
+/*
+  One scored comparison per row: what was asked, the two models' error, and the
+  difference with its interval. The three columns are fixed in purpose so two
+  rows can be read against each other -- change and re-detection share a cohort,
+  and stacking them is how a reader sees that BOTH questions came back empty.
+*/
+.fc-interval-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: baseline;
+  padding: 5px 0;
+  border-top: 1px solid var(--border);
+  font-size: 11.5px;
+}
+.fc-interval-label { color: var(--text3); font-size: 10.5px; letter-spacing: 0.03em; text-transform: uppercase; }
+.fc-interval-figures { color: var(--text2); font-variant-numeric: tabular-nums; }
+.fc-interval-row .fc-verdict { justify-self: end; white-space: nowrap; }
 .fc-meta { color: var(--text3); font-size: 11px; line-height: 1.55; margin-top: 12px; }
 .fc-notes { color: var(--text2); font-size: 11.5px; line-height: 1.6; margin: 8px 0 0; padding-left: 18px; }
 .fc-notes li { margin-bottom: 5px; }
+
+/* --------------------------------------------------------------------------
+   The claim ledger -- the landing page's one loud element.
+
+   One mark per published claim, in registry order, coloured by whether the
+   check behind it was passing when the audit last ran. It encodes the
+   repository's actual epistemic state rather than decorating the hero: an
+   amber mark IS a failing check, and it stays visible instead of being
+   filtered out. Data comes from artifacts/claims.json like every other claim
+   surface in this app.
+   -------------------------------------------------------------------------- */
+.ledger { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.ledger-strip {
+  display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0 8px;
+  cursor: pointer; border-radius: 3px;
+}
+.ledger-tick {
+  width: 9px; height: 22px; border-radius: 1.5px; opacity: 0.92;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+.ledger-tick.pass { background: var(--success); }
+.ledger-tick.fail { background: var(--warning); }
+.ledger-strip:hover .ledger-tick { opacity: 1; }
+.ledger-tick:hover { transform: scaleY(1.22); }
+.ledger-caption { font-size: 11.5px; color: var(--text3); line-height: 1.6; max-width: 120ch; }
+.ledger-caption button { margin-left: 6px; vertical-align: baseline; }
+
+/* Keyboard focus was styled nowhere before: buttons, chips and filter pills
+   all kept the browser default, which is nearly invisible on --surface. */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+
+/* One global motion floor instead of per-component rules: the app is read in
+   clinical settings, and nobody asked for motion they did not trigger. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------------------------------------------------------- dossier view -- */
+/*
+ * The candidate dossier. Reading order matters more than decoration here: the
+ * verdict strip comes first so no candidate is read before the reader knows the
+ * readiness stage is the in-silico baseline, and every blocking flag is painted
+ * in the warning colour because it decides whether the card applies at all.
+ */
+
+.dossier { display: flex; flex-direction: column; }
+
+.dossier-kicker {
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text3);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.dossier-verdict {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 24px;
+}
+.dossier-verdict-title { margin: 0 0 6px; font-size: 20px; line-height: 1.3; }
+.dossier-verdict-driver {
+  color: var(--accent2);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  margin-bottom: 8px;
+}
+.dossier-verdict-soc { color: var(--text2); font-size: 12.5px; line-height: 1.6; }
+.dossier-verdict-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 18px;
+  align-content: start;
+  border-left: 1px solid var(--border);
+  padding-left: 22px;
+}
+.dossier-fact { font-family: var(--font-mono); font-size: 13px; color: var(--text); }
+.dossier-fact-stop { color: var(--warning); font-weight: 600; }
+.dossier-fact-note { grid-column: 1 / -1; color: var(--text3); font-size: 11.5px; line-height: 1.55; }
+
+.dossier-cns { border-left: 3px solid var(--warning); }
+.dossier-cns-text { color: var(--text); font-size: 13px; line-height: 1.65; margin: 0 0 8px; }
+.dossier-note { color: var(--text3); font-size: 11.5px; line-height: 1.55; }
+
+.dossier-clip {
+  display: inline-block;
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.dossier-link {
+  background: none;
+  border: 0;
+  border-bottom: 1px dotted var(--border-strong);
+  padding: 0;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dossier-link:hover { color: var(--accent2); }
+.dossier-link.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+.dossier-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.dossier-card-title { margin: 2px 0 0; font-size: 17px; line-height: 1.35; }
+.dossier-card-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.dossier-card-mechanism { color: var(--text2); font-size: 12.5px; line-height: 1.6; margin: 12px 0 6px; }
+
+.dossier-field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px 20px;
+  margin-top: 8px;
+}
+.dossier-field { font-size: 12.5px; color: var(--text2); line-height: 1.5; }
+
+.dossier-fit {
+  height: 5px;
+  background: var(--surface2);
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 7px 0 6px;
+}
+.dossier-fit-bar { display: block; height: 100%; background: var(--accent2); }
+.dossier-fit-over { background: var(--warning); }
+
+.dossier-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+
+.dossier-two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 18px; }
+
+.dossier-flags {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  color: var(--text2);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.dossier-flags li { margin-bottom: 5px; }
+.dossier-flag-blocking,
+.dossier-flag-blocking::marker { color: var(--warning); }
+
+.dossier-next {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+}
+.dossier-next-name { font-size: 13px; color: var(--text); font-weight: 600; margin-bottom: 3px; }
+.dossier-next-assay { font-size: 12px; color: var(--text2); line-height: 1.55; margin-bottom: 6px; }
+
+.dossier-refusal { border-top: 1px solid var(--border); padding: 10px 0 4px; }
+.dossier-refusal:first-of-type { border-top: 0; }
+.dossier-refusal-field { font-size: 12.5px; color: var(--text); font-weight: 600; }
+.dossier-refusal-why { margin: 4px 0 6px; font-size: 12px; color: var(--text2); line-height: 1.6; }
+.dossier-refusal-meta { font-size: 11px; color: var(--text3); line-height: 1.55; }
+
+@media (max-width: 900px) {
+  .dossier-verdict { grid-template-columns: 1fr; }
+  .dossier-verdict-facts {
+    border-left: 0;
+    padding-left: 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .dossier-two { grid-template-columns: 1fr; }
+}
+
+/* Escape triage: the one panel whose job is to stop a decisive test being
+ * forgotten. "Not tested" is painted in the warning colour because it is the
+ * state that changes what happens next; a negative result is not. */
+
+.dossier-example {
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--text2);
+  margin-bottom: 12px;
+}
+.dossier-example strong { color: var(--warning); }
+
+.dossier-triage-summary {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.dossier-urgent {
+  border-left: 3px solid var(--warning);
+  background: var(--surface2);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+.dossier-urgent-item { padding: 8px 0; border-top: 1px solid var(--border); }
+.dossier-urgent-item:first-of-type { border-top: 0; }
+.dossier-urgent-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.dossier-urgent-flag { font-size: 12.5px; color: var(--text); font-weight: 600; }
+.dossier-urgent-why { font-size: 11.5px; color: var(--text2); line-height: 1.55; }
+.dossier-urgent-action { font-size: 11.5px; color: var(--accent2); line-height: 1.55; margin-top: 3px; }
+
+.dossier-status { font-family: var(--font-mono); font-size: 11px; white-space: nowrap; }
+.dossier-status-act { color: var(--accent2); }
+.dossier-status-gap { color: var(--warning); font-weight: 600; }
+.dossier-status-clear { color: var(--text3); }
+
+.dossier-trial { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
+
+/* The external-cohort coverage bar: named mechanisms against the measured
+ * residual. Two segments on one track, because the residual is the finding. */
+
+.dossier-coverage {
+  display: flex;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--surface2);
+  margin-bottom: 8px;
+}
+.dossier-coverage-named { background: var(--accent2); }
+.dossier-coverage-gap { background: var(--warning); }
+
+/* The digested-response list behind the coverage numbers. Collapsed by
+ * default: it is the audit trail, not the finding. The summary is a target the
+ * reader can open, so the provenance is one click away rather than absent. */
+.dossier-sources { margin-top: 10px; font-size: 11px; color: var(--text3); }
+.dossier-sources > summary {
+  cursor: pointer;
+  color: var(--text2);
+  font-family: var(--font-mono);
+  padding: 4px 0;
+}
+.dossier-sources > summary:hover { color: var(--accent); }
+.dossier-sources code { font-size: 11px; color: var(--text2); }
+
+/* ---- report intake (candidate dossier) ----------------------------------
+   The paste box a clinician actually uses. Styled from the existing tokens so
+   it reads as part of the dossier rather than a bolted-on form, and the two
+   warning rules (unread lines, endpoint missing) use the same border-left as
+   the other refusals on this screen. */
+.dossier-intake-flags { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 4px 0 14px; }
+.dossier-intake-flag { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text2); cursor: pointer; }
+.dossier-intake-flag input { accent-color: var(--accent); }
+.dossier-intake-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.dossier-intake-error {
+  font-size: 12px; line-height: 1.6; color: var(--text2);
+  border-left: 2px solid var(--warning); padding: 8px 12px;
+  background: var(--surface2); border-radius: 0 6px 6px 0;
+}
+.dossier-intake-error code { font-family: var(--font-mono); font-size: 11px; color: var(--text); }
+.dossier-intake-unread { margin-top: 14px; border-left: 2px solid var(--warning); padding: 8px 12px; }

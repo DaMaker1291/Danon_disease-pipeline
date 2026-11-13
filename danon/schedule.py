@@ -66,7 +66,7 @@ from danon.anisotropy import (
     DiffusionField,
     tissue_classes_from_geometry,
 )
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 from danon.evosteer import (
     ADAPTIVE_TTP_RATIO_ANCHOR,
     AdaptiveDosePolicy,

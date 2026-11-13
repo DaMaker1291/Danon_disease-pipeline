@@ -11,13 +11,18 @@ surface profiles, and the exact amino-acid substitutions per 3-fold protrusion.
 Run:  uvicorn api_server:app --port 8000
 """
 import logging
+import os
 import re
+import secrets
+import threading
+import time
 from contextlib import asynccontextmanager
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import FastAPI, UploadFile, File, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from danon.config import DanonConfig
@@ -70,12 +75,122 @@ async def lifespan(application: FastAPI):
     print_global_regulatory_disclaimer()
     yield
 
-app = FastAPI(title="Danon AAV9-LAMP2B Pipeline API", version="2.2", lifespan=lifespan)
+# --------------------------------------------------------------------------- #
+# Deployment and resource policy
+# --------------------------------------------------------------------------- #
+# The application is a local research tool by default. Public deployment is an
+# explicit decision: set HOST=0.0.0.0 and provide DANON_API_TOKEN, then opt in to
+# the legacy vector-design surface only if it is genuinely needed.
+_DEFAULT_ORIGINS = (
+    "http://localhost:6006",
+    "http://127.0.0.1:6006",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+)
+CORS_ALLOW_ORIGINS = tuple(
+    origin.strip()
+    for origin in os.environ.get("DANON_CORS_ORIGINS", ",".join(_DEFAULT_ORIGINS)).split(",")
+    if origin.strip()
+)
+API_TOKEN = os.environ.get("DANON_API_TOKEN", "").strip()
+LEGACY_API_ENABLED = os.environ.get("DANON_ENABLE_LEGACY_VECTOR_API", "").lower() in {
+    "1",
+    "true",
+    "yes",
+}
+LEGACY_EXACT_PATHS = {
+    "/api/run-pipeline",
+    "/api/electrostatics",
+    "/api/microfluidics",
+    "/api/clinical",
+    "/api/upload",
+}
+LEGACY_PREFIXES = ("/api/esm/", "/api/phase/")
+EXPENSIVE_PATHS = {"/api/run-pipeline", "/api/dosing/plan", "/api/twin/plan"}
+MAX_LEGACY_UPLOAD_BYTES = 16 * 1024 * 1024
+MAX_CONCURRENT_JOBS = max(1, int(os.environ.get("DANON_MAX_CONCURRENT_JOBS", "2")))
+RATE_LIMIT_WINDOW_SECONDS = 60
+RATE_LIMIT_REQUESTS = max(1, int(os.environ.get("DANON_RATE_LIMIT_REQUESTS", "120")))
+
+_JOB_SLOTS = threading.BoundedSemaphore(MAX_CONCURRENT_JOBS)
+_RATE_LOCK = threading.Lock()
+_RATE_BUCKETS: Dict[str, List[float]] = {}
+
+
+def _is_legacy_path(path: str) -> bool:
+    return path in LEGACY_EXACT_PATHS or any(path.startswith(p) for p in LEGACY_PREFIXES)
+
+
+def _rate_limited(client: str) -> bool:
+    now = time.monotonic()
+    with _RATE_LOCK:
+        bucket = [t for t in _RATE_BUCKETS.get(client, []) if now - t < RATE_LIMIT_WINDOW_SECONDS]
+        if len(bucket) >= RATE_LIMIT_REQUESTS:
+            _RATE_BUCKETS[client] = bucket
+            return True
+        bucket.append(now)
+        _RATE_BUCKETS[client] = bucket
+    return False
+
+
+async def deployment_guard(request: Request, call_next):
+    """Enforce local-first deployment, legacy quarantine, auth and job limits."""
+    path = request.url.path
+    if path.startswith("/api") and path != "/api/health":
+        client = request.client.host if request.client else "unknown"
+        if _rate_limited(client):
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "request rate limit exceeded; retry later"},
+            )
+        if API_TOKEN:
+            supplied = request.headers.get("authorization", "")
+            expected = f"Bearer {API_TOKEN}"
+            if not secrets.compare_digest(supplied, expected):
+                return JSONResponse(
+                    status_code=401,
+                    content={"detail": "missing or invalid bearer token"},
+                    headers={"WWW-Authenticate": "Bearer"},
+                )
+        if _is_legacy_path(path) and not LEGACY_API_ENABLED:
+            return JSONResponse(
+                status_code=410,
+                content={
+                    "detail": (
+                        "legacy vector-design/clinical endpoint is quarantined; "
+                        "set DANON_ENABLE_LEGACY_VECTOR_API=1 only for explicit "
+                        "vector-design work. The tumour-twin routes remain available."
+                    )
+                },
+            )
+
+    acquired = False
+    if path in EXPENSIVE_PATHS:
+        acquired = _JOB_SLOTS.acquire(blocking=False)
+        if not acquired:
+            return JSONResponse(
+                status_code=429,
+                content={
+                    "detail": (
+                        "simulation capacity exhausted; retry when the current "
+                        f"job(s) finish (limit {MAX_CONCURRENT_JOBS})"
+                    )
+                },
+            )
+    try:
+        return await call_next(request)
+    finally:
+        if acquired:
+            _JOB_SLOTS.release()
+
+
+app = FastAPI(title="Project Danon research API", version="2.3", lifespan=lifespan)
+app.middleware("http")(deployment_guard)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=list(CORS_ALLOW_ORIGINS),
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 
@@ -647,7 +762,13 @@ def clinical():
 
 @app.post("/api/upload")
 async def upload(file: UploadFile = File(...)):
-    raw = (await file.read()).decode("utf-8", errors="ignore")
+    payload = await file.read(MAX_LEGACY_UPLOAD_BYTES + 1)
+    if len(payload) > MAX_LEGACY_UPLOAD_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail=f"upload exceeds {MAX_LEGACY_UPLOAD_BYTES // (1024 * 1024)} MB limit",
+        )
+    raw = payload.decode("utf-8", errors="ignore")
     # A longitudinal MRI availability manifest is a different kind of input from
     # a sequence, and it is routed by CONTENT rather than extension. Left to
     # fall through, it would reach the sequence path and be reported as a
@@ -1071,6 +1192,18 @@ def dosing_plan(req: DosingRequest):
             f"on_days ({req.on_days}) cannot exceed cycle_days ({req.cycle_days}): "
             f"a holiday longer than the block is not a schedule, it is a pause",
         )
+    if req.mode == "search":
+        cells = len(req.on_days_grid) * len(req.cycle_days_grid) * len(req.dose_levels_grid)
+        if cells > 256:
+            raise HTTPException(
+                422,
+                f"search grid has {cells} cells; the resource limit is 256",
+            )
+        if req.n_seeds > 12:
+            raise HTTPException(
+                422,
+                f"search mode is limited to 12 seeds per cell; got {req.n_seeds}",
+            )
 
     t0 = _time.time()
     geom = make_gbm_phantom(size=24, seed=12345)
@@ -1146,7 +1279,53 @@ def dosing_plan(req: DosingRequest):
     return _snake_to_camel(payload)
 
 
+class ReportTriageRequest(BaseModel):
+    """A molecular report pasted by a clinician, plus context the text cannot give.
+
+    The clinical flags are separate fields on purpose: inferring "new CNS
+    symptoms" from a pathology report would put a time-critical flag on a
+    patient because of a phrase, so the caller states them.
+    """
+
+    report_text: str = Field(
+        ...,
+        description="Free text of a molecular / NGS report. Nothing is stored.",
+    )
+    prior_third_generation_tki: bool = False
+    new_cns_symptoms: bool = False
+    rapid_progression: bool = False
+    leptomeningeal_suspected: bool = False
+
+
+@app.post("/api/dossier/triage")
+def dossier_triage(req: ReportTriageRequest):
+    """Read a supplied report and return what it does and does not settle.
+
+    The parser is deterministic and makes no network call. The response carries
+    its refusal and its unread lines, so a caller sees what was NOT understood
+    instead of a tidier answer than the text supports. Nothing is persisted.
+    """
+    from danon.report_intake import triage_from_report
+
+    if len(req.report_text) > 20_000:
+        raise HTTPException(413, "report text is longer than 20,000 characters")
+
+    return triage_from_report(
+        req.report_text,
+        prior_lines=(
+            ("third-generation EGFR TKI",) if req.prior_third_generation_tki else ()
+        ),
+        new_cns_symptoms=req.new_cns_symptoms,
+        rapid_progression=req.rapid_progression,
+        leptomeningeal_suspected=req.leptomeningeal_suspected,
+    )
+
+
 if __name__ == "__main__":
-    import os, uvicorn
+    import uvicorn
+
     port = int(os.environ.get("PORT", 8000))
-    uvicorn.run(app, host="0.0.0.0", port=port)
+    # Local-first: a public bind is an explicit deployment decision, not a
+    # default that silently exposes expensive simulation endpoints.
+    host = os.environ.get("HOST", "127.0.0.1")
+    uvicorn.run(app, host=host, port=port)

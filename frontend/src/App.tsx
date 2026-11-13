@@ -13,6 +13,7 @@ import TumorBoard from './components/TumorBoard';
 import ScanGallery from './components/ScanGallery';
 import Verification from './components/Verification';
 import EvolutionForecast from './components/EvolutionForecast';
+import CandidateDossier from './components/CandidateDossier';
 import PageHeader from './components/PageHeader';
 import EvidencePanel from './components/EvidencePanel';
 import { GROUPS, TABS } from './nav';
@@ -123,6 +124,16 @@ export default function App() {
           <div className="content-grid">
             <div style={{ gridColumn: '1 / -1' }}>
               <ErrorBoundary label="TrialDesign" resetKey={tab}><TrialDesign /></ErrorBoundary>
+            </div>
+          </div>
+        );
+      case 'dossier':
+        return (
+          <div className="content-grid">
+            <div style={{ gridColumn: '1 / -1' }}>
+              <ErrorBoundary label="CandidateDossier" resetKey={tab}>
+                <CandidateDossier />
+              </ErrorBoundary>
             </div>
           </div>
         );

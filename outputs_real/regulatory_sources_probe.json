@@ -1,0 +1,133 @@
+{
+ "generated_utc": "2026-10-25T00:10:00Z",
+ "api": "https://www.cbioportal.org/api",
+ "source": "cBioPortal REST API v2 -- /studies/{id}/clinical-attributes for each candidate cohort; records the attribute list each release publishes, not what its paper discusses",
+ "outcome_markers": [
+  "OS_",
+  "OS_MONTHS",
+  "OS_STATUS",
+  "PFS_",
+  "DFS_",
+  "DSS_",
+  "PFI",
+  "SURVIVAL",
+  "PROGRESSION",
+  "RESPONSE"
+ ],
+ "studies": [
+  {
+   "study_id": "bm_nsclc_mskcc_2023",
+   "url": "https://www.cbioportal.org/api/studies/bm_nsclc_mskcc_2023/clinical-attributes",
+   "fetched": true,
+   "http_status": 200,
+   "n_attributes": 34,
+   "outcome_fields_present": [
+    "INTRACRANIAL_DISEASE_PROGRESSION",
+    "INTRACRANIAL_DISEASE_PROGRESSION_TYPE",
+    "OS_MONTHS",
+    "OS_STATUS",
+    "PFS_MONTHS",
+    "PFS_STATUS"
+   ],
+   "outcome_fields_absent_but_expected": [],
+   "supports_association": true,
+   "has_time_field": true,
+   "has_event_field": true
+  },
+  {
+   "study_id": "nsclc_ctdx_msk_2022",
+   "url": "https://www.cbioportal.org/api/studies/nsclc_ctdx_msk_2022/clinical-attributes",
+   "fetched": true,
+   "http_status": 200,
+   "n_attributes": 32,
+   "outcome_fields_present": [
+    "OS_MONTHS",
+    "OS_STATUS"
+   ],
+   "outcome_fields_absent_but_expected": [],
+   "supports_association": true,
+   "has_time_field": true,
+   "has_event_field": true
+  },
+  {
+   "study_id": "luad_mskimpact_2021",
+   "url": "https://www.cbioportal.org/api/studies/luad_mskimpact_2021/clinical-attributes",
+   "fetched": true,
+   "http_status": 200,
+   "n_attributes": 48,
+   "outcome_fields_present": [
+    "CRDB_SURVIVAL_STATUS",
+    "DFS_MONTHS",
+    "DFS_STATUS",
+    "OS_MONTHS",
+    "OS_MONTHS_DMT",
+    "OS_STATUS",
+    "OS_STATUS_DMT"
+   ],
+   "outcome_fields_absent_but_expected": [],
+   "supports_association": true,
+   "has_time_field": true,
+   "has_event_field": true
+  },
+  {
+   "study_id": "luad_tcga_pan_can_atlas_2018",
+   "url": "https://www.cbioportal.org/api/studies/luad_tcga_pan_can_atlas_2018/clinical-attributes",
+   "fetched": true,
+   "http_status": 200,
+   "n_attributes": 60,
+   "outcome_fields_present": [
+    "DFS_MONTHS",
+    "DFS_STATUS",
+    "DSS_MONTHS",
+    "DSS_STATUS",
+    "OS_MONTHS",
+    "OS_STATUS",
+    "PFS_MONTHS",
+    "PFS_STATUS"
+   ],
+   "outcome_fields_absent_but_expected": [],
+   "supports_association": true,
+   "has_time_field": true,
+   "has_event_field": true
+  },
+  {
+   "study_id": "msk_met_2021",
+   "url": "https://www.cbioportal.org/api/studies/msk_met_2021/clinical-attributes",
+   "fetched": true,
+   "http_status": 200,
+   "n_attributes": 52,
+   "outcome_fields_present": [
+    "OS_MONTHS",
+    "OS_STATUS"
+   ],
+   "outcome_fields_absent_but_expected": [],
+   "supports_association": true,
+   "has_time_field": true,
+   "has_event_field": true
+  }
+ ],
+ "outcome_field_summary": {
+  "n_probed": 5,
+  "n_fetched": 5,
+  "n_association_capable": 5,
+  "studies_with_endpoint_fields": [
+   "bm_nsclc_mskcc_2023",
+   "nsclc_ctdx_msk_2022",
+   "luad_mskimpact_2021",
+   "luad_tcga_pan_can_atlas_2018",
+   "msk_met_2021"
+  ]
+ },
+ "limits": [
+  "an attribute being listed means the study declares the field; it does not mean the field is populated for every patient, and missingness must be read from data_clinical_patient before any model uses it",
+  "a field name matching a marker is not a validation of its time origin: MSK releases can measure OS from sequencing rather than diagnosis",
+  "study-level listing is not a licence to redistribute: the access column in danon.regulatory_evidence.DATA_SOURCES governs use",
+  "nothing here tests whether the triage changes a decision or an outcome"
+ ],
+ "what_this_cannot_show": [
+  "that any cohort contains the triage's own output",
+  "that an association found in these cohorts would be causal",
+  "that a listed endpoint is complete enough for a pre-specified analysis",
+  "anything about a patient"
+ ]
+}

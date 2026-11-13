@@ -1,0 +1,788 @@
+{
+ "generated_utc": "2026-11-10T19:10:35Z",
+ "controller_selection": {
+  "evidence_kind": "synthetic",
+  "n": 40,
+  "seed": 1000,
+  "criterion": "highest median adaptive TTP on the held-out cohort; ties broken by the lower resistance-velocity ratio",
+  "candidates": [
+   {
+    "resistance_weight": 0.1,
+    "median_ttp_adaptive": 120.0,
+    "median_ttp_mtd": 180.0,
+    "ttp_win_rate": 0.3,
+    "velocity_ratio": 0.7741888646089858,
+    "mean_dose_delivered": 4.45
+   },
+   {
+    "resistance_weight": 1.0,
+    "median_ttp_adaptive": 120.0,
+    "median_ttp_mtd": 180.0,
+    "ttp_win_rate": 0.3,
+    "velocity_ratio": 0.7741888646089858,
+    "mean_dose_delivered": 4.45
+   },
+   {
+    "resistance_weight": 3.0,
+    "median_ttp_adaptive": 120.0,
+    "median_ttp_mtd": 180.0,
+    "ttp_win_rate": 0.3,
+    "velocity_ratio": 0.7432504873551516,
+    "mean_dose_delivered": 2.85
+   }
+  ],
+  "chosen": 3.0
+ },
+ "schedules": {
+  "n": 100,
+  "seed": 0,
+  "evidence_kind": "synthetic",
+  "data_linkage_verified": false,
+  "clinical_benefit": "UNKNOWN",
+  "schedules": {
+   "mtd_continuous": {
+    "median_ttp_days": 180.0,
+    "censored_fraction": 0.57,
+    "median_resistant_velocity": 0.020016666979097753,
+    "dose_epochs": 6.0,
+    "dose_fraction_of_mtd": 1.0,
+    "dose_fraction_at_draw_days": 1.0,
+    "median_final_resistant_fraction": 1.0,
+    "velocity_ratio_vs_mtd": 1.0
+   },
+   "alternating_10d": {
+    "median_ttp_days": 180.0,
+    "censored_fraction": 0.64,
+    "median_resistant_velocity": 0.01854590842364577,
+    "dose_epochs": 3.0,
+    "dose_fraction_of_mtd": 0.5,
+    "dose_fraction_at_draw_days": 0.5,
+    "median_final_resistant_fraction": 0.883103772014431,
+    "velocity_ratio_vs_mtd": 0.9265233039552584
+   },
+   "pulse_1in3": {
+    "median_ttp_days": 180.0,
+    "censored_fraction": 0.33,
+    "median_resistant_velocity": 0.017070076216547655,
+    "dose_epochs": 2.0,
+    "dose_fraction_of_mtd": 0.3333333333333333,
+    "dose_fraction_at_draw_days": 1.0,
+    "median_final_resistant_fraction": 0.6807643125541432,
+    "velocity_ratio_vs_mtd": 0.8527931365582965
+   }
+  }
+ },
+ "trial": {
+  "n_patients": 100,
+  "seed": 0,
+  "evidence_kind": "synthetic",
+  "data_linkage_verified": false,
+  "clinical_benefit": "UNKNOWN",
+  "policy": "finite-horizon DP over the mean-field transition",
+  "policy_parameters": {
+   "resistance_weight": 3.0,
+   "dose_cost": 0.0,
+   "objective": "survive each epoch below the progression threshold, minus 3 x resistant fraction"
+  },
+  "arms": {
+   "mtd": {
+    "median_ttp_days": 180.0,
+    "median_final_resistant_fraction": 1.0,
+    "median_resistant_velocity": 0.020016666979097753,
+    "mean_dose_delivered": 18.0
+   },
+   "adaptive": {
+    "median_ttp_days": 60.0,
+    "median_final_resistant_fraction": 0.4268037364396019,
+    "median_resistant_velocity": 0.015109747780018851,
+    "mean_dose_delivered": 2.94
+   }
+  },
+  "ttp_win_rate": 0.18,
+  "resistance_velocity_ratio": 0.7652100216023536,
+  "velocity_pairs_used": 100,
+  "median_resistance_dominance_day": {
+   "mtd": 60.0,
+   "adaptive": 150.0
+  },
+  "target_velocity_reduction_90pct_met": false,
+  "limits": [
+   "the truth is this simulator; nothing here is evidence about a tumour",
+   "'adaptive' is optimal for the mean-field transition, and only evaluated on the stochastic engine",
+   "progression is modelled as burden crossing 0.6x carrying capacity, not RECIST imaging",
+   "the resistance weight is selected on a separate synthetic cohort, so the reported trial is still a held-out evaluation",
+   "the adaptive arm is capped at 10 of 18 dose-epochs while MTD uses 18, so the comparison is less-drug vs full-drug, not two equal-budget schedules unless the cap is raised with max_doses",
+   "the drug kills S only, so the resistant expansion rate is set by R's own birth/death difference and cannot be lowered much by any SCHEDULE",
+   "the DP's value table is optimistic versus a rolled-out reward (each epoch restarts at a bin centre); only rolled-out trial numbers are used"
+  ]
+ },
+ "calibration": {
+  "evidence_kind": "synthetic",
+  "data_linkage_verified": false,
+  "clinical_benefit": "UNKNOWN",
+  "n": 100,
+  "folds": 5,
+  "l2": 1.0,
+  "abstain": false,
+  "estimated_response_probability": 0.19200283315491343,
+  "confidence_interval_95": [
+   0.029838621310996724,
+   0.475158452195174
+  ],
+  "bins": [
+   {
+    "n": 20,
+    "predicted": 0.04731962356638157,
+    "observed": 0.15
+   },
+   {
+    "n": 20,
+    "predicted": 0.0893555072412334,
+    "observed": 0.1
+   },
+   {
+    "n": 20,
+    "predicted": 0.15415400803876772,
+    "observed": 0.0
+   },
+   {
+    "n": 20,
+    "predicted": 0.2503821945656096,
+    "observed": 0.3
+   },
+   {
+    "n": 20,
+    "predicted": 0.4188028323625749,
+    "observed": 0.4
+   }
+  ],
+  "reason": "synthetic hold-out; demonstrates the pipeline, not a patient result",
+  "brier_model": 0.13824207373660805,
+  "brier_base": 0.1539,
+  "top_bin_drift": 0.01880283236257485,
+  "diagnostics": {
+   "ece_10_equal_width_bins": 0.10113996164205637,
+   "log_loss": 0.45045224193292177,
+   "calibration_slope": 0.7772994243097338,
+   "calibration_intercept": -0.29141056567586676,
+   "brier_interval_95": [
+    0.09671595910325112,
+    0.18553672893732034
+   ],
+   "brier_bootstrap_draws": 1000,
+   "n_patients": 100,
+   "base_rate": 0.19
+  }
+ },
+ "optimisation": {
+  "evidence_kind": "synthetic",
+  "data_linkage_verified": false,
+  "clinical_benefit": "UNKNOWN",
+  "rule": "multiply l2 by 10 while top-bin drift exceeds 0.10",
+  "controller_selection": {
+   "evidence_kind": "synthetic",
+   "n": 40,
+   "seed": 1000,
+   "criterion": "highest median adaptive TTP on the held-out cohort; ties broken by the lower resistance-velocity ratio",
+   "candidates": [
+    {
+     "resistance_weight": 0.1,
+     "median_ttp_adaptive": 120.0,
+     "median_ttp_mtd": 180.0,
+     "ttp_win_rate": 0.3,
+     "velocity_ratio": 0.7741888646089858,
+     "mean_dose_delivered": 4.45
+    },
+    {
+     "resistance_weight": 1.0,
+     "median_ttp_adaptive": 120.0,
+     "median_ttp_mtd": 180.0,
+     "ttp_win_rate": 0.3,
+     "velocity_ratio": 0.7741888646089858,
+     "mean_dose_delivered": 4.45
+    },
+    {
+     "resistance_weight": 3.0,
+     "median_ttp_adaptive": 120.0,
+     "median_ttp_mtd": 180.0,
+     "ttp_win_rate": 0.3,
+     "velocity_ratio": 0.7432504873551516,
+     "mean_dose_delivered": 2.85
+    }
+   ],
+   "chosen": 3.0
+  },
+  "history": [
+   {
+    "l2": 1.0,
+    "resistance_weight": 3.0,
+    "brier_model": 0.13824207373660805,
+    "brier_base": 0.1539,
+    "top_bin_drift": 0.01880283236257485,
+    "abstain": false,
+    "reason": "synthetic hold-out; demonstrates the pipeline, not a patient result",
+    "median_ttp_mtd": 180.0,
+    "median_ttp_adaptive": 60.0,
+    "velocity_ratio": 0.7652100216023536
+   },
+   {
+    "l2": 1.0,
+    "resistance_weight": 3.0,
+    "brier_model": 0.13824207373660805,
+    "brier_base": 0.1539,
+    "top_bin_drift": 0.01880283236257485,
+    "abstain": false,
+    "reason": "synthetic hold-out; demonstrates the pipeline, not a patient result",
+    "median_ttp_mtd": 180.0,
+    "median_ttp_adaptive": 60.0,
+    "velocity_ratio": 0.7652100216023536
+   }
+  ],
+  "improved": false
+ },
+ "records_sample": [
+  {
+   "patient_id": "SIM-00000",
+   "evidence_kind": "synthetic",
+   "data_linkage_verified": false,
+   "clinical_benefit": "UNKNOWN",
+   "baseline_profile": {
+    "n_subclones_reported": 1000,
+    "expansion": "dirichlet over population trajectory, not independently simulated",
+    "top_subclone_vaf": [
+     0.778772891035871,
+     0.5879567523595377,
+     0.5717860719319551,
+     0.5686677349965279,
+     0.564167263445321,
+     0.5634983716360923,
+     0.5512503098723521,
+     0.5502957267330894,
+     0.5469688162499803,
+     0.513825738335906
+    ],
+    "resistant_fraction": 0.08041018342048228
+   },
+   "treatment_start_day": 0,
+   "arms": {
+    "mtd": {
+     "baseline_burden": 65.24648154888713,
+     "ttp_days": 150.0,
+     "censored": false,
+     "best_response_fraction": 0.8467350305700803,
+     "response": false,
+     "final_resistant_fraction": 1.0,
+     "resistant_burden": [
+      5.246481548887127,
+      32.246481548887125,
+      100.24648154888712,
+      162.24648154888712,
+      222.24648154888712,
+      242.24648154888712,
+      247.24648154888712
+     ],
+     "resistance_dominance_day": 30.0,
+     "events": 1662,
+     "doses": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "dose_delivered": 18.0,
+     "resistant_velocity_per_day": 0.01950920578508737,
+     "series": {
+      "times": [
+       0.0,
+       30.0,
+       60.0,
+       90.0,
+       120.0,
+       150.0,
+       180.0
+      ],
+      "burden": [
+       65.24648154888713,
+       55.246481548887125,
+       116.24648154888712,
+       176.24648154888712,
+       225.24648154888712,
+       244.24648154888712,
+       247.24648154888712
+      ],
+      "resistant_fraction": [
+       0.08041018342048228,
+       0.5836838952423151,
+       0.8623614255948792,
+       0.9205657901538494,
+       0.9866812569973534,
+       0.9918115504169517,
+       1.0
+      ]
+     }
+    },
+    "adaptive": {
+     "baseline_burden": 65.24648154888713,
+     "ttp_days": 60.0,
+     "censored": false,
+     "best_response_fraction": 1.0,
+     "response": false,
+     "final_resistant_fraction": 0.4557748694673812,
+     "resistant_burden": [
+      5.246481548887127,
+      24.246481548887125,
+      45.246481548887125,
+      63.246481548887125,
+      70.24648154888712,
+      95.24648154888712,
+      117.24648154888712
+     ],
+     "resistance_dominance_day": null,
+     "events": 2070,
+     "doses": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "dose_delivered": 3.0,
+     "resistant_velocity_per_day": 0.014876715013299768,
+     "series": {
+      "times": [
+       0.0,
+       30.0,
+       60.0,
+       90.0,
+       120.0,
+       150.0,
+       180.0
+      ],
+      "burden": [
+       65.24648154888713,
+       152.24648154888712,
+       251.24648154888712,
+       251.24648154888712,
+       225.24648154888712,
+       215.24648154888712,
+       257.2464815488871
+      ],
+      "resistant_fraction": [
+       0.08041018342048228,
+       0.1592580748153543,
+       0.18008802061605445,
+       0.2517308149311565,
+       0.31186494486326055,
+       0.44249959796557503,
+       0.4557748694673812
+      ]
+     }
+    }
+   },
+   "outcome": {
+    "agent": "simulated-agent",
+    "line": 1,
+    "recist": "SD",
+    "progression": true
+   },
+   "ctdna_draw_days": [
+    0.0,
+    30.0,
+    60.0,
+    90.0,
+    120.0,
+    150.0,
+    180.0
+   ]
+  },
+  {
+   "patient_id": "SIM-00001",
+   "evidence_kind": "synthetic",
+   "data_linkage_verified": false,
+   "clinical_benefit": "UNKNOWN",
+   "baseline_profile": {
+    "n_subclones_reported": 1000,
+    "expansion": "dirichlet over population trajectory, not independently simulated",
+    "top_subclone_vaf": [
+     0.7863860706163626,
+     0.6645075058738407,
+     0.6250373983183107,
+     0.5635920390445758,
+     0.5049097550319277,
+     0.5043560634024525,
+     0.5015138622198609,
+     0.49903482688357315,
+     0.48686925765777833,
+     0.46088829522840663
+    ],
+    "resistant_fraction": 0.11361575242932152
+   },
+   "treatment_start_day": 0,
+   "arms": {
+    "mtd": {
+     "baseline_burden": 67.69073363436067,
+     "ttp_days": 150.0,
+     "censored": false,
+     "best_response_fraction": 1.0,
+     "response": false,
+     "final_resistant_fraction": 1.0,
+     "resistant_burden": [
+      7.69073363436067,
+      30.69073363436067,
+      66.69073363436067,
+      155.69073363436067,
+      203.69073363436067,
+      261.69073363436064,
+      257.69073363436064
+     ],
+     "resistance_dominance_day": 60.0,
+     "events": 1630,
+     "doses": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "dose_delivered": 18.0,
+     "resistant_velocity_per_day": 0.018974016674727777,
+     "series": {
+      "times": [
+       0.0,
+       30.0,
+       60.0,
+       90.0,
+       120.0,
+       150.0,
+       180.0
+      ],
+      "burden": [
+       67.69073363436067,
+       70.69073363436067,
+       81.69073363436067,
+       158.69073363436067,
+       204.69073363436067,
+       261.69073363436064,
+       257.69073363436064
+      ],
+      "resistant_fraction": [
+       0.11361575242932152,
+       0.43415497415976473,
+       0.8163806427894447,
+       0.9810953044875809,
+       0.9951145809961954,
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "adaptive": {
+     "baseline_burden": 67.69073363436067,
+     "ttp_days": 120.0,
+     "censored": false,
+     "best_response_fraction": 1.0,
+     "response": false,
+     "final_resistant_fraction": 0.1940460127779759,
+     "resistant_burden": [
+      7.69073363436067,
+      6.690733634360669,
+      16.69073363436067,
+      22.69073363436067,
+      29.69073363436067,
+      42.69073363436067,
+      53.69073363436067
+     ],
+     "resistance_dominance_day": null,
+     "events": 2228,
+     "doses": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "dose_delivered": 3.0,
+     "resistant_velocity_per_day": 0.01203829852777594,
+     "series": {
+      "times": [
+       0.0,
+       30.0,
+       60.0,
+       90.0,
+       120.0,
+       150.0,
+       180.0
+      ],
+      "burden": [
+       67.69073363436067,
+       161.69073363436067,
+       230.69073363436067,
+       225.69073363436067,
+       240.69073363436067,
+       228.69073363436067,
+       276.69073363436064
+      ],
+      "resistant_fraction": [
+       0.11361575242932152,
+       0.04137982111882032,
+       0.07235112295760907,
+       0.10053905744806388,
+       0.12335636352110092,
+       0.18667452308153515,
+       0.1940460127779759
+      ]
+     }
+    }
+   },
+   "outcome": {
+    "agent": "simulated-agent",
+    "line": 1,
+    "recist": "SD",
+    "progression": true
+   },
+   "ctdna_draw_days": [
+    0.0,
+    30.0,
+    60.0,
+    90.0,
+    120.0,
+    150.0,
+    180.0
+   ]
+  },
+  {
+   "patient_id": "SIM-00002",
+   "evidence_kind": "synthetic",
+   "data_linkage_verified": false,
+   "clinical_benefit": "UNKNOWN",
+   "baseline_profile": {
+    "n_subclones_reported": 1000,
+    "expansion": "dirichlet over population trajectory, not independently simulated",
+    "top_subclone_vaf": [
+     0.9741684651430885,
+     0.897360405148087,
+     0.8024757346850514,
+     0.7805481078324704,
+     0.6894258140396835,
+     0.6859592201738922,
+     0.5986693154996184,
+     0.5498039455302955,
+     0.5485377167119242,
+     0.5254660515479654
+    ],
+    "resistant_fraction": 0.14213437896160297
+   },
+   "treatment_start_day": 0,
+   "arms": {
+    "mtd": {
+     "baseline_burden": 69.941024011865,
+     "ttp_days": 180.0,
+     "censored": false,
+     "best_response_fraction": 1.0,
+     "response": false,
+     "final_resistant_fraction": 1.0,
+     "resistant_burden": [
+      9.941024011864993,
+      20.941024011864993,
+      68.941024011865,
+      97.941024011865,
+      160.941024011865,
+      224.941024011865,
+      248.941024011865
+     ],
+     "resistance_dominance_day": 60.0,
+     "events": 1759,
+     "doses": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "dose_delivered": 18.0,
+     "resistant_velocity_per_day": 0.01816390572824099,
+     "series": {
+      "times": [
+       0.0,
+       30.0,
+       60.0,
+       90.0,
+       120.0,
+       150.0,
+       180.0
+      ],
+      "burden": [
+       69.941024011865,
+       74.941024011865,
+       105.941024011865,
+       118.941024011865,
+       170.941024011865,
+       225.941024011865,
+       248.941024011865
+      ],
+      "resistant_fraction": [
+       0.14213437896160297,
+       0.2794333849581441,
+       0.6507490809617232,
+       0.8234419101864707,
+       0.9415002919410036,
+       0.9955740662663037,
+       1.0
+      ]
+     }
+    },
+    "adaptive": {
+     "baseline_burden": 69.941024011865,
+     "ttp_days": 60.0,
+     "censored": false,
+     "best_response_fraction": 1.0,
+     "response": false,
+     "final_resistant_fraction": 0.3572703208443654,
+     "resistant_burden": [
+      9.941024011864993,
+      24.941024011864993,
+      33.941024011865,
+      48.941024011865,
+      73.941024011865,
+      108.941024011865,
+      93.941024011865
+     ],
+     "resistance_dominance_day": null,
+     "events": 2221,
+     "doses": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "dose_delivered": 3.0,
+     "resistant_velocity_per_day": 0.01245859542655523,
+     "series": {
+      "times": [
+       0.0,
+       30.0,
+       60.0,
+       90.0,
+       120.0,
+       150.0,
+       180.0
+      ],
+      "burden": [
+       69.941024011865,
+       168.94102401186498,
+       253.941024011865,
+       243.941024011865,
+       247.941024011865,
+       241.941024011865,
+       262.941024011865
+      ],
+      "resistant_fraction": [
+       0.14213437896160297,
+       0.14763154276911064,
+       0.133657112488761,
+       0.20062645965397177,
+       0.29822020904586816,
+       0.4502792548589132,
+       0.3572703208443654
+      ]
+     }
+    }
+   },
+   "outcome": {
+    "agent": "simulated-agent",
+    "line": 1,
+    "recist": "SD",
+    "progression": true
+   },
+   "ctdna_draw_days": [
+    0.0,
+    30.0,
+    60.0,
+    90.0,
+    120.0,
+    150.0,
+    180.0
+   ]
+  }
+ ]
+}

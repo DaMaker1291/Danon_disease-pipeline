@@ -329,7 +329,7 @@ class TestReportAndLimits:
         assert prov["gdc_clinical_endpoints"].name == "ESTABLISHED"
 
     def test_provenance_vocabulary_matches_the_repo_enum(self):
-        from danon.cure import EvidenceStatus
+        from danon.cardio.cure import EvidenceStatus
 
         for status in multimodal_provenance().values():
             assert status in set(EvidenceStatus)

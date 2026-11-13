@@ -29,7 +29,7 @@ from danon.oncotwin import (
     oncotwin_provenance,
     simulate_line_of_therapy,
 )
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 
 
 def _molecular_recurrence_record() -> MultimodalPatientRecord:

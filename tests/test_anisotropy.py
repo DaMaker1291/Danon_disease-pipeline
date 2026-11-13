@@ -33,7 +33,7 @@ from danon.anisotropy import (
     voxel_area_mm2,
     what_anisotropy_cannot_show,
 )
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 from danon.evosteer import (
     MTDPolicy,
     TumorEvolutionSimulator,

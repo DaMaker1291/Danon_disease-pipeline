@@ -98,7 +98,7 @@ except Exception:  # pragma: no cover - gymnasium is optional for inference
     _gymnasium = None
     _GymBase = object
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 from danon.evosteer import (
     DEFAULT_CLONES,
     DEFAULT_DRUGS,

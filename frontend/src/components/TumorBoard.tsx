@@ -43,7 +43,7 @@ const REFUSED: React.CSSProperties = {
 };
 
 const MONO: React.CSSProperties = {
-  fontFamily: "'JetBrains Mono', monospace",
+  fontFamily: "var(--font-mono)",
   fontSize: 11.5,
   fontVariantNumeric: 'tabular-nums',
 };

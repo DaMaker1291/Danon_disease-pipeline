@@ -105,7 +105,7 @@ The submitted write-up is preserved UNEDITED in the file named above; this copy 
 **Corrected statement:** the evidence vocabulary has five members -- ESTABLISHED, EMERGING_HUMAN, ANIMAL_ONLY, PROVEN_FAILED, UNKNOWN -- and the app artifact carries a per-claim row with its own verdict and detail, so a failing check is a visible row rather than a dropped one. A two-state description cannot represent 'measured in animals, not in humans', which is where most of this repository's honesty lives.
 
 **Open in the repository:**
-- `danon/cure.py::EvidenceStatus`
+- `danon/provenance.py::EvidenceStatus`
 - `danon/app_artifacts.py::build_claims_artifact`
 - `frontend/public/artifacts/claims.json`
 

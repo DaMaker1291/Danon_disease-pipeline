@@ -1,6 +1,6 @@
 {
-  "record_version": "glass_evolution_forecast_v5",
-  "generated_utc": "2026-10-17T13:32:09.209636+00:00",
+  "record_version": "glass_evolution_forecast_v9",
+  "generated_utc": "2026-10-25T21:03:15.269332+00:00",
   "source": {
     "raw_cache": "data\\glass_paired\\glass_mutations.json",
     "records_used": 1686,
@@ -745,6 +745,537 @@
     "calibration": null,
     "clinical_use": null,
     "pooling": null
+  },
+  "task_a_context_skill": {
+    "task": "detection",
+    "label": "the earlier specimen's clone and gene context",
+    "unit": "AUC",
+    "left_features": [
+      "primary_af",
+      "log1p_primary_depth"
+    ],
+    "right_features": [
+      "primary_af",
+      "log1p_primary_depth",
+      "relative_af",
+      "log1p_n_in_specimen",
+      "gene_prior"
+    ],
+    "added_features": [
+      "relative_af",
+      "log1p_n_in_specimen",
+      "gene_prior"
+    ],
+    "baseline_features": [
+      "primary_af",
+      "log1p_primary_depth"
+    ],
+    "context_features": [
+      "relative_af",
+      "log1p_n_in_specimen",
+      "gene_prior"
+    ],
+    "permutation_unit": "row",
+    "metrics": {
+      "n_rows": 654.0,
+      "n_patients": 226.0,
+      "n_folds": 5.0,
+      "n_repeats": 5.0,
+      "n_permutations": 200.0,
+      "oof_auc_baseline": 0.7078388709203176,
+      "oof_auc_extended": 0.7503675389591297,
+      "delta_auc": 0.042528668038812056,
+      "delta_auc_ci_low": 0.00029897377222584985,
+      "delta_auc_ci_high": 0.09024933120046474,
+      "delta_auc_share_of_draws_positive": 0.977,
+      "delta_auc_resolvable": true,
+      "delta_auc_direction": "gain",
+      "null_n": 200.0,
+      "null_median": -0.016927374301676013,
+      "null_95th": -0.0007380182299323533,
+      "p_value": 0.004975124378109453
+    },
+    "reading": "Adding the earlier specimen's clone and gene context moved the out-of-fold AUC by +0.043 (+0.000 to +0.090 over patients) on the same 25 patient-level folds; 0 of 200 shuffled-column draws matched or beat that gain (p=0.005). The patient-level interval clears zero in favour of the added columns, so they carry skill this cohort can measure. That is predictive skill on one public cohort of paired specimens -- not a treatment effect, not a prognosis, and not a licence to act on it.",
+    "notes": [
+      "both feature sets are scored on the same patient-level folds, so the difference is paired rather than two independent results",
+      "the gene prior is fitted on the TRAINING rows of each fold only; a prior that saw its own test patient would be a leak and would show up as skill",
+      "relative_af is this variant over its own specimen's maximum allele fraction, a truncal-vs-branch proxy; bulk fractions conflate purity, ploidy and copy number and nothing here separates them",
+      "the null shuffles the added columns at the row level and refits, so a larger model's chance advantage is measured rather than assumed away",
+      "a missing clinical value is imputed from the TRAINING fold's mean, never treated as unexposed and never taken from the test fold"
+    ]
+  },
+  "task_b_context_skill": {
+    "task": "change",
+    "label": "the earlier specimen's clone and gene context",
+    "unit": "MAE (positive = fewer absolute errors)",
+    "left_features": [
+      "primary_af",
+      "log1p_primary_depth"
+    ],
+    "right_features": [
+      "primary_af",
+      "log1p_primary_depth",
+      "relative_af",
+      "log1p_n_in_specimen",
+      "gene_prior"
+    ],
+    "added_features": [
+      "relative_af",
+      "log1p_n_in_specimen",
+      "gene_prior"
+    ],
+    "baseline_features": [
+      "primary_af",
+      "log1p_primary_depth"
+    ],
+    "context_features": [
+      "relative_af",
+      "log1p_n_in_specimen",
+      "gene_prior"
+    ],
+    "permutation_unit": "row",
+    "metrics": {
+      "n_rows": 475.0,
+      "n_patients": 204.0,
+      "n_folds": 5.0,
+      "n_repeats": 5.0,
+      "n_permutations": 200.0,
+      "mae_baseline": 0.16903755836463413,
+      "mae_extended": 0.1663038191867901,
+      "delta_mae": 0.00273373917784403,
+      "delta_mae_ci_low": -0.0013990467668778615,
+      "delta_mae_ci_high": 0.006542965570794744,
+      "delta_mae_share_of_draws_positive": 0.895,
+      "delta_mae_resolvable": false,
+      "delta_mae_direction": null,
+      "null_n": 200.0,
+      "null_median": -0.002696037243507532,
+      "null_95th": 0.00015767480880367674,
+      "p_value": 0.004975124378109453
+    },
+    "reading": "Adding the earlier specimen's clone and gene context moved the out-of-fold MAE by +0.003 (-0.001 to +0.007 over patients) on the same 25 patient-level folds; 0 of 200 shuffled-column draws matched or beat that gain (p=0.005). The patient-level interval includes zero, so on this cohort the added columns are not resolvable and the simpler model stays the published one. Both tests are reported because they answer different questions, and the weaker one decides.",
+    "notes": [
+      "both feature sets are scored on the same patient-level folds, so the difference is paired rather than two independent results",
+      "the gene prior is fitted on the TRAINING rows of each fold only; a prior that saw its own test patient would be a leak and would show up as skill",
+      "relative_af is this variant over its own specimen's maximum allele fraction, a truncal-vs-branch proxy; bulk fractions conflate purity, ploidy and copy number and nothing here separates them",
+      "the null shuffles the added columns at the row level and refits, so a larger model's chance advantage is measured rather than assumed away",
+      "a missing clinical value is imputed from the TRAINING fold's mean, never treated as unexposed and never taken from the test fold"
+    ]
+  },
+  "task_a_exposure_skill": {
+    "task": "detection",
+    "label": "the patient's treatment exposure and IDH status",
+    "unit": "AUC",
+    "left_features": [
+      "primary_af",
+      "log1p_primary_depth",
+      "relative_af",
+      "log1p_n_in_specimen",
+      "gene_prior"
+    ],
+    "right_features": [
+      "primary_af",
+      "log1p_primary_depth",
+      "relative_af",
+      "log1p_n_in_specimen",
+      "gene_prior",
+      "tmz_exposed",
+      "idh_mutant"
+    ],
+    "added_features": [
+      "tmz_exposed",
+      "idh_mutant"
+    ],
+    "baseline_features": [
+      "primary_af",
+      "log1p_primary_depth",
+      "relative_af",
+      "log1p_n_in_specimen",
+      "gene_prior"
+    ],
+    "context_features": [
+      "tmz_exposed",
+      "idh_mutant"
+    ],
+    "permutation_unit": "patient",
+    "metrics": {
+      "n_rows": 654.0,
+      "n_patients": 226.0,
+      "n_folds": 5.0,
+      "n_repeats": 5.0,
+      "n_permutations": 200.0,
+      "oof_auc_baseline": 0.7435930608644516,
+      "oof_auc_extended": 0.7368538665098501,
+      "delta_auc": -0.006739194354601574,
+      "delta_auc_ci_low": -0.011339873600358569,
+      "delta_auc_ci_high": -0.002608485742209458,
+      "delta_auc_share_of_draws_positive": 0.0,
+      "delta_auc_resolvable": true,
+      "delta_auc_direction": "loss",
+      "null_n": 200.0,
+      "null_median": -0.00425757130255805,
+      "null_95th": 0.010209350191120242,
+      "p_value": 0.6517412935323383
+    },
+    "reading": "Adding the patient's treatment exposure and IDH status moved the out-of-fold AUC by -0.007 (-0.011 to -0.003 over patients) on the same 25 patient-level folds; 130 of 200 shuffled-column draws matched or beat that gain (p=0.652). The patient-level interval clears zero AGAINST the added columns: on this cohort they make the forecast worse, so they are refused and the simpler model stays. The shuffle null runs the same way (median -0.004), so the loss is what extra parameters cost on rows this size rather than evidence that exposure carries a signal.",
+    "notes": [
+      "both feature sets are scored on the same patient-level folds, so the difference is paired rather than two independent results",
+      "the gene prior is fitted on the TRAINING rows of each fold only; a prior that saw its own test patient would be a leak and would show up as skill",
+      "relative_af is this variant over its own specimen's maximum allele fraction, a truncal-vs-branch proxy; bulk fractions conflate purity, ploidy and copy number and nothing here separates them",
+      "the null shuffles the added columns at the patient level and refits, so a larger model's chance advantage is measured rather than assumed away",
+      "a missing clinical value is imputed from the TRAINING fold's mean, never treated as unexposed and never taken from the test fold"
+    ]
+  },
+  "task_b_exposure_skill": {
+    "task": "change",
+    "label": "the patient's treatment exposure and IDH status",
+    "unit": "MAE (positive = fewer absolute errors)",
+    "left_features": [
+      "primary_af",
+      "log1p_primary_depth",
+      "relative_af",
+      "log1p_n_in_specimen",
+      "gene_prior"
+    ],
+    "right_features": [
+      "primary_af",
+      "log1p_primary_depth",
+      "relative_af",
+      "log1p_n_in_specimen",
+      "gene_prior",
+      "tmz_exposed",
+      "idh_mutant"
+    ],
+    "added_features": [
+      "tmz_exposed",
+      "idh_mutant"
+    ],
+    "baseline_features": [
+      "primary_af",
+      "log1p_primary_depth",
+      "relative_af",
+      "log1p_n_in_specimen",
+      "gene_prior"
+    ],
+    "context_features": [
+      "tmz_exposed",
+      "idh_mutant"
+    ],
+    "permutation_unit": "patient",
+    "metrics": {
+      "n_rows": 475.0,
+      "n_patients": 204.0,
+      "n_folds": 5.0,
+      "n_repeats": 5.0,
+      "n_permutations": 200.0,
+      "mae_baseline": 0.16736277273769998,
+      "mae_extended": 0.167926334718497,
+      "delta_mae": -0.0005635619807970171,
+      "delta_mae_ci_low": -0.0026205334427064917,
+      "delta_mae_ci_high": 0.0014955536374333589,
+      "delta_mae_share_of_draws_positive": 0.338,
+      "delta_mae_resolvable": false,
+      "delta_mae_direction": null,
+      "null_n": 200.0,
+      "null_median": -0.0007197012418787285,
+      "null_95th": 0.0016727832379341608,
+      "p_value": 0.43781094527363185
+    },
+    "reading": "Adding the patient's treatment exposure and IDH status moved the out-of-fold MAE by -0.001 (-0.003 to +0.001 over patients) on the same 25 patient-level folds; 87 of 200 shuffled-column draws matched or beat that gain (p=0.438). The patient-level interval includes zero, so on this cohort the added columns are not resolvable and the simpler model stays the published one. Both tests are reported because they answer different questions, and the weaker one decides.",
+    "notes": [
+      "both feature sets are scored on the same patient-level folds, so the difference is paired rather than two independent results",
+      "the gene prior is fitted on the TRAINING rows of each fold only; a prior that saw its own test patient would be a leak and would show up as skill",
+      "relative_af is this variant over its own specimen's maximum allele fraction, a truncal-vs-branch proxy; bulk fractions conflate purity, ploidy and copy number and nothing here separates them",
+      "the null shuffles the added columns at the patient level and refits, so a larger model's chance advantage is measured rather than assumed away",
+      "a missing clinical value is imputed from the TRAINING fold's mean, never treated as unexposed and never taken from the test fold"
+    ]
+  },
+  "exposure_census": {
+    "status": "recorded",
+    "generated_utc": "2026-10-25T20:17:21.905157+00:00",
+    "n_declared_attributes": 40,
+    "interval_is_published": false,
+    "interval_note": "no specimen-collection or interval column is published for this study, so the interval between two draws cannot be a feature; that is a fact about the release, recorded here rather than worked around",
+    "date_like_attributes": [],
+    "cohort": {
+      "n_patients_in_mutation_cohort": 281,
+      "n_samples_in_mutation_cohort": 543,
+      "n_patients_with_tmz_status": 245,
+      "share_patients_with_tmz_status": 0.8718861209964412,
+      "tmz_value_counts": {
+        "No": 99,
+        "Yes": 146
+      }
+    },
+    "attribute_coverage": {
+      "OS_MONTHS": {
+        "recorded_at": "patient",
+        "why": "survival from diagnosis",
+        "n_with_a_value": 313,
+        "share_of_cohort": 0.9537366548042705
+      },
+      "TREATMENT_TMZ": {
+        "recorded_at": "sample",
+        "why": "temozolomide exposure: the mutagenic pressure a glioma evolves under",
+        "n_with_a_value": 475,
+        "share_of_cohort": 0.6666666666666666
+      },
+      "TREATMENT_TMZ_CYCLES": {
+        "recorded_at": "sample",
+        "why": "how many cycles: dose-dependence of that pressure",
+        "n_with_a_value": 249,
+        "share_of_cohort": 0.34806629834254144
+      },
+      "TREATMENT_CONCURRENT_TMZ": {
+        "recorded_at": "sample",
+        "why": "concurrent chemoradiation",
+        "n_with_a_value": 265,
+        "share_of_cohort": 0.35174953959484345
+      },
+      "TREATMENT_RADIOTHERAPY": {
+        "recorded_at": "sample",
+        "why": "radiotherapy exposure",
+        "n_with_a_value": 630,
+        "share_of_cohort": 0.9116022099447514
+      },
+      "TREATMENT_RADIATION_DOSE_GY": {
+        "recorded_at": "sample",
+        "why": "radiation dose in Gy",
+        "n_with_a_value": 180,
+        "share_of_cohort": 0.26703499079189685
+      },
+      "ALKYLATING_AGENT_TX": {
+        "recorded_at": "sample",
+        "why": "alkylating chemotherapy other than TMZ",
+        "n_with_a_value": 477,
+        "share_of_cohort": 0.6721915285451197
+      },
+      "IDH_STATUS": {
+        "recorded_at": "sample",
+        "why": "IDH status: the dominant molecular axis in glioma",
+        "n_with_a_value": 616,
+        "share_of_cohort": 0.8931860036832413
+      },
+      "MGMT_METHYLATION": {
+        "recorded_at": "sample",
+        "why": "MGMT promoter methylation: predicts TMZ response",
+        "n_with_a_value": 317,
+        "share_of_cohort": 0.4567219152854512
+      },
+      "TUMOR_GRADE": {
+        "recorded_at": "sample",
+        "why": "grade at diagnosis",
+        "n_with_a_value": 661,
+        "share_of_cohort": 0.9576427255985267
+      },
+      "PURITY": {
+        "recorded_at": "sample",
+        "why": "tumour purity of that specimen",
+        "n_with_a_value": 355,
+        "share_of_cohort": 0.4604051565377532
+      },
+      "MUTATION_COUNT": {
+        "recorded_at": "sample",
+        "why": "mutations called in that specimen",
+        "n_with_a_value": 629,
+        "share_of_cohort": 1.0
+      }
+    },
+    "limits": [
+      "treatment is recorded per PATIENT, not per interval: it says a patient was exposed, not that the exposure fell between the two draws",
+      "exposure is not randomized, so a difference by exposure is confounded by indication, grade and survival time",
+      "a clinical value of 'NA' means the study did not publish it for that patient; it is counted as missing, never imputed"
+    ]
+  },
+  "exposure_cannot_show": [
+    "the interval between the two draws: the study publishes no date or day column, so a longer gap cannot be told apart from a shorter one",
+    "that the exposure happened BETWEEN the two specimens: treatment is recorded per patient, and a patient exposed before the first draw is indistinguishable here from one exposed between the draws",
+    "that exposure caused a change: treatment is not randomised, and the patients who received temozolomide differ in grade, age and survival from those who did not",
+    "a per-interval dose: cycles and dose are recorded per specimen, and the roll-up to a patient takes the first non-missing value rather than a sum",
+    "anything about a patient in this cohort applying to another patient"
+  ],
+  "task_a_purity_skill": {
+    "task": "detection",
+    "label": "the earlier specimen's tumour purity",
+    "unit": "AUC",
+    "left_features": [
+      "primary_af",
+      "log1p_primary_depth",
+      "relative_af",
+      "log1p_n_in_specimen",
+      "gene_prior"
+    ],
+    "right_features": [
+      "primary_af",
+      "log1p_primary_depth",
+      "relative_af",
+      "log1p_n_in_specimen",
+      "gene_prior",
+      "primary_purity"
+    ],
+    "added_features": [
+      "primary_purity"
+    ],
+    "baseline_features": [
+      "primary_af",
+      "log1p_primary_depth",
+      "relative_af",
+      "log1p_n_in_specimen",
+      "gene_prior"
+    ],
+    "context_features": [
+      "primary_purity"
+    ],
+    "permutation_unit": "specimen",
+    "metrics": {
+      "n_rows": 654.0,
+      "n_patients": 226.0,
+      "n_folds": 5.0,
+      "n_repeats": 5.0,
+      "n_permutations": 200.0,
+      "oof_auc_baseline": 0.7552955013231403,
+      "oof_auc_extended": 0.757718318141723,
+      "delta_auc": 0.002422816818582696,
+      "delta_auc_ci_low": -0.0032553675426746143,
+      "delta_auc_ci_high": 0.008178099956014696,
+      "delta_auc_share_of_draws_positive": 0.769,
+      "delta_auc_resolvable": false,
+      "delta_auc_direction": null,
+      "null_n": 200.0,
+      "null_median": -0.001846515730667464,
+      "null_95th": 0.004394001764186942,
+      "p_value": 0.1044776119402985
+    },
+    "reading": "Adding the earlier specimen's tumour purity moved the out-of-fold AUC by +0.002 (-0.003 to +0.008 over patients) on the same 25 patient-level folds; 20 of 200 shuffled-column draws matched or beat that gain (p=0.104). The patient-level interval includes zero, so on this cohort the added columns are not resolvable and the simpler model stays the published one. Both tests are reported because they answer different questions, and the weaker one decides.",
+    "notes": [
+      "both feature sets are scored on the same patient-level folds, so the difference is paired rather than two independent results",
+      "the gene prior is fitted on the TRAINING rows of each fold only; a prior that saw its own test patient would be a leak and would show up as skill",
+      "relative_af is this variant over its own specimen's maximum allele fraction, a truncal-vs-branch proxy; bulk fractions conflate purity, ploidy and copy number and nothing here separates them",
+      "the null shuffles the added columns at the specimen level and refits, so a larger model's chance advantage is measured rather than assumed away",
+      "a missing clinical value is imputed from the TRAINING fold's mean, never treated as unexposed and never taken from the test fold"
+    ]
+  },
+  "task_b_purity_skill": {
+    "task": "change",
+    "label": "the earlier specimen's tumour purity",
+    "unit": "MAE (positive = fewer absolute errors)",
+    "left_features": [
+      "primary_af",
+      "log1p_primary_depth",
+      "relative_af",
+      "log1p_n_in_specimen",
+      "gene_prior"
+    ],
+    "right_features": [
+      "primary_af",
+      "log1p_primary_depth",
+      "relative_af",
+      "log1p_n_in_specimen",
+      "gene_prior",
+      "primary_purity"
+    ],
+    "added_features": [
+      "primary_purity"
+    ],
+    "baseline_features": [
+      "primary_af",
+      "log1p_primary_depth",
+      "relative_af",
+      "log1p_n_in_specimen",
+      "gene_prior"
+    ],
+    "context_features": [
+      "primary_purity"
+    ],
+    "permutation_unit": "specimen",
+    "metrics": {
+      "n_rows": 475.0,
+      "n_patients": 204.0,
+      "n_folds": 5.0,
+      "n_repeats": 5.0,
+      "n_permutations": 200.0,
+      "mae_baseline": 0.16800389913806593,
+      "mae_extended": 0.16913954080983581,
+      "delta_mae": -0.0011356416717698825,
+      "delta_mae_ci_low": -0.0031512408052902564,
+      "delta_mae_ci_high": 0.001050754322522987,
+      "delta_mae_share_of_draws_positive": 0.144,
+      "delta_mae_resolvable": false,
+      "delta_mae_direction": null,
+      "null_n": 200.0,
+      "null_median": -0.0005014695843627154,
+      "null_95th": 0.00067879655397625,
+      "p_value": 0.7960199004975125
+    },
+    "reading": "Adding the earlier specimen's tumour purity moved the out-of-fold MAE by -0.001 (-0.003 to +0.001 over patients) on the same 25 patient-level folds; 159 of 200 shuffled-column draws matched or beat that gain (p=0.796). The patient-level interval includes zero, so on this cohort the added columns are not resolvable and the simpler model stays the published one. Both tests are reported because they answer different questions, and the weaker one decides.",
+    "notes": [
+      "both feature sets are scored on the same patient-level folds, so the difference is paired rather than two independent results",
+      "the gene prior is fitted on the TRAINING rows of each fold only; a prior that saw its own test patient would be a leak and would show up as skill",
+      "relative_af is this variant over its own specimen's maximum allele fraction, a truncal-vs-branch proxy; bulk fractions conflate purity, ploidy and copy number and nothing here separates them",
+      "the null shuffles the added columns at the specimen level and refits, so a larger model's chance advantage is measured rather than assumed away",
+      "a missing clinical value is imputed from the TRAINING fold's mean, never treated as unexposed and never taken from the test fold"
+    ]
+  },
+  "purity_coverage": {
+    "n_rows_with_primary_purity": 290,
+    "n_rows": 654,
+    "share": 0.4434250764525994,
+    "both_specimens": 285,
+    "note": "purity is published for a little under half the specimens; a non-resolvable result under that coverage is a weak test, not evidence that purity is irrelevant"
+  },
+  "task_b_calibrated": {
+    "task": "allele_fraction_change_calibrated",
+    "label": "calibrated magnitude of allele-fraction change",
+    "unit": "MAE (positive = fewer absolute errors)",
+    "features": [
+      "primary_af",
+      "log1p_primary_depth",
+      "relative_af",
+      "log1p_n_in_specimen",
+      "gene_prior"
+    ],
+    "n_folds": 5,
+    "n_repeats": 5,
+    "inner_folds": 3,
+    "grid": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2
+    ],
+    "metrics": {
+      "n_rows": 475.0,
+      "n_patients": 204.0,
+      "persistence_mae_per_patient": 0.15691310280761578,
+      "calibrated_mae_per_patient": 0.15094127964219356,
+      "uncalibrated_mae_per_patient": 0.15158846905344228,
+      "gain_over_persistence": 0.005971823165422219,
+      "gain_ci_low": 0.0014123802047175788,
+      "gain_ci_high": 0.010765139946706598,
+      "gain_share_of_draws_positive": 0.9965,
+      "beats_persistence_resolvably": true,
+      "median_shrink": 0.4,
+      "min_shrink": 0.3,
+      "max_shrink": 0.5,
+      "folds_calibrated_below_one": 25,
+      "n_folds": 25.0
+    },
+    "reading": "Inside each of the 25 outer folds an inner patient-level cross-validation chose how much of the fitted magnitude to keep; the median choice was 0.40 (range 0.30 to 0.50 of the fitted line). Per-patient MAE fell from persistence 0.1569 to 0.1509 -- a gain of +0.0060 (+0.0014 to +0.0108 over patients); the uncalibrated line scored 0.1516. The interval clears zero, so on this cohort the SIZE of a change is predictable below the persistence floor -- by a small margin, at the cohort level, and only because the calibration admits how much the line over-predicts. It is not a per-patient prediction and it is not a treatment effect.",
+    "notes": [
+      "the calibration factor is chosen on an INNER patient-level split of the training fold, so the outer test data never chooses it",
+      "shrink = 0 is on the grid: if the fitted line carried nothing, the calibration would select it and collapse to persistence",
+      "shrinkage is not a new mechanism: it says the line over-predicts how far a fraction moves, which is what the uncalibrated MAE has been saying since the first version of this record",
+      "the gain is small and per-cohort; it is not a per-patient prediction and not a treatment effect"
+    ]
   },
   "timepoint_census": {
     "n_specimen_rows": 693,

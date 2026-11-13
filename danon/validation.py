@@ -49,7 +49,7 @@ from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
-from danon.cure import EvidenceStatus
+from danon.cardio.cure import EvidenceStatus
 
 # ---------------------------------------------------------------------------
 # Tier ladder

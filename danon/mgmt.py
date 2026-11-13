@@ -60,7 +60,7 @@ from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 import numpy as np
 
 from danon.cohort_features import MGMT_METHYLATION_CUTOFF, MGMT_PROBES
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 from danon.evosteer import (
     DEFAULT_CLONES,
     DEFAULT_DRUGS,

@@ -11,7 +11,7 @@ artifacts named beside it. Nothing here is transcribed by hand.
 Regenerate everything:
 
 ```bash
-python -m pytest tests/ danon/multiagent/ -q          # the code layer
+python -m pytest tests/ danon/cardio/multiagent/ -q   # the code layer
 python -m pytest tests/test_retrospective.py -q        # the real-data layer
 # artifacts (plots, packet, campaign log) live in outputs_real/
 ```
@@ -30,9 +30,10 @@ consistency, bit-exact determinism of repeated seeds.
 * **Does not prove:** anything about biology. Every run shares one model, one parameter
   set, one geometry class.
 
-The test suite is the same idea at finer grain: **582 tests**, of which the ones that
-matter scientifically are the integration tests (paired MTD controls, cohort KM
-behaviour, refusal paths).
+The test suite is the same idea at finer grain: the count is derived by the live
+collector, not quoted here, and the integration tests (paired MTD controls, cohort KM
+behaviour, refusal paths) are the ones that matter scientifically. Run
+`python -m pytest tests/ danon/cardio/multiagent/ -q` and record the reported count.
 
 ---
 

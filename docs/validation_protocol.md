@@ -61,7 +61,7 @@ gate means.
   several radii, and a matched-volume relocation null, scored on the observed
   growth (`danon/walkforward.py`).
 - Every run records model version, dataset version, configuration and seed. The
-  `PROVEN_FAILED` register (`danon/cure.py`) keeps failed experiments on the
+  `PROVEN_FAILED` register (`danon/provenance.py`) keeps failed experiments on the
   record rather than deleting them.
 
 **Current state, stated plainly:** this repository holds **zero** engine-output

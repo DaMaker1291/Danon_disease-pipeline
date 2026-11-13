@@ -1,0 +1,318 @@
+{
+ "generated_utc": "2026-10-25T00:45:27Z",
+ "source": "cBioPortal REST API v2 (https://www.cbioportal.org/api); cached responses replayed by digest",
+ "offline": false,
+ "cache_dir": "data\\cbioportal_cache",
+ "panel": {
+  "label": "EGFR-mutant NSCLC resistance map vs. cBioPortal MSK cohorts",
+  "entrez_gene_ids": {
+   "EGFR": 1956,
+   "MET": 4233,
+   "ERBB2": 2064,
+   "BRAF": 673,
+   "KRAS": 3845,
+   "PIK3CA": 5290,
+   "PTEN": 5728,
+   "NRAS": 4893,
+   "MAP2K1": 5604,
+   "FGFR1": 2260,
+   "CCND1": 595
+  },
+  "named_by_the_map": [
+   "BRAF",
+   "ERBB2",
+   "KRAS",
+   "MET",
+   "PIK3CA",
+   "PTEN"
+  ],
+  "control_genes_not_named_by_the_map": [
+   "CCND1",
+   "FGFR1",
+   "MAP2K1",
+   "NRAS"
+  ],
+  "resistance_variants_probed": [
+   "T790M",
+   "C797S"
+  ],
+  "amplification_genes": [
+   "MET",
+   "ERBB2",
+   "CCND1",
+   "FGFR1"
+  ],
+  "discrete_cna_amplification_code": 2
+ },
+ "studies": [
+  {
+   "study_id": "bm_nsclc_mskcc_2023",
+   "label": "NSCLC brain metastases (MSK, Nat Commun 2023)"
+  },
+  {
+   "study_id": "nsclc_ctdx_msk_2022",
+   "label": "Metastatic NSCLC ctDNA (MSK, Nat Med 2022)"
+  }
+ ],
+ "fetches": [
+  {
+   "request_key": "e472ca8514e3c8cd9fb72df6486fa697245f8d09a1e4540cb419e11beb41acf3",
+   "url": "https://www.cbioportal.org/api/sample-lists/bm_nsclc_mskcc_2023_all/sample-ids",
+   "body": null,
+   "fetched_utc": "2026-10-25T00:45:24Z",
+   "source": "network",
+   "payload_sha256": "a73ac803a7c703111020358cc10e6e56a7d1e05ce107e8b40b026a4dcd609bc1",
+   "n_records": 322
+  },
+  {
+   "request_key": "5084904d563e7add1992fb906ff1fbf6b389e4b76cb21558081f5c1d044c29d6",
+   "url": "https://www.cbioportal.org/api/molecular-profiles/bm_nsclc_mskcc_2023_mutations/mutations/fetch?projection=SUMMARY",
+   "body": {
+    "entrezGeneIds": [
+     595,
+     673,
+     1956,
+     2064,
+     2260,
+     3845,
+     4233,
+     4893,
+     5290,
+     5604,
+     5728
+    ],
+    "sampleListId": "bm_nsclc_mskcc_2023_all"
+   },
+   "fetched_utc": "2026-10-25T00:45:24Z",
+   "source": "network",
+   "payload_sha256": "746cc0faff5c3aa068803804b9d8a4a3f2e3d4514703cde7739182ebae61c124",
+   "n_records": 284
+  },
+  {
+   "request_key": "09f4d63a3fe8bbad7a05728392856d9c3b9e713545f889144393cab17430deb1",
+   "url": "https://www.cbioportal.org/api/molecular-profiles/bm_nsclc_mskcc_2023_cna/discrete-copy-number/fetch",
+   "body": {
+    "entrezGeneIds": [
+     4233,
+     2064,
+     595,
+     2260
+    ],
+    "sampleListId": "bm_nsclc_mskcc_2023_all"
+   },
+   "fetched_utc": "2026-10-25T00:45:25Z",
+   "source": "network",
+   "payload_sha256": "dba97a681c0e2d539f70a06d2f18194409c6eb3981313cb9fec34e696727dfd8",
+   "n_records": 56
+  },
+  {
+   "request_key": "aa902fce221e9c7bf06aa7dd6ce3c6d4e505eb3430a25e948f75c5568280f87b",
+   "url": "https://www.cbioportal.org/api/sample-lists/nsclc_ctdx_msk_2022_all/sample-ids",
+   "body": null,
+   "fetched_utc": "2026-10-25T00:45:25Z",
+   "source": "network",
+   "payload_sha256": "dc4565f2268aae22a675366a33230d5ef1010796768a0bce4b83a06bdcf69d7f",
+   "n_records": 2621
+  },
+  {
+   "request_key": "36e5e693c7fd090f99329dcfa06fa97750621a0c5cdd7e4910330c9d49061065",
+   "url": "https://www.cbioportal.org/api/molecular-profiles/nsclc_ctdx_msk_2022_mutations/mutations/fetch?projection=SUMMARY",
+   "body": {
+    "entrezGeneIds": [
+     595,
+     673,
+     1956,
+     2064,
+     2260,
+     3845,
+     4233,
+     4893,
+     5290,
+     5604,
+     5728
+    ],
+    "sampleListId": "nsclc_ctdx_msk_2022_all"
+   },
+   "fetched_utc": "2026-10-25T00:45:26Z",
+   "source": "network",
+   "payload_sha256": "3e6647c81c10aa4b298edf83e40a7589898c732f1970bf2cb24fcbe7594cfc73",
+   "n_records": 1971
+  },
+  {
+   "request_key": "51bc079bec7af93404be6ba8158392d10220ca5f1377b58779e17539d2d1f544",
+   "url": "https://www.cbioportal.org/api/molecular-profiles/nsclc_ctdx_msk_2022_cna/discrete-copy-number/fetch",
+   "body": {
+    "entrezGeneIds": [
+     4233,
+     2064,
+     595,
+     2260
+    ],
+    "sampleListId": "nsclc_ctdx_msk_2022_all"
+   },
+   "fetched_utc": "2026-10-25T00:45:27Z",
+   "source": "network",
+   "payload_sha256": "b7e0cb18519f02b8d781b70fab10bca5b2303bce1349ab61d4067e0ce59889fc",
+   "n_records": 117
+  }
+ ],
+ "cohorts": [
+  {
+   "study_id": "bm_nsclc_mskcc_2023",
+   "label": "NSCLC brain metastases (MSK, Nat Commun 2023)",
+   "n_samples": 322,
+   "n_egfr_mutant_samples": 74,
+   "egfr_top_protein_changes": [
+    {
+     "change": "E746_A750del",
+     "samples": 23
+    },
+    {
+     "change": "L858R",
+     "samples": 16
+    },
+    {
+     "change": "T790M",
+     "samples": 10
+    },
+    {
+     "change": "L861Q",
+     "samples": 5
+    },
+    {
+     "change": "G719A",
+     "samples": 5
+    },
+    {
+     "change": "L747_T751del",
+     "samples": 3
+    },
+    {
+     "change": "S752_I759del",
+     "samples": 3
+    },
+    {
+     "change": "G719S",
+     "samples": 3
+    }
+   ],
+   "resistance_variants_observed": {
+    "T790M": {
+     "samples": 10
+    },
+    "C797S": {
+     "samples": 0
+    }
+   },
+   "bypass_events_among_egfr_mutant": {
+    "PIK3CA": 7,
+    "MET": 7,
+    "ERBB2": 5,
+    "KRAS": 2,
+    "FGFR1": 2,
+    "CCND1": 1
+   },
+   "map_named_events": 21,
+   "map_unnamed_events": 3,
+   "unnamed_genes": [
+    "CCND1",
+    "FGFR1"
+   ],
+   "map_coverage_fraction": 0.875,
+   "note": "counts are SAMPLES carrying the event in this cohort; a selected series, not a prevalence estimate"
+  },
+  {
+   "study_id": "nsclc_ctdx_msk_2022",
+   "label": "Metastatic NSCLC ctDNA (MSK, Nat Med 2022)",
+   "n_samples": 2621,
+   "n_egfr_mutant_samples": 662,
+   "egfr_top_protein_changes": [
+    {
+     "change": "E746_A750del",
+     "samples": 217
+    },
+    {
+     "change": "L858R",
+     "samples": 205
+    },
+    {
+     "change": "T790M",
+     "samples": 87
+    },
+    {
+     "change": "L747_P753delinsS",
+     "samples": 31
+    },
+    {
+     "change": "C797S",
+     "samples": 20
+    },
+    {
+     "change": "S768I",
+     "samples": 19
+    },
+    {
+     "change": "L747_T751del",
+     "samples": 17
+    },
+    {
+     "change": "G719C",
+     "samples": 14
+    }
+   ],
+   "resistance_variants_observed": {
+    "T790M": {
+     "samples": 87
+    },
+    "C797S": {
+     "samples": 20
+    }
+   },
+   "bypass_events_among_egfr_mutant": {
+    "MET": 27,
+    "KRAS": 26,
+    "ERBB2": 25,
+    "PTEN": 24,
+    "PIK3CA": 22,
+    "BRAF": 9,
+    "NRAS": 9,
+    "CCND1": 5,
+    "FGFR1": 4
+   },
+   "map_named_events": 133,
+   "map_unnamed_events": 18,
+   "unnamed_genes": [
+    "CCND1",
+    "FGFR1",
+    "NRAS"
+   ],
+   "map_coverage_fraction": 0.8808,
+   "note": "counts are SAMPLES carrying the event in this cohort; a selected series, not a prevalence estimate"
+  }
+ ],
+ "summary": {
+  "n_samples": 2943,
+  "n_egfr_mutant_samples": 736,
+  "map_named_events": 154,
+  "map_unnamed_events": 21,
+  "map_coverage_fraction": 0.88,
+  "unnamed_by_gene": {
+   "NRAS": 9,
+   "CCND1": 6,
+   "FGFR1": 6
+  }
+ },
+ "limits": [
+  "every cohort read here is a SELECTED series, so each rate is a rate in that cohort and not a prevalence in the disease",
+  "samples are individuals, not independent units within a trial; the counts are descriptive and carry no interval",
+  "a cache replay is a replay: the record says which answers came from the network and which from bytes fetched earlier",
+  "nothing here tests whether the triage changes a decision or an outcome"
+ ],
+ "what_this_cannot_show": [
+  "that a mechanism is present in a particular patient: a cohort count says nothing about one tumour",
+  "the prevalence of any mechanism in the disease: every cohort read here is a selected series, so a rate is a rate in that cohort",
+  "that absence of a call is absence of the alteration: a targeted panel, low tumour fraction and low purity all hide events",
+  "that a named mechanism has an effective countermeasure: the map's countermeasure column is a mechanism class, not a result",
+  "that the triage improves survival, time-to-right-treatment or any outcome: that requires a prospective study, and no count here is one"
+ ]
+}

@@ -1,0 +1,128 @@
+name: Release integrity
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  locked-artifacts:
+    name: Locked artifact integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verify locked synthetic artifacts
+        run: python scripts/check_locked_artifacts.py
+
+  api-clean-install:
+    name: Clean API install and import
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build a clean environment from requirements-api.txt
+        run: python scripts/verify_api_install.py
+
+  claims-integrity:
+    name: Live claims audit and artifact consistency
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+      - name: Install test dependencies
+        run: pip install -r requirements-ci.txt
+      - name: Audit claims and compare both mirrors
+        run: python scripts/check_claims_artifact.py
+
+  validation-harness:
+    name: Scientific validation harness
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+      - name: Install test dependencies
+        run: pip install -r requirements-ci.txt
+      - name: Run validation-harness tests
+        run: python -m pytest tests/test_validation_harness.py -q
+
+  python-tests:
+    name: Full Python test suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+      - name: Install test dependencies
+        run: pip install -r requirements-ci.txt
+      - name: Run the full suite (no partial pass)
+        run: |
+          python -m pytest tests/ danon/cardio/multiagent/ \
+            -q --timeout=900 --durations=25 --durations-min=2.0
+      - name: Record the collected test inventory
+        if: always()
+        run: |
+          python -m pytest tests/ danon/cardio/multiagent/ --collect-only -q \
+            > collected-tests.txt 2>&1 || true
+          wc -l collected-tests.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pytest-log
+          path: collected-tests.txt
+
+  packaging:
+    name: Package build and entry point
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build distribution
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build --wheel --sdist
+      - name: Install wheel and check the entry point
+        run: |
+          python -m venv .wheelcheck
+          . .wheelcheck/bin/activate
+          python -m pip install dist/*.whl
+          python -c "import danon; print('IMPORT_OK')"
+          danon-reproduce --help
+
+  frontend:
+    name: Frontend production build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build

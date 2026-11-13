@@ -41,7 +41,7 @@ from danon.cohort_features import (
     treatment_exposure,
     what_covariate_intake_cannot_show,
 )
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 from danon.predictive import PatientRow, load_cohort_rows
 
 CLINICAL_PATH = "data/gdc_clinical/tcga_gbm_cases.json"

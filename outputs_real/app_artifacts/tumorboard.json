@@ -1,8 +1,8 @@
 {
  "key": "tumorboard",
  "title": "Tumour board \u2014 five panels, and what each one cannot show",
- "generated_utc": "2026-10-18T09:48:29Z",
- "source": "recorded: outputs_real/outcome_cards.json (outcome cohort), outputs_real/app_artifacts/evolution.json (day frames), outputs_real/perf.json (engine performance), the claims audit on disk, and a live count of the test tree",
+ "generated_utc": "2026-10-23T19:48:45Z",
+ "source": "recorded: outputs_real/outcome_cards.json (outcome cohort), outputs_real/app_artifacts/evolution.json (day frames), outputs_real/perf.json (engine performance), the claims audit from this run, and a live count of the test tree",
  "notes": [
   "every panel value is read from a recorded engine run, named in the artifact; nothing here is computed at render time",
   "fields this repository has no data for are refused with the module that would have to produce them, and the figure a mock-up showed is carried as the thing being refused",
@@ -24,7 +24,7 @@
   "any_fda_status": "proven_failed"
  },
  "data": {
-  "generated_utc": "2026-10-18T09:48:29Z",
+  "generated_utc": "2026-10-23T19:48:44Z",
   "case": {
    "case_id": "BraTS2021_01017",
    "patient_id": "TCGA-02-0016",
@@ -1313,16 +1313,16 @@
   },
   "audit_panel": {
    "claims": {
-    "passed": 70,
-    "total": 70,
+    "passed": 73,
+    "total": 73,
     "failed": 0,
     "failed_ids": [],
     "source": "danon.claims.audit_claims(), recorded by danon/app_artifacts.py"
    },
-   "test_functions": 1698,
+   "test_functions": 1765,
    "in_classes": 208,
    "counted_by": "danon.claims._suite_function_count",
-   "as_of": "2026-10-18T09:48:29Z",
+   "as_of": "2026-10-23T19:48:44Z",
    "note": "functions, not pytest's collected count: a parametrised test is one function here and many collected cases, and quoting the larger number as 'tests' would overstate the suite. The count is taken when this artifact is BUILT, so the committed copy is dated.",
    "engine_source_hash": {
     "algorithm": "sha256",
@@ -1330,8 +1330,8 @@
     "files": [
      {
       "path": "danon/evosteer.py",
-      "sha256": "872e02f4803fe41b148812853709b38059d8508b5a65b0414d67c4f5d0ec2d3b",
-      "bytes": 73869
+      "sha256": "0d0c1e51042a704ab3d3502b75c65200668aa90082242b19ace2028d693517e8",
+      "bytes": 73875
      },
      {
       "path": "danon/accel.py",
@@ -1340,8 +1340,8 @@
      },
      {
       "path": "danon/anisotropy.py",
-      "sha256": "886b1dcaa8cb07b6df275675560700a0e1cc3b1e9a58869a1d444fc74476e90e",
-      "bytes": 24270
+      "sha256": "082a5db2ec4eca0884b402193e192c7f09e0e8b4a5871d6202a92e1573a7b359",
+      "bytes": 24276
      },
      {
       "path": "danon/uq.py",
@@ -1349,7 +1349,7 @@
       "bytes": 8538
      }
     ],
-    "combined_sha256": "f5d1d334e03d27a98abe6810de1fa67a38ff55b2cc2565a1571c3048c895984f",
+    "combined_sha256": "27757652e6256f2399f68856c93c55bb640f10b7866b20ce7d198d98f05e8e10",
     "verify_with": "sha256 over each file above, concatenated in that order, each prefixed with its path -- reproducible with hashlib on any machine"
    },
    "acceleration": {
@@ -1402,21 +1402,21 @@
    },
    {
     "shown_in_the_mockup": "972 tests passing",
-    "why_refused": "a badge with no counter behind it. The suite is recounted whenever this artifact is built and never remembered: as of 2026-10-18T09:48:29Z the tree holds 1698 test functions",
+    "why_refused": "a badge with no counter behind it. The suite is recounted whenever this artifact is built and never remembered: as of 2026-10-23T19:48:44Z the tree holds 1765 test functions",
     "what_is_recorded_instead": {
-     "test_functions": 1698,
+     "test_functions": 1765,
      "in_classes": 208,
      "counted_by": "danon.claims._suite_function_count",
-     "as_of": "2026-10-18T09:48:29Z",
+     "as_of": "2026-10-23T19:48:44Z",
      "note": "functions, not pytest's collected count: a parametrised test is one function here and many collected cases, and quoting the larger number as 'tests' would overstate the suite. The count is taken when this artifact is BUILT, so the committed copy is dated."
     }
    },
    {
     "shown_in_the_mockup": "28/28 claims verified",
-    "why_refused": "the registry is the count, and the recorded audit is 70/70",
+    "why_refused": "the registry is the count, and the recorded audit is 73/73",
     "what_is_recorded_instead": {
-     "passed": 70,
-     "total": 70
+     "passed": 73,
+     "total": 73
     }
    },
    {
@@ -1457,8 +1457,8 @@
     "shown_in_the_mockup": "FDA-PCCP bounds: NOMINAL",
     "why_refused": "there is no FDA submission, no PCCP document and no bound to be nominal against; the engine's own bound CLAIMS are audited in danon/claims.py instead",
     "what_is_recorded_instead": {
-     "claims_passed": 70,
-     "claims_total": 70
+     "claims_passed": 73,
+     "claims_total": 73
     }
    }
   ],

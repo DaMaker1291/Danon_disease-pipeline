@@ -47,7 +47,7 @@ import os
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 

@@ -69,7 +69,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 from danon.eval_targets import TargetStatus
 
 # ---------------------------------------------------------------------------

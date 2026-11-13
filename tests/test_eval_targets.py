@@ -14,7 +14,7 @@ import os
 import numpy as np
 import pytest
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 from danon.eval_targets import (
     GDSC2_FITTED_PATH,
     GdscAudit,

@@ -1,0 +1,382 @@
+{
+  "status": "PHARMACOLOGY_PARAMETER_REGISTRY_NOT_VALIDATED",
+  "is_clinical_decision_support": false,
+  "clinical_benefit": "UNKNOWN",
+  "generated_utc": "2026-11-12T19:45:31Z",
+  "parameter_count": 29,
+  "parameters": [
+    {
+      "key": "pk.bioavailability",
+      "value": 1.0,
+      "unit": "-",
+      "tier": "ASSUMED",
+      "source": "declared in danon.pkpd.PKParameters",
+      "module": "danon.pkpd",
+      "note": "oral bioavailability is set to 1.0; no measured F exists here",
+      "allow_none": false
+    },
+    {
+      "key": "pk.clearance_l_per_h_m2",
+      "value": 5.5,
+      "unit": "L/h/m2",
+      "tier": "TRANSCRIBED",
+      "source": "FDA temozolomide label, section 12.3 (https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=046a9011-3911-4d3f-a15f-fbb56d5aad56&type=display)",
+      "module": "danon.pkpd",
+      "note": "mean elimination clearance; label population value",
+      "allow_none": false
+    },
+    {
+      "key": "pk.half_life_h",
+      "value": 1.8,
+      "unit": "h",
+      "tier": "TRANSCRIBED",
+      "source": "FDA temozolomide label, section 12.3 (https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=046a9011-3911-4d3f-a15f-fbb56d5aad56&type=display)",
+      "module": "danon.pkpd",
+      "note": "mean elimination half-life; label population value",
+      "allow_none": false
+    },
+    {
+      "key": "pk.absorption_half_life_h",
+      "value": 0.25,
+      "unit": "h",
+      "tier": "ASSUMED",
+      "source": "declared in danon.pkpd.PKParameters",
+      "module": "danon.pkpd",
+      "note": "the only free PK parameter; Cmax residual is reported, not fitted away",
+      "allow_none": false
+    },
+    {
+      "key": "pk.volume_l_per_m2",
+      "value": 14.282680904800738,
+      "unit": "L/m2",
+      "tier": "ESTIMATED",
+      "source": "V = CL / ke from pk.clearance_l_per_h_m2 and pk.half_life_h",
+      "module": "danon.pkpd",
+      "note": "derived, not an independently measured volume",
+      "allow_none": false
+    },
+    {
+      "key": "pd.effect_half_life_days",
+      "value": 2.0,
+      "unit": "days",
+      "tier": "ASSUMED",
+      "source": "declared in danon.pkpd.PDParameters",
+      "module": "danon.pkpd",
+      "note": "no measured effect-compartment lag exists here",
+      "allow_none": false
+    },
+    {
+      "key": "pd.ec50_mg_l",
+      "value": 1.0,
+      "unit": "mg/L",
+      "tier": "ASSUMED",
+      "source": "declared in danon.pkpd.PDParameters",
+      "module": "danon.pkpd",
+      "note": "within the label Cmax range; no measured potency exists here",
+      "allow_none": false
+    },
+    {
+      "key": "pd.hill",
+      "value": 2.0,
+      "unit": "-",
+      "tier": "ASSUMED",
+      "source": "declared in danon.pkpd.PDParameters",
+      "module": "danon.pkpd",
+      "note": "no measured dose-response slope exists here",
+      "allow_none": false
+    },
+    {
+      "key": "pd.damage_formation_per_day",
+      "value": 0.005555555555555556,
+      "unit": "1/day",
+      "tier": "ASSUMED",
+      "source": "declared in danon.pkpd.PDParameters",
+      "module": "danon.pkpd",
+      "note": "sets an arbitrary damage time scale",
+      "allow_none": false
+    },
+    {
+      "key": "pd.repair_half_life_days",
+      "value": 730.0,
+      "unit": "days",
+      "tier": "ASSUMED",
+      "source": "declared in danon.pkpd.PDParameters",
+      "module": "danon.pkpd",
+      "note": "None would mean no repair; not a measured recovery",
+      "allow_none": true
+    },
+    {
+      "key": "acute.anc_baseline",
+      "value": 4.5,
+      "unit": "10^9/L",
+      "tier": "ASSUMED",
+      "source": "declared typical adult reference",
+      "module": "danon.dosing",
+      "note": "not this patient's count; the model is a screen, not clinical safety",
+      "allow_none": false
+    },
+    {
+      "key": "acute.anc_floor",
+      "value": 1.5,
+      "unit": "10^9/L",
+      "tier": "TRANSCRIBED",
+      "source": "FDA temozolomide label: withhold until ANC >= 1.5 x 10^9/L",
+      "module": "danon.dosing",
+      "note": "label threshold, not a CTCAE grade",
+      "allow_none": false
+    },
+    {
+      "key": "acute.drug_weight.A",
+      "value": 1.0,
+      "unit": "-",
+      "tier": "ASSUMED",
+      "source": "declared in danon.dosing.MyelosuppressionModel",
+      "module": "danon.dosing",
+      "note": "normalisation for drug A marrow potency; not measured per patient",
+      "allow_none": false
+    },
+    {
+      "key": "acute.drug_weight.B",
+      "value": 1.0,
+      "unit": "-",
+      "tier": "ASSUMED",
+      "source": "declared in danon.dosing.MyelosuppressionModel",
+      "module": "danon.dosing",
+      "note": "drug B marrow potency is assumed; it is swept, never zeroed to force feasibility",
+      "allow_none": false
+    },
+    {
+      "key": "acute.kernel_log_mu",
+      "value": 3.25,
+      "unit": "-",
+      "tier": "ASSUMED",
+      "source": "declared in danon.dosing.MyelosuppressionModel",
+      "module": "danon.dosing",
+      "note": "log-normal delay kernel fitted to the label's single nadir day",
+      "allow_none": false
+    },
+    {
+      "key": "acute.kernel_log_sd",
+      "value": 0.16,
+      "unit": "-",
+      "tier": "ASSUMED",
+      "source": "declared in danon.dosing.MyelosuppressionModel",
+      "module": "danon.dosing",
+      "note": "kernel shape; a different plausible kernel moves the feasible frontier",
+      "allow_none": false
+    },
+    {
+      "key": "engine.growth_S",
+      "value": 0.16,
+      "unit": "1/day",
+      "tier": "ASSUMED",
+      "source": "danon.evosteer.DEFAULT_CLONES",
+      "module": "danon.evosteer",
+      "note": "calibrated to a dynamics class, not measured",
+      "allow_none": false
+    },
+    {
+      "key": "engine.growth_R",
+      "value": 0.12,
+      "unit": "1/day",
+      "tier": "ESTIMATED",
+      "source": "growth_S * (1 - cost_of_resistance) with cost 0.25",
+      "module": "danon.evosteer",
+      "note": "derived from the declared resistance cost",
+      "allow_none": false
+    },
+    {
+      "key": "engine.carrying_capacity",
+      "value": 1.0,
+      "unit": "density",
+      "tier": "ASSUMED",
+      "source": "danon.evosteer.DEFAULT_CLONES",
+      "module": "danon.evosteer",
+      "note": "per-voxel density ceiling, not a cell count",
+      "allow_none": false
+    },
+    {
+      "key": "engine.mutation_rate",
+      "value": 5e-05,
+      "unit": "per S division",
+      "tier": "ASSUMED",
+      "source": "danon.evosteer.DEFAULT_CLONES",
+      "module": "danon.evosteer",
+      "note": "the engine's qualitative verdict is sensitive to this",
+      "allow_none": false
+    },
+    {
+      "key": "engine.competition",
+      "value": 0.6,
+      "unit": "-",
+      "tier": "ASSUMED",
+      "source": "danon.evosteer.DEFAULT_CLONES",
+      "module": "danon.evosteer",
+      "note": "asymmetric S-on-R competition; calibrated",
+      "allow_none": false
+    },
+    {
+      "key": "engine.drug_sensitivity_scale_R",
+      "value": 0.25,
+      "unit": "-",
+      "tier": "ASSUMED",
+      "source": "danon.evosteer.DEFAULT_CLONES",
+      "module": "danon.evosteer",
+      "note": "partial A-resistance, not a measured resistance mechanism",
+      "allow_none": false
+    },
+    {
+      "key": "engine.kill_max_S",
+      "value": [
+        0.34,
+        0.1
+      ],
+      "unit": "1/day",
+      "tier": "ASSUMED",
+      "source": "danon.evosteer.DEFAULT_DRUGS",
+      "module": "danon.evosteer",
+      "note": "per-drug saturating kill maxima; assumed",
+      "allow_none": false
+    },
+    {
+      "key": "engine.kill_max_R",
+      "value": [
+        0.02,
+        0.34
+      ],
+      "unit": "1/day",
+      "tier": "ASSUMED",
+      "source": "danon.evosteer.DEFAULT_DRUGS",
+      "module": "danon.evosteer",
+      "note": "per-drug saturating kill maxima; assumed",
+      "allow_none": false
+    },
+    {
+      "key": "engine.ec50",
+      "value": [
+        0.3,
+        0.3
+      ],
+      "unit": "UNDECLARED",
+      "tier": "ASSUMED",
+      "source": "danon.evosteer.DEFAULT_DRUGS",
+      "module": "danon.evosteer",
+      "note": "the engine's concentration scale has no declared unit; a ratio to a measured IC50 is refused until it does",
+      "allow_none": false
+    },
+    {
+      "key": "engine.diffusion",
+      "value": [
+        0.35,
+        0.35
+      ],
+      "unit": "voxel^2/day",
+      "tier": "ASSUMED",
+      "source": "danon.evosteer.DEFAULT_DRUGS",
+      "module": "danon.evosteer",
+      "note": "transport constant; not a measured tissue diffusivity",
+      "allow_none": false
+    },
+    {
+      "key": "engine.clearance",
+      "value": [
+        0.1,
+        0.1
+      ],
+      "unit": "1/day",
+      "tier": "ASSUMED",
+      "source": "danon.evosteer.DEFAULT_DRUGS",
+      "module": "danon.evosteer",
+      "note": "transport sink; not a measured tumour clearance",
+      "allow_none": false
+    },
+    {
+      "key": "engine.toxicity_weight",
+      "value": [
+        1.0,
+        0.7
+      ],
+      "unit": "-",
+      "tier": "ASSUMED",
+      "source": "danon.evosteer.DEFAULT_DRUGS",
+      "module": "danon.evosteer",
+      "note": "dose-weighted engine proxy, not clinical toxicity",
+      "allow_none": false
+    },
+    {
+      "key": "engine.source_strength",
+      "value": 1.0,
+      "unit": "conc/day",
+      "tier": "ASSUMED",
+      "source": "danon.evosteer.DEFAULT_DRUGS",
+      "module": "danon.evosteer",
+      "note": "concentration scale is undeclared; see engine.ec50",
+      "allow_none": false
+    }
+  ],
+  "assets": {
+    "cell_line_potency": {
+      "status": "AVAILABLE_FROM_CACHE",
+      "tier": "OBSERVED",
+      "source": "ChEMBL via danon.pharmacology.load_glioma_potency",
+      "molecule": "TEMOZOLOMIDE",
+      "chembl_id": "CHEMBL810",
+      "n_records": 50,
+      "n_exact": 31,
+      "n_right_censored": 19,
+      "median_exact_nM": 134970.0,
+      "most_potent_exact_nM": 6426.0,
+      "fold_spread": 495.79831932773106,
+      "glioma_lines": [
+        "C6",
+        "DBTRG-05MG",
+        "LN-229",
+        "RG2",
+        "SNB-19",
+        "T98G",
+        "U-118-MG",
+        "U-251",
+        "U-87 MG"
+      ],
+      "is_in_vivo_pd": false,
+      "is_patient_pd": false,
+      "note": "cell-line potency, heterogeneous assays and readouts; not in-vivo tumour kill and not a patient PD estimate",
+      "comparison": {
+        "available": true,
+        "scale_check_only": true,
+        "molecular_weight_g_per_mol": 194.15,
+        "label_cmax_mg_l": 7.5,
+        "label_cmax_uM": 38.62992531547772,
+        "pd_ec50_mg_l": 1.0,
+        "pd_ec50_uM": 5.150656708730363,
+        "median_exact_ic50_uM": 134.97,
+        "most_potent_exact_ic50_uM": 6.426,
+        "median_ic50_over_label_cmax": 3.4939234000000003,
+        "median_ic50_over_pd_ec50": 26.2044255,
+        "most_potent_ic50_over_pd_ec50": 1.2476079,
+        "warning": "cell-line viability IC50 is not an in-vivo effect-compartment EC50; this is a molar scale check, not calibration and not a potency claim"
+      }
+    }
+  },
+  "validation": {
+    "passed": true,
+    "errors": [],
+    "blockers": [
+      "engine.ec50: unit is UNDECLARED; a value without a unit cannot be compared to a measured quantity",
+      "no OBSERVED in-vivo PD parameter; cell-line potency is not a PD calibration"
+    ]
+  },
+  "blockers": [
+    "engine.ec50: unit is UNDECLARED; a value without a unit cannot be compared to a measured quantity",
+    "no OBSERVED in-vivo PD parameter; cell-line potency is not a PD calibration"
+  ],
+  "schema_valid": true,
+  "clinical_pharmacology_ready": false,
+  "notes": [
+    "a tier states where a parameter came from, not whether a treatment works.",
+    "cell-line IC50 is measured but is not in-vivo or patient PD.",
+    "the engine's concentration unit is undeclared; the registry records that as a blocker rather than inventing a unit.",
+    "no parameter here is promoted by a synthetic schedule comparison.",
+    "this registry is not clinical decision support and makes no recommendation."
+  ]
+}

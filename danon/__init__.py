@@ -102,7 +102,7 @@ def __getattr__(name: str):
 # These are new abstractions that reuse the existing Danon discovery primitives
 # (generators, tropism/safety scoring, Pareto optimizer, regulatory validator,
 # cell simulator) but parameterize them per agent and per disease cohort.
-from danon.multiagent.core import (
+from danon.cardio.multiagent.core import (
     MultiAgentConfig,
     DiseaseCohort,
     SubAgentSpec,
@@ -112,7 +112,7 @@ from danon.multiagent.core import (
     AgentJudgement,
     AgentJudgementOutcome,
 )
-from danon.multiagent.runtime import (
+from danon.cardio.multiagent.runtime import (
     SubAgentRuntime,
     DeploymentPlan,
     DeploymentManifest,
@@ -120,13 +120,13 @@ from danon.multiagent.runtime import (
     LocalDeploymentRunner,
     TaskPriority,
 )
-from danon.multiagent.benchmarks import (
+from danon.cardio.multiagent.benchmarks import (
     CVDHeartDiseaseCohort,
     IschemicHeartDiseaseCohort,
     CohortEndpoints,
     CohortCriteria,
 )
-from danon.multiagent.aggregator import (
+from danon.cardio.multiagent.aggregator import (
     ResultAggregator,
     AggregatedStudyReport,
     ParetoRankedResult,
@@ -165,7 +165,7 @@ from danon.swarm import (
 # triage, and the CTT lives-saved calculation. This is the part of Danon that
 # addresses the actual cause of most preventable cardiac deaths -- the therapy
 # already exists and is generic; what is missing is detection and triage.
-from danon.cure import (
+from danon.cardio.cure import (
     EvidenceStatus,
     CureStage,
     CureRoadmapResult,
@@ -215,7 +215,7 @@ from danon.oncotwin import (
     simulate_line_of_therapy,
 )
 
-from danon.twin import (
+from danon.cardio.twin import (
     ScanInputs,
     TwinPatient,
     TwinVerdict,
@@ -510,7 +510,7 @@ from danon.claims import (
     what_these_claims_cannot_establish,
 )
 
-from danon.prevention import (
+from danon.cardio.prevention import (
     CTT_MORTALITY_RR_PER_MMOL_L,
     CTT_MVE_RR_CI95,
     CTT_MVE_RR_PER_MMOL_L,

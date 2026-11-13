@@ -68,7 +68,7 @@ from datetime import date
 from enum import Enum
 from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple, Union
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 
 # ---------------------------------------------------------------------------
 # Endpoints

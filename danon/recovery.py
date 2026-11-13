@@ -69,7 +69,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 
 #: Stability limit for explicit forward-Euler diffusion on the engine's 7-point
 #: 3D stencil: D*dt must not exceed 1/6, or the scheme amplifies grid-scale modes.

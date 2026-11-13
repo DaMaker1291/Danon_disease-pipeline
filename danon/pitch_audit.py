@@ -54,7 +54,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Tuple  # noqa: F401
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -238,7 +238,7 @@ DRIFT_RULES: Tuple[DriftRule, ...] = (
             "in humans', which is where most of this repository's honesty lives."
         ),
         evidence=(
-            "danon/cure.py::EvidenceStatus",
+            "danon/provenance.py::EvidenceStatus",
             "danon/app_artifacts.py::build_claims_artifact",
             "frontend/public/artifacts/claims.json",
         ),

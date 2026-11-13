@@ -34,7 +34,7 @@ from danon.variants import (
     variant_channel_provenance,
     what_this_channel_cannot_know,
 )
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 from danon.walkforward import WalkForwardError, clonal_jsd
 
 ARTIFACT = os.path.join("outputs_real", "glass_variants.json")

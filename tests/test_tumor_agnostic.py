@@ -16,7 +16,7 @@ import os
 
 import pytest
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 from danon.tumor_agnostic import (
     BOUND_RATIO,
     BRAIN_TISSUE_CLASSES,

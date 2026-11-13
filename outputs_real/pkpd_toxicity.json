@@ -1,0 +1,2248 @@
+{
+  "generated_utc": "2026-11-11T00:38:47Z",
+  "status": "DECLARED_PKPD_TOXICITY_MODEL_NOT_MEASURED_BIOLOGY",
+  "is_clinical_decision_support": false,
+  "clinical_benefit": "UNKNOWN",
+  "model": {
+    "pk": {
+      "model": "one-compartment oral, first-order absorption, linear elimination",
+      "parameters": {
+        "bioavailability": {
+          "value": 1.0,
+          "unit": "fraction",
+          "status": "DECLARED",
+          "note": "oral and IV Cmax differ by 2.7% in the label; fixed at 1.0 rather than fitted"
+        },
+        "clearance_l_per_h_m2": {
+          "value": 5.5,
+          "unit": "L/hr/m2",
+          "status": "TRANSCRIBED",
+          "note": "label section 12.3"
+        },
+        "half_life_h": {
+          "value": 1.8,
+          "unit": "hours",
+          "status": "TRANSCRIBED",
+          "note": "label section 12.3"
+        },
+        "absorption_half_life_h": {
+          "value": 0.25,
+          "unit": "hours",
+          "status": "DECLARED",
+          "note": "the only free PK parameter; Cmax residual is reported, not fitted away"
+        }
+      },
+      "derived": {
+        "elimination_rate_per_h": 0.3850817669777474,
+        "absorption_rate_per_h": 2.772588722239781,
+        "volume_l_per_m2": 14.282680904800738,
+        "volume_derivation": "V = CL / ke"
+      },
+      "label_quotes": {
+        "oral_cmax": {
+          "quote": "Following a single oral dose of 150 mg/m 2 , the mean C max is 7.5 mcg/mL for temozolomide and 282 ng/mL for MTIC.",
+          "section": "12.3 Pharmacokinetics"
+        },
+        "iv_cmax": {
+          "quote": "Following a single 90-minute intravenous infusion of 150 mg/m 2 , the mean C max is 7.3 mcg/mL for temozolomide and 276 ng/mL for MTIC.",
+          "section": "12.3 Pharmacokinetics"
+        },
+        "clearance_half_life": {
+          "quote": "Elimination Clearance of temozolomide is approximately 5.5 L/hr/m 2 and the mean elimination half-life is 1.8 hours.",
+          "section": "12.3 Pharmacokinetics"
+        }
+      },
+      "label_url": "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=046a9011-3911-4d3f-a15f-fbb56d5aad56&type=display",
+      "anchor_checks": {
+        "label_cmax_oral_mg_l": 7.5,
+        "predicted_cmax_mg_l": 7.636259469468561,
+        "cmax_relative_residual": 0.018167929262474777,
+        "label_cmax_iv_mg_l": 7.3,
+        "predicted_cmax_iv_ratio_note": "the label's IV Cmax is 7.3 vs oral 7.5; the model implements the oral route only and does not claim to reproduce the IV infusion",
+        "predicted_tmax_h": 0.8500000000000001,
+        "auc_single_dose_mg_h_l": 27.266603236246485,
+        "expected_auc_dose_over_clearance": 27.272727272727273,
+        "auc_relative_residual": -0.00022454800429555868,
+        "derived_volume_l_per_m2": 14.282680904800738,
+        "cmax_tolerance": 0.05,
+        "auc_tolerance": 0.01,
+        "passed": true
+      },
+      "is_population_pk": false,
+      "has_active_metabolite": false,
+      "is_clinical_decision_support": false
+    },
+    "pd": {
+      "model": "effect compartment + bounded cumulative damage with repair",
+      "equations": [
+        "dCe/dt = ke0 * (C - Ce)",
+        "dD/dt = k_form * E(Ce) * (1 - D) - k_repair * D",
+        "E(Ce) = Ce^h / (EC50^h + Ce^h)"
+      ],
+      "parameters": {
+        "effect_half_life_days": {
+          "value": 2.0,
+          "status": "ASSUMED",
+          "note": "no measured effect-compartment lag exists here"
+        },
+        "ec50_mg_l": {
+          "value": 1.0,
+          "status": "ASSUMED",
+          "note": "within the label Cmax range; not a measured potency"
+        },
+        "hill": {
+          "value": 2.0,
+          "status": "ASSUMED"
+        },
+        "damage_formation_per_day": {
+          "value": 0.005555555555555556,
+          "status": "ASSUMED",
+          "note": "sets an arbitrary damage time scale"
+        },
+        "repair_half_life_days": {
+          "value": 730.0,
+          "status": "ASSUMED",
+          "note": "None means no repair; swept"
+        }
+      },
+      "damage_scale": "arbitrary, bounded in [0, 1]; not a clinical grade",
+      "anchored_to_measurement": false,
+      "is_clinical_decision_support": false
+    },
+    "acute_screen": {
+      "anc_baseline": 4.5,
+      "anc_floor": 1.5,
+      "anc_floor_source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=021b97cc-a76f-44b6-b7be-670d2ae83690",
+      "drug_weights": {
+        "A": 1.0,
+        "B": 1.0
+      },
+      "kernel": {
+        "family": "log-normal marrow-suppression delay kernel",
+        "log_mu": 3.25,
+        "log_sd": 0.16,
+        "tail_days": 460,
+        "unit_area": true,
+        "fitted_to": "the label's reported median day of neutrophil nadir, and nothing else"
+      },
+      "suppression_budget_mg_m2": 69.0162125468497,
+      "budget_definition": "the marrow reservoir produced by the label's own 150 mg/m2 x5d every 28d regimen",
+      "nadir_day_rule": "argmin of the modelled ANC + 1, counted 1-based as the label counts days",
+      "label_quotes": {
+        "withhold_threshold": {
+          "quote": "Prior to dosing, withhold TEMOZOLOMIDE until patients have an absolute neutrophil count (ANC) of 1.5 x 10^9/L or greater and a platelet count of 100 x 10^9/L or greater.",
+          "section": "DOSAGE AND ADMINISTRATION 2.1"
+        },
+        "maintenance_withhold": {
+          "quote": "Withhold TEMOZOLOMIDE if ANC less than 1 x 10^9/L.",
+          "section": "DOSAGE MODIFICATIONS DURING MAINTENANCE TREATMENT, Table 2"
+        },
+        "regimen": {
+          "quote": "Cycle 1: 150 mg/m2 per day on days 1 to 5",
+          "section": "RECOMMENDED DOSAGE AND DOSAGE MODIFICATIONS 2.2"
+        },
+        "regimen_cycle": {
+          "quote": "The recommended initial dosage of TEMOZOLOMIDE is 150 mg/m2 once daily on Days 1 to 5 of each 28-day cycle.",
+          "section": "DOSAGE AND ADMINISTRATION"
+        },
+        "nadir_day": {
+          "quote": "the median nadirs occurred at 26 days for platelets (range: 21 to 40 days) and 28 days for neutrophils (range: 1 to 44 days)",
+          "section": "WARNINGS AND PRECAUTIONS 5.1, study MK-7365-006"
+        },
+        "not_cumulative": {
+          "quote": "myelosuppression usually occurred during the first few cycles of therapy and was generally not cumulative",
+          "section": "WARNINGS AND PRECAUTIONS 5.1"
+        }
+      },
+      "second_drug_potency": "ASSUMED; swept over declared values, never set to zero to admit a calendar",
+      "anchors": {
+        "label_regimen_feasible": true,
+        "label_regimen_nadir_anc": 1.4999999999999996,
+        "label_regimen_nadir_day_first_cycle": 28,
+        "label_regimen_nadir_day_1based": 28,
+        "label_regimen_peak_over_budget": 1.0,
+        "one_extra_day_feasible": false,
+        "one_extra_day_nadir_anc": 0.9911667466696639,
+        "nadir_day_residual_days": 0,
+        "worst_later_cycle_nadir_ratio": 0.999946236396376,
+        "cycles_non_cumulative_ratio_note": "1.0 means the deepest later-cycle nadir equals the first cycle's; the label states myelosuppression 'was generally not cumulative'",
+        "max_continuous_mg_m2_per_day": 69.0162125468497,
+        "suppression_budget_mg_m2": 69.0162125468497
+      },
+      "status": "anchored_to_fda_label_with_declared_kernel_shape",
+      "is_label_threshold": true,
+      "measured_in_this_repository": false,
+      "is_clinical_decision_support": false
+    }
+  },
+  "toxicity_comparison": {
+    "days": 365,
+    "target_cumulative_damage": 0.024638780457077958,
+    "target_rule": "0.5 x the least full-dose damage among the declared shapes (fallback: a shape was below half the standard's full-dose damage)",
+    "target_is_clinical_threshold": false,
+    "full_dose_damage": {
+      "standard 5/28": 0.11483347119624386,
+      "dose-dense 5/14": 0.22051516698858606,
+      "weekly 1/7": 0.049277560914155916,
+      "continuous daily": 0.5665393418079069
+    },
+    "shapes": [
+      {
+        "name": "standard 5/28",
+        "kind": "cyclic",
+        "on_days": 5,
+        "cycle_days": 28,
+        "description": "the label's regimen shape: 5 days on, 23 days off"
+      },
+      {
+        "name": "dose-dense 5/14",
+        "kind": "cyclic",
+        "on_days": 5,
+        "cycle_days": 14,
+        "description": "5 days on, 9 days off"
+      },
+      {
+        "name": "weekly 1/7",
+        "kind": "cyclic",
+        "on_days": 1,
+        "cycle_days": 7,
+        "description": "1 day on, 6 days off"
+      },
+      {
+        "name": "continuous daily",
+        "kind": "continuous",
+        "on_days": 0,
+        "cycle_days": 0,
+        "description": "every day for the horizon"
+      }
+    ],
+    "matches": [
+      {
+        "shape": "standard 5/28",
+        "target_cumulative_damage": 0.024638780457077958,
+        "matched_scale": 0.36561508178710933,
+        "matched_dose_mg_m2_per_day": 54.8422622680664,
+        "damage_at_matched_scale": 0.0246388784967442,
+        "residual": 9.803966624297167e-08,
+        "matched": true,
+        "iterations": 16,
+        "reason": "bisection converged",
+        "scale_units": "fraction of the full 150 mg/m2 calendar dose"
+      },
+      {
+        "shape": "dose-dense 5/14",
+        "target_cumulative_damage": 0.024638780457077958,
+        "matched_scale": 0.24944084167480468,
+        "matched_dose_mg_m2_per_day": 37.4161262512207,
+        "damage_at_matched_scale": 0.024639017552319308,
+        "residual": 2.3709524134968296e-07,
+        "matched": true,
+        "iterations": 17,
+        "reason": "bisection converged",
+        "scale_units": "fraction of the full 150 mg/m2 calendar dose"
+      },
+      {
+        "shape": "weekly 1/7",
+        "target_cumulative_damage": 0.024638780457077958,
+        "matched_scale": 0.6509863281249999,
+        "matched_dose_mg_m2_per_day": 97.64794921874999,
+        "damage_at_matched_scale": 0.024638493789620408,
+        "residual": -2.8666745754968304e-07,
+        "matched": true,
+        "iterations": 10,
+        "reason": "bisection converged",
+        "scale_units": "fraction of the full 150 mg/m2 calendar dose"
+      },
+      {
+        "shape": "continuous daily",
+        "target_cumulative_damage": 0.024638780457077958,
+        "matched_scale": 0.10963294982910157,
+        "matched_dose_mg_m2_per_day": 16.444942474365234,
+        "damage_at_matched_scale": 0.02463917280811756,
+        "residual": 3.9235103960200135e-07,
+        "matched": true,
+        "iterations": 17,
+        "reason": "bisection converged",
+        "scale_units": "fraction of the full 150 mg/m2 calendar dose"
+      }
+    ],
+    "matched_profiles": [
+      {
+        "shape": "standard 5/28",
+        "scale": 0.36561508178710933,
+        "dose_mg_m2_per_day_at_full": 150.0,
+        "scale_units": "fraction of the full 150 mg/m2 calendar dose",
+        "days": 365,
+        "schedule_text": "A: 150 mg/m2/d at 0.365615 x full x5 d, every 28 d (14 blocks)",
+        "pk": {
+          "auc_total_mg_h_l": 643.9711089886512,
+          "mean_daily_auc_mg_h_l": 1.7643044081880854,
+          "cmax_mg_l": 2.755544642836699,
+          "tmax_h": 73.0,
+          "time_above_ec50_days": 9.625,
+          "total_mg_m2": 3838.958358764648,
+          "dose_days": 66,
+          "on_fraction": 0.18082191780821918,
+          "ec50_mg_l": 1.0
+        },
+        "cumulative_damage": 0.0246388784967442,
+        "damage_auc": 5.069055624979315,
+        "pd_effect_auc": 5.372334246030297,
+        "acute_screen": {
+          "anc_nadir_x10e9_l": 3.4031547546386713,
+          "anc_nadir_day": 28,
+          "feasible_under_label_floor": true,
+          "days_below_label_floor": 0,
+          "days_mild": 0,
+          "days_moderate": 0,
+          "days_severe": 0,
+          "severity_scale": "declared: mild [1.0, 1.5), moderate [0.5, 1.0), severe < 0.5 x10^9/L; NOT CTCAE grades"
+        },
+        "total_mg_m2": 3838.958358764648,
+        "on_fraction": 0.18082191780821918,
+        "is_measured_biology": false
+      },
+      {
+        "shape": "dose-dense 5/14",
+        "scale": 0.24944084167480468,
+        "dose_mg_m2_per_day_at_full": 150.0,
+        "scale_units": "fraction of the full 150 mg/m2 calendar dose",
+        "days": 365,
+        "schedule_text": "A: 150 mg/m2/d at 0.249441 x full x5 d, every 14 d (27 blocks)",
+        "pk": {
+          "auc_total_mg_h_l": 872.0423595771617,
+          "mean_daily_auc_mg_h_l": 2.3891571495264703,
+          "cmax_mg_l": 1.8799699717582037,
+          "tmax_h": 97.0,
+          "time_above_ec50_days": 13.645833333333334,
+          "total_mg_m2": 5051.177043914795,
+          "dose_days": 131,
+          "on_fraction": 0.3589041095890411,
+          "ec50_mg_l": 1.0
+        },
+        "cumulative_damage": 0.024639017552319308,
+        "damage_auc": 4.8647148548254915,
+        "pd_effect_auc": 5.336491735242291,
+        "acute_screen": {
+          "anc_nadir_x10e9_l": 3.7298316139919905,
+          "anc_nadir_day": 42,
+          "feasible_under_label_floor": true,
+          "days_below_label_floor": 0,
+          "days_mild": 0,
+          "days_moderate": 0,
+          "days_severe": 0,
+          "severity_scale": "declared: mild [1.0, 1.5), moderate [0.5, 1.0), severe < 0.5 x10^9/L; NOT CTCAE grades"
+        },
+        "total_mg_m2": 5051.177043914795,
+        "on_fraction": 0.3589041095890411,
+        "is_measured_biology": false
+      },
+      {
+        "shape": "weekly 1/7",
+        "scale": 0.6509863281249999,
+        "dose_mg_m2_per_day_at_full": 150.0,
+        "scale_units": "fraction of the full 150 mg/m2 calendar dose",
+        "days": 365,
+        "schedule_text": "A: 150 mg/m2/d at 0.650986 x full x1 d, every 7 d (53 blocks)",
+        "pk": {
+          "auc_total_mg_h_l": 920.7588397976442,
+          "mean_daily_auc_mg_h_l": 2.52262695834971,
+          "cmax_mg_l": 4.905789181147594,
+          "tmax_h": 1.0,
+          "time_above_ec50_days": 11.041666666666666,
+          "total_mg_m2": 5175.341308593749,
+          "dose_days": 53,
+          "on_fraction": 0.14520547945205478,
+          "ec50_mg_l": 1.0
+        },
+        "cumulative_damage": 0.024638493789620408,
+        "damage_auc": 4.784910510894296,
+        "pd_effect_auc": 5.322346655737633,
+        "acute_screen": {
+          "anc_nadir_x10e9_l": 3.8869665146122627,
+          "anc_nadir_day": 38,
+          "feasible_under_label_floor": true,
+          "days_below_label_floor": 0,
+          "days_mild": 0,
+          "days_moderate": 0,
+          "days_severe": 0,
+          "severity_scale": "declared: mild [1.0, 1.5), moderate [0.5, 1.0), severe < 0.5 x10^9/L; NOT CTCAE grades"
+        },
+        "total_mg_m2": 5175.341308593749,
+        "on_fraction": 0.14520547945205478,
+        "is_measured_biology": false
+      },
+      {
+        "shape": "continuous daily",
+        "scale": 0.10963294982910157,
+        "dose_mg_m2_per_day_at_full": 150.0,
+        "scale_units": "fraction of the full 150 mg/m2 calendar dose",
+        "days": 365,
+        "schedule_text": "A: 150 mg/m2/d at 0.109633 x full x365 d (single block)",
+        "pk": {
+          "auc_total_mg_h_l": 1067.905766395315,
+          "mean_daily_auc_mg_h_l": 2.925769223000863,
+          "cmax_mg_l": 0.8262746878583953,
+          "tmax_h": 97.0,
+          "time_above_ec50_days": 0.0,
+          "total_mg_m2": 6002.404003143311,
+          "dose_days": 365,
+          "on_fraction": 1.0,
+          "ec50_mg_l": 1.0
+        },
+        "cumulative_damage": 0.02463917280811756,
+        "damage_auc": 4.72506995975516,
+        "pd_effect_auc": 5.312074750409942,
+        "acute_screen": {
+          "anc_nadir_x10e9_l": 3.7851704606420387,
+          "anc_nadir_day": 40,
+          "feasible_under_label_floor": true,
+          "days_below_label_floor": 0,
+          "days_mild": 0,
+          "days_moderate": 0,
+          "days_severe": 0,
+          "severity_scale": "declared: mild [1.0, 1.5), moderate [0.5, 1.0), severe < 0.5 x10^9/L; NOT CTCAE grades"
+        },
+        "total_mg_m2": 6002.404003143311,
+        "on_fraction": 1.0,
+        "is_measured_biology": false
+      }
+    ],
+    "equal_dose_table": [
+      {
+        "shape": "standard 5/28",
+        "scale": 1.0,
+        "dose_mg_m2_per_day_at_full": 150.0,
+        "scale_units": "fraction of the full 150 mg/m2 calendar dose",
+        "days": 365,
+        "schedule_text": "A: 150 mg/m2/d x5 d, every 28 d (14 blocks)",
+        "pk": {
+          "auc_total_mg_h_l": 1761.3362825213605,
+          "mean_daily_auc_mg_h_l": 4.825578856222905,
+          "cmax_mg_l": 7.536736803546852,
+          "tmax_h": 97.0,
+          "time_above_ec50_days": 16.5,
+          "total_mg_m2": 10500.0,
+          "dose_days": 66,
+          "on_fraction": 0.18082191780821918,
+          "ec50_mg_l": 1.0
+        },
+        "cumulative_damage": 0.12390400102009652,
+        "damage_auc": 25.94559185522501,
+        "pd_effect_auc": 28.68127471080914,
+        "acute_screen": {
+          "anc_nadir_x10e9_l": 1.4999999999999996,
+          "anc_nadir_day": 28,
+          "feasible_under_label_floor": true,
+          "days_below_label_floor": 11,
+          "days_mild": 11,
+          "days_moderate": 0,
+          "days_severe": 0,
+          "severity_scale": "declared: mild [1.0, 1.5), moderate [0.5, 1.0), severe < 0.5 x10^9/L; NOT CTCAE grades"
+        },
+        "total_mg_m2": 10500.0,
+        "on_fraction": 0.18082191780821918,
+        "is_measured_biology": false
+      },
+      {
+        "shape": "dose-dense 5/14",
+        "scale": 1.0,
+        "dose_mg_m2_per_day_at_full": 150.0,
+        "scale_units": "fraction of the full 150 mg/m2 calendar dose",
+        "days": 365,
+        "schedule_text": "A: 150 mg/m2/d x5 d, every 14 d (27 blocks)",
+        "pk": {
+          "auc_total_mg_h_l": 3495.98868301624,
+          "mean_daily_auc_mg_h_l": 9.578051186345863,
+          "cmax_mg_l": 7.536736803546852,
+          "tmax_h": 97.0,
+          "time_above_ec50_days": 32.75,
+          "total_mg_m2": 20250.0,
+          "dose_days": 131,
+          "on_fraction": 0.3589041095890411,
+          "ec50_mg_l": 1.0
+        },
+        "cumulative_damage": 0.23655404510229122,
+        "damage_auc": 48.77165411563479,
+        "pd_effect_auc": 58.645254230545966,
+        "acute_screen": {
+          "anc_nadir_x10e9_l": 1.4124206732268956,
+          "anc_nadir_day": 42,
+          "feasible_under_label_floor": false,
+          "days_below_label_floor": 73,
+          "days_mild": 73,
+          "days_moderate": 0,
+          "days_severe": 0,
+          "severity_scale": "declared: mild [1.0, 1.5), moderate [0.5, 1.0), severe < 0.5 x10^9/L; NOT CTCAE grades"
+        },
+        "total_mg_m2": 20250.0,
+        "on_fraction": 0.3589041095890411,
+        "is_measured_biology": false
+      },
+      {
+        "shape": "weekly 1/7",
+        "scale": 1.0,
+        "dose_mg_m2_per_day_at_full": 150.0,
+        "scale_units": "fraction of the full 150 mg/m2 calendar dose",
+        "days": 365,
+        "schedule_text": "A: 150 mg/m2/d x1 d, every 7 d (53 blocks)",
+        "pk": {
+          "auc_total_mg_h_l": 1414.405802422388,
+          "mean_daily_auc_mg_h_l": 3.875084390198323,
+          "cmax_mg_l": 7.53593273652531,
+          "tmax_h": 1.0,
+          "time_above_ec50_days": 13.25,
+          "total_mg_m2": 7950.0,
+          "dose_days": 53,
+          "on_fraction": 0.14520547945205478,
+          "ec50_mg_l": 1.0
+        },
+        "cumulative_damage": 0.05473619994236043,
+        "damage_auc": 10.693556389404543,
+        "pd_effect_auc": 12.031965958672904,
+        "acute_screen": {
+          "anc_nadir_x10e9_l": 3.558300521988804,
+          "anc_nadir_day": 38,
+          "feasible_under_label_floor": true,
+          "days_below_label_floor": 0,
+          "days_mild": 0,
+          "days_moderate": 0,
+          "days_severe": 0,
+          "severity_scale": "declared: mild [1.0, 1.5), moderate [0.5, 1.0), severe < 0.5 x10^9/L; NOT CTCAE grades"
+        },
+        "total_mg_m2": 7950.0,
+        "on_fraction": 0.14520547945205478,
+        "is_measured_biology": false
+      },
+      {
+        "shape": "continuous daily",
+        "scale": 1.0,
+        "dose_mg_m2_per_day_at_full": 150.0,
+        "scale_units": "fraction of the full 150 mg/m2 calendar dose",
+        "days": 365,
+        "schedule_text": "A: 150 mg/m2/d x365 d (single block)",
+        "pk": {
+          "auc_total_mg_h_l": 9740.737324499516,
+          "mean_daily_auc_mg_h_l": 26.686951573971278,
+          "cmax_mg_l": 7.536736803546852,
+          "tmax_h": 97.0,
+          "time_above_ec50_days": 91.25,
+          "total_mg_m2": 54750.0,
+          "dose_days": 365,
+          "on_fraction": 1.0,
+          "ec50_mg_l": 1.0
+        },
+        "cumulative_damage": 0.5849981499503462,
+        "damage_auc": 130.80064927357685,
+        "pd_effect_auc": 199.76560642325222,
+        "acute_screen": {
+          "anc_nadir_x10e9_l": 0.0,
+          "anc_nadir_day": 29,
+          "feasible_under_label_floor": false,
+          "days_below_label_floor": 340,
+          "days_mild": 1,
+          "days_moderate": 1,
+          "days_severe": 338,
+          "severity_scale": "declared: mild [1.0, 1.5), moderate [0.5, 1.0), severe < 0.5 x10^9/L; NOT CTCAE grades"
+        },
+        "total_mg_m2": 54750.0,
+        "on_fraction": 1.0,
+        "is_measured_biology": false
+      }
+    ],
+    "controls": {
+      "all_shapes_matched": true,
+      "match_residual_at_most_1e_4": true,
+      "damage_monotone_in_dose": true,
+      "monotonicity_by_shape": {
+        "standard 5/28": true,
+        "dose-dense 5/14": true,
+        "weekly 1/7": true,
+        "continuous daily": true
+      },
+      "continuous_full_dose_exceeds_standard_full_dose": true,
+      "same_schedule_reproduces": true,
+      "unreachable_target_is_refused": true,
+      "matched_profiles_meet_acute_floor": true,
+      "passed": true
+    },
+    "sensitivity": {
+      "variants": [
+        {
+          "variant": "base",
+          "changed": "declared defaults",
+          "target": 0.024638780457077958,
+          "target_rule": "0.5 x the least full-dose damage among the declared shapes (fallback: a shape was below half the standard's full-dose damage)",
+          "full_dose_damage": {
+            "standard 5/28": 0.11483347119624386,
+            "dose-dense 5/14": 0.22051516698858606,
+            "weekly 1/7": 0.049277560914155916,
+            "continuous daily": 0.5665393418079069
+          },
+          "matched_scales": {
+            "standard 5/28": 0.38753417968750004,
+            "dose-dense 5/14": 0.264388427734375,
+            "weekly 1/7": 0.68989990234375,
+            "continuous daily": 0.11631744384765624
+          },
+          "matched": {
+            "standard 5/28": true,
+            "dose-dense 5/14": true,
+            "weekly 1/7": true,
+            "continuous daily": true
+          },
+          "all_matched": true
+        },
+        {
+          "variant": "effect_half_life_1d",
+          "changed": "effect compartment half-life 1 d",
+          "target": 0.06537989236603547,
+          "target_rule": "0.5 x full-dose standard cumulative damage",
+          "full_dose_damage": {
+            "standard 5/28": 0.13075978473207095,
+            "dose-dense 5/14": 0.24327131004513777,
+            "weekly 1/7": 0.07156444040694411,
+            "continuous daily": 0.5650464716147471
+          },
+          "matched_scales": {
+            "standard 5/28": 0.589232177734375,
+            "dose-dense 5/14": 0.38940734863281246,
+            "weekly 1/7": 0.94561767578125,
+            "continuous daily": 0.19254333496093745
+          },
+          "matched": {
+            "standard 5/28": true,
+            "dose-dense 5/14": true,
+            "weekly 1/7": true,
+            "continuous daily": true
+          },
+          "all_matched": true
+        },
+        {
+          "variant": "effect_half_life_4d",
+          "changed": "effect compartment half-life 4 d",
+          "target": 0.01993495192507512,
+          "target_rule": "0.5 x the least full-dose damage among the declared shapes (fallback: a shape was below half the standard's full-dose damage)",
+          "full_dose_damage": {
+            "standard 5/28": 0.08944265388465764,
+            "dose-dense 5/14": 0.1988151244103999,
+            "weekly 1/7": 0.03986990385015024,
+            "continuous daily": 0.5648768295335037
+          },
+          "matched_scales": {
+            "standard 5/28": 0.42958984375,
+            "dose-dense 5/14": 0.27031005859374996,
+            "weekly 1/7": 0.6969091796874999,
+            "continuous daily": 0.1050482177734375
+          },
+          "matched": {
+            "standard 5/28": true,
+            "dose-dense 5/14": true,
+            "weekly 1/7": true,
+            "continuous daily": true
+          },
+          "all_matched": true
+        },
+        {
+          "variant": "ec50_0.5",
+          "changed": "EC50 0.5 mg/L",
+          "target": 0.11825249526968047,
+          "target_rule": "0.5 x full-dose standard cumulative damage",
+          "full_dose_damage": {
+            "standard 5/28": 0.23650499053936094,
+            "dose-dense 5/14": 0.41772375647305904,
+            "weekly 1/7": 0.15558000774206465,
+            "continuous daily": 0.7128100927783718
+          },
+          "matched_scales": {
+            "standard 5/28": 0.5112841796875,
+            "dose-dense 5/14": 0.32046264648437495,
+            "weekly 1/7": 0.8343151855468751,
+            "continuous daily": 0.13526062011718748
+          },
+          "matched": {
+            "standard 5/28": true,
+            "dose-dense 5/14": true,
+            "weekly 1/7": true,
+            "continuous daily": true
+          },
+          "all_matched": true
+        },
+        {
+          "variant": "ec50_2.0",
+          "changed": "EC50 2.0 mg/L",
+          "target": 0.006616194263762558,
+          "target_rule": "0.5 x the least full-dose damage among the declared shapes (fallback: a shape was below half the standard's full-dose damage)",
+          "full_dose_damage": {
+            "standard 5/28": 0.03896991259085092,
+            "dose-dense 5/14": 0.07870483690137299,
+            "weekly 1/7": 0.013232388527525117,
+            "continuous daily": 0.3010630195879193
+          },
+          "matched_scales": {
+            "standard 5/28": 0.38946777343749994,
+            "dose-dense 5/14": 0.2691015625,
+            "weekly 1/7": 0.7022265624999999,
+            "continuous daily": 0.11924804687500001
+          },
+          "matched": {
+            "standard 5/28": true,
+            "dose-dense 5/14": true,
+            "weekly 1/7": true,
+            "continuous daily": true
+          },
+          "all_matched": true
+        },
+        {
+          "variant": "hill_1.5",
+          "changed": "Hill 1.5",
+          "target": 0.0711335917897641,
+          "target_rule": "0.5 x full-dose standard cumulative damage",
+          "full_dose_damage": {
+            "standard 5/28": 0.1422671835795282,
+            "dose-dense 5/14": 0.26635021166625406,
+            "weekly 1/7": 0.09660239211235859,
+            "continuous daily": 0.5633844267394448
+          },
+          "matched_scales": {
+            "standard 5/28": 0.5296533203124999,
+            "dose-dense 5/14": 0.30843811035156243,
+            "weekly 1/7": 0.79044677734375,
+            "continuous daily": 0.12160461425781251
+          },
+          "matched": {
+            "standard 5/28": true,
+            "dose-dense 5/14": true,
+            "weekly 1/7": true,
+            "continuous daily": true
+          },
+          "all_matched": true
+        },
+        {
+          "variant": "hill_3.0",
+          "changed": "Hill 3.0",
+          "target": 0.00672472035458366,
+          "target_rule": "0.5 x the least full-dose damage among the declared shapes (fallback: a shape was below half the standard's full-dose damage)",
+          "full_dose_damage": {
+            "standard 5/28": 0.08163825105823175,
+            "dose-dense 5/14": 0.161539124761424,
+            "weekly 1/7": 0.01344944070916732,
+            "continuous daily": 0.5728344481483505
+          },
+          "matched_scales": {
+            "standard 5/28": 0.386083984375,
+            "dose-dense 5/14": 0.3005224609375,
+            "weekly 1/7": 0.7892382812500001,
+            "continuous daily": 0.15066894531250002
+          },
+          "matched": {
+            "standard 5/28": true,
+            "dose-dense 5/14": true,
+            "weekly 1/7": true,
+            "continuous daily": true
+          },
+          "all_matched": true
+        },
+        {
+          "variant": "repair_180d",
+          "changed": "repair half-life 180 d",
+          "target": 0.015727171734371062,
+          "target_rule": "0.5 x the least full-dose damage among the declared shapes (fallback: a shape was below half the standard's full-dose damage)",
+          "full_dose_damage": {
+            "standard 5/28": 0.07179266410123032,
+            "dose-dense 5/14": 0.14243496063715697,
+            "weekly 1/7": 0.031454343468742124,
+            "continuous daily": 0.39233456316967535
+          },
+          "matched_scales": {
+            "standard 5/28": 0.39406005859375,
+            "dose-dense 5/14": 0.26595947265625003,
+            "weekly 1/7": 0.6906249999999999,
+            "continuous daily": 0.11622680664062501
+          },
+          "matched": {
+            "standard 5/28": true,
+            "dose-dense 5/14": true,
+            "weekly 1/7": true,
+            "continuous daily": true
+          },
+          "all_matched": true
+        },
+        {
+          "variant": "no_repair",
+          "changed": "no damage repair",
+          "target": 0.029111215275280298,
+          "target_rule": "0.5 x the least full-dose damage among the declared shapes (fallback: a shape was below half the standard's full-dose damage)",
+          "full_dose_damage": {
+            "standard 5/28": 0.13656453444568864,
+            "dose-dense 5/14": 0.25939768474066915,
+            "weekly 1/7": 0.058222430550560596,
+            "continuous daily": 0.6502402841889271
+          },
+          "matched_scales": {
+            "standard 5/28": 0.38535888671875,
+            "dose-dense 5/14": 0.26396545410156247,
+            "weekly 1/7": 0.689658203125,
+            "continuous daily": 0.11637786865234376
+          },
+          "matched": {
+            "standard 5/28": true,
+            "dose-dense 5/14": true,
+            "weekly 1/7": true,
+            "continuous daily": true
+          },
+          "all_matched": true
+        }
+      ],
+      "scale_ranges": {
+        "standard 5/28": {
+          "min": 0.38535888671875,
+          "max": 0.589232177734375,
+          "relative_range": 0.5290478513459576
+        },
+        "dose-dense 5/14": {
+          "min": 0.26396545410156247,
+          "max": 0.38940734863281246,
+          "relative_range": 0.4752208767552794
+        },
+        "weekly 1/7": {
+          "min": 0.689658203125,
+          "max": 0.94561767578125,
+          "relative_range": 0.3711396043669729
+        },
+        "continuous daily": {
+          "min": 0.1050482177734375,
+          "max": 0.19254333496093745,
+          "relative_range": 0.8329043466135223
+        }
+      },
+      "max_relative_scale_range": 0.8329043466135223,
+      "rank_stable": true,
+      "decision": "MATCHED_DOSES_SENSITIVE_TO_DECLARED_PD_ASSUMPTIONS",
+      "stability_threshold": "rank stable and max relative range <= 0.25",
+      "note": "this sweeps the toxicity model only; efficacy at alternative matched doses was not rerun, so it is not a sensitivity analysis of the efficacy comparison"
+    },
+    "notes": [
+      "target is relative: 0.5 x the least full-dose damage among the declared shapes (fallback: a shape was below half the standard's full-dose damage); it is not a clinical threshold.",
+      "equal cumulative damage is NOT equal overall safety: the acute ANC nadir is reported separately and may fall below the label floor.",
+      "the PD parameters are declared assumptions; the sensitivity sweep shows how far the matched doses move when they change.",
+      "no schedule here is a treatment recommendation."
+    ]
+  },
+  "efficacy_comparison": {
+    "days": 365,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "reference_arm": "standard 5/28",
+    "arms": {
+      "standard 5/28": {
+        "scaled_name": "standard 5/28 @ 0.3656x",
+        "matched_scale": 0.36561508178710933,
+        "matched_dose_mg_m2_per_day": 54.8422622680664,
+        "cumulative_damage": 0.0246388784967442,
+        "acute_anc_nadir": 3.4031547546386713,
+        "acute_feasible": true,
+        "median_aubc": 1.3132278393582228,
+        "median_pfs_days": 191.0,
+        "median_dominance_day": 146.0,
+        "n_progressed": 16,
+        "engine_runs": 16,
+        "score": {
+          "name": "standard 5/28 @ 0.3656x",
+          "schedule": {
+            "blocks": [
+              {
+                "drug": "A",
+                "start_day": 0,
+                "duration_days": 5,
+                "dose_level": 0.36561508178710933,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 28,
+                "duration_days": 5,
+                "dose_level": 0.36561508178710933,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 56,
+                "duration_days": 5,
+                "dose_level": 0.36561508178710933,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 84,
+                "duration_days": 5,
+                "dose_level": 0.36561508178710933,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 112,
+                "duration_days": 5,
+                "dose_level": 0.36561508178710933,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 140,
+                "duration_days": 5,
+                "dose_level": 0.36561508178710933,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 168,
+                "duration_days": 5,
+                "dose_level": 0.36561508178710933,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 196,
+                "duration_days": 5,
+                "dose_level": 0.36561508178710933,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 224,
+                "duration_days": 5,
+                "dose_level": 0.36561508178710933,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 252,
+                "duration_days": 5,
+                "dose_level": 0.36561508178710933,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 280,
+                "duration_days": 5,
+                "dose_level": 0.36561508178710933,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 308,
+                "duration_days": 5,
+                "dose_level": 0.36561508178710933,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 336,
+                "duration_days": 5,
+                "dose_level": 0.36561508178710933,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 364,
+                "duration_days": 5,
+                "dose_level": 0.36561508178710933,
+                "dose_mg_m2": 150.0
+              }
+            ],
+            "total_mg_m2": 3838.958358764648,
+            "on_fraction": 0.1897018970189702,
+            "text": "A: 150 mg/m2/d at 0.365615 x full x5 d, every 28 d (14 blocks)"
+          },
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "n_seeds": 16,
+          "median_aubc": 1.3132278393582228,
+          "iqr_aubc": [
+            1.2837620152576985,
+            1.3373314764718112
+          ],
+          "median_dominance_day": 146.0,
+          "median_pfs_days": 191.0,
+          "median_toxicity": 24.13059539794919,
+          "n_progressed": 16,
+          "feasible": true,
+          "anc_nadir": 3.4031547546386713,
+          "engine_runs": 16,
+          "per_seed": {
+            "seed": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "aubc": [
+              1.3370083458224487,
+              1.3341661034181262,
+              1.2781992457158544,
+              1.2686047437278645,
+              1.3383008684198985,
+              1.3060110227109427,
+              1.320444656005503,
+              1.285425467204122,
+              1.3878958141232172,
+              1.2857654294005705,
+              1.3669516133480948,
+              1.278771659418428,
+              1.376261955245771,
+              1.2881508589197515,
+              1.331250909927256,
+              1.2723020024008422
+            ],
+            "dominance_day": [
+              145,
+              125,
+              146,
+              147,
+              146,
+              146,
+              145,
+              146,
+              124,
+              147,
+              145,
+              147,
+              145,
+              146,
+              146,
+              147
+            ],
+            "pfs_day": [
+              189,
+              168,
+              193,
+              194,
+              190,
+              192,
+              190,
+              193,
+              166,
+              193,
+              168,
+              193,
+              168,
+              193,
+              190,
+              194
+            ],
+            "progressed": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        }
+      },
+      "dose-dense 5/14": {
+        "scaled_name": "dose-dense 5/14 @ 0.2494x",
+        "matched_scale": 0.24944084167480468,
+        "matched_dose_mg_m2_per_day": 37.4161262512207,
+        "cumulative_damage": 0.024639017552319308,
+        "acute_anc_nadir": 3.7298316139919905,
+        "acute_feasible": true,
+        "median_aubc": 1.3180536634256288,
+        "median_pfs_days": 185.5,
+        "median_dominance_day": 101.0,
+        "n_progressed": 16,
+        "engine_runs": 16,
+        "score": {
+          "name": "dose-dense 5/14 @ 0.2494x",
+          "schedule": {
+            "blocks": [
+              {
+                "drug": "A",
+                "start_day": 0,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 14,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 28,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 42,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 56,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 70,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 84,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 98,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 112,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 126,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 140,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 154,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 168,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 182,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 196,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 210,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 224,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 238,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 252,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 266,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 280,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 294,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 308,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 322,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 336,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 350,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 364,
+                "duration_days": 5,
+                "dose_level": 0.24944084167480468,
+                "dose_mg_m2": 150.0
+              }
+            ],
+            "total_mg_m2": 5051.177043914795,
+            "on_fraction": 0.36585365853658536,
+            "text": "A: 150 mg/m2/d at 0.249441 x full x5 d, every 14 d (27 blocks)"
+          },
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "n_seeds": 16,
+          "median_aubc": 1.3180536634256288,
+          "iqr_aubc": [
+            1.305905555014235,
+            1.3571653671949275
+          ],
+          "median_dominance_day": 101.0,
+          "median_pfs_days": 185.5,
+          "median_toxicity": 32.676750259399384,
+          "n_progressed": 16,
+          "feasible": true,
+          "anc_nadir": 3.7298316139919905,
+          "engine_runs": 16,
+          "per_seed": {
+            "seed": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "aubc": [
+              1.3607191830563161,
+              1.3559807619077981,
+              1.3005707230273298,
+              1.2946410584292574,
+              1.316264088321715,
+              1.3343523899759846,
+              1.3456488291906574,
+              1.310540431742873,
+              1.4186856857437946,
+              1.3071891030573102,
+              1.4036044386460769,
+              1.3020549108850095,
+              1.4121056548672353,
+              1.3142827064234333,
+              1.3198432385295427,
+              1.2984555516428598
+            ],
+            "dominance_day": [
+              94,
+              91,
+              102,
+              102,
+              101,
+              96,
+              95,
+              101,
+              92,
+              101,
+              102,
+              102,
+              102,
+              102,
+              101,
+              102
+            ],
+            "pfs_day": [
+              179,
+              181,
+              192,
+              194,
+              185,
+              186,
+              181,
+              189,
+              167,
+              190,
+              167,
+              190,
+              167,
+              187,
+              184,
+              192
+            ],
+            "progressed": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        }
+      },
+      "weekly 1/7": {
+        "scaled_name": "weekly 1/7 @ 0.6510x",
+        "matched_scale": 0.6509863281249999,
+        "matched_dose_mg_m2_per_day": 97.64794921874999,
+        "cumulative_damage": 0.024638493789620408,
+        "acute_anc_nadir": 3.8869665146122627,
+        "acute_feasible": true,
+        "median_aubc": 1.3203926882413937,
+        "median_pfs_days": 185.0,
+        "median_dominance_day": 94.5,
+        "n_progressed": 16,
+        "engine_runs": 16,
+        "score": {
+          "name": "weekly 1/7 @ 0.6510x",
+          "schedule": {
+            "blocks": [
+              {
+                "drug": "A",
+                "start_day": 0,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 7,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 14,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 21,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 28,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 35,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 42,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 49,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 56,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 63,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 70,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 77,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 84,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 91,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 98,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 105,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 112,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 119,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 126,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 133,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 140,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 147,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 154,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 161,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 168,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 175,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 182,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 189,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 196,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 203,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 210,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 217,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 224,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 231,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 238,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 245,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 252,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 259,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 266,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 273,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 280,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 287,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 294,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 301,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 308,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 315,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 322,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 329,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 336,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 343,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 350,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 357,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              },
+              {
+                "drug": "A",
+                "start_day": 364,
+                "duration_days": 1,
+                "dose_level": 0.6509863281249999,
+                "dose_mg_m2": 150.0
+              }
+            ],
+            "total_mg_m2": 5175.341308593749,
+            "on_fraction": 0.14520547945205478,
+            "text": "A: 150 mg/m2/d at 0.650986 x full x1 d, every 7 d (53 blocks)"
+          },
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "n_seeds": 16,
+          "median_aubc": 1.3203926882413937,
+          "iqr_aubc": [
+            1.3086747416820272,
+            1.3597746685842274
+          ],
+          "median_dominance_day": 94.5,
+          "median_pfs_days": 185.0,
+          "median_toxicity": 34.502275390625016,
+          "n_progressed": 16,
+          "feasible": true,
+          "anc_nadir": 3.8869665146122627,
+          "engine_runs": 16,
+          "per_seed": {
+            "seed": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "aubc": [
+              1.3635148421035992,
+              1.3585279440777702,
+              1.3030212658359208,
+              1.2978427740028688,
+              1.3185651448836067,
+              1.3377397242767717,
+              1.3484918277427842,
+              1.313445101569176,
+              1.4221752064487936,
+              1.3100123737230718,
+              1.4077451025554324,
+              1.3046618455588934,
+              1.4162136268792558,
+              1.317267684913593,
+              1.3222202315991807,
+              1.301651988489891
+            ],
+            "dominance_day": [
+              92,
+              89,
+              95,
+              95,
+              94,
+              93,
+              93,
+              95,
+              91,
+              94,
+              99,
+              97,
+              98,
+              95,
+              94,
+              96
+            ],
+            "pfs_day": [
+              177,
+              180,
+              189,
+              193,
+              185,
+              185,
+              180,
+              187,
+              165,
+              188,
+              166,
+              188,
+              166,
+              186,
+              185,
+              190
+            ],
+            "progressed": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        }
+      },
+      "continuous daily": {
+        "scaled_name": "continuous daily @ 0.1096x",
+        "matched_scale": 0.10963294982910157,
+        "matched_dose_mg_m2_per_day": 16.444942474365234,
+        "cumulative_damage": 0.02463917280811756,
+        "acute_anc_nadir": 3.7851704606420387,
+        "acute_feasible": true,
+        "median_aubc": 1.3241020246293993,
+        "median_pfs_days": 181.5,
+        "median_dominance_day": 80.0,
+        "n_progressed": 16,
+        "engine_runs": 16,
+        "score": {
+          "name": "continuous daily @ 0.1096x",
+          "schedule": {
+            "blocks": [
+              {
+                "drug": "A",
+                "start_day": 0,
+                "duration_days": 365,
+                "dose_level": 0.10963294982910157,
+                "dose_mg_m2": 150.0
+              }
+            ],
+            "total_mg_m2": 6002.404003143311,
+            "on_fraction": 1.0,
+            "text": "A: 150 mg/m2/d at 0.109633 x full x365 d (single block)"
+          },
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "n_seeds": 16,
+          "median_aubc": 1.3241020246293993,
+          "iqr_aubc": [
+            1.3138981834046748,
+            1.3636147896870332
+          ],
+          "median_dominance_day": 80.0,
+          "median_pfs_days": 181.5,
+          "median_toxicity": 40.016026687621945,
+          "n_progressed": 16,
+          "feasible": true,
+          "anc_nadir": 3.7851704606420387,
+          "engine_runs": 16,
+          "per_seed": {
+            "seed": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "aubc": [
+              1.3677951094743765,
+              1.3622213497579188,
+              1.3077325417745083,
+              1.3049280002375945,
+              1.3216956272203835,
+              1.3445244196289305,
+              1.3529812479507068,
+              1.3187268879986618,
+              1.4280426862878093,
+              1.315460861586115,
+              1.4154619753767437,
+              1.309210148860354,
+              1.4225037207591495,
+              1.3227522263144342,
+              1.3254518229443644,
+              1.3082736019877934
+            ],
+            "dominance_day": [
+              78,
+              76,
+              80,
+              80,
+              80,
+              78,
+              78,
+              80,
+              78,
+              80,
+              85,
+              81,
+              85,
+              80,
+              79,
+              80
+            ],
+            "pfs_day": [
+              173,
+              176,
+              185,
+              187,
+              182,
+              180,
+              176,
+              183,
+              161,
+              184,
+              161,
+              184,
+              160,
+              182,
+              181,
+              185
+            ],
+            "progressed": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        }
+      }
+    },
+    "paired_differences_vs_reference": {
+      "dose-dense 5/14": {
+        "aubc": {
+          "median_paired_difference": 0.025159568861952697,
+          "ci95": [
+            0.022371477311475374,
+            0.02718884098321739
+          ],
+          "n_pairs": 16,
+          "verdict": "HIGHER_THAN_REFERENCE",
+          "direction": "lower_is_better"
+        },
+        "pfs_days": {
+          "median_paired_difference": -3.0,
+          "ci95": [
+            -6.0,
+            -1.0
+          ],
+          "n_pairs": 16,
+          "verdict": "LOWER_THAN_REFERENCE",
+          "direction": "higher_is_better"
+        },
+        "dominance_day": {
+          "median_paired_difference": -45.0,
+          "ci95": [
+            -45.5,
+            -44.0
+          ],
+          "n_pairs": 16,
+          "verdict": "LOWER_THAN_REFERENCE",
+          "direction": "higher_is_better"
+        }
+      },
+      "weekly 1/7": {
+        "aubc": {
+          "median_paired_difference": 0.028033403051167527,
+          "ci95": [
+            0.0248220201200664,
+            0.030422763779835216
+          ],
+          "n_pairs": 16,
+          "verdict": "HIGHER_THAN_REFERENCE",
+          "direction": "lower_is_better"
+        },
+        "pfs_days": {
+          "median_paired_difference": -5.0,
+          "ci95": [
+            -6.0,
+            -2.0
+          ],
+          "n_pairs": 16,
+          "verdict": "LOWER_THAN_REFERENCE",
+          "direction": "higher_is_better"
+        },
+        "dominance_day": {
+          "median_paired_difference": -51.0,
+          "ci95": [
+            -52.0,
+            -49.0
+          ],
+          "n_pairs": 16,
+          "verdict": "LOWER_THAN_REFERENCE",
+          "direction": "higher_is_better"
+        }
+      },
+      "continuous daily": {
+        "aubc": {
+          "median_paired_difference": 0.03291900636987177,
+          "ci95": [
+            0.02969543218554449,
+            0.036557382156335305
+          ],
+          "n_pairs": 16,
+          "verdict": "HIGHER_THAN_REFERENCE",
+          "direction": "lower_is_better"
+        },
+        "pfs_days": {
+          "median_paired_difference": -9.0,
+          "ci95": [
+            -10.0,
+            -7.5
+          ],
+          "n_pairs": 16,
+          "verdict": "LOWER_THAN_REFERENCE",
+          "direction": "higher_is_better"
+        },
+        "dominance_day": {
+          "median_paired_difference": -66.0,
+          "ci95": [
+            -67.0,
+            -63.0
+          ],
+          "n_pairs": 16,
+          "verdict": "LOWER_THAN_REFERENCE",
+          "direction": "higher_is_better"
+        }
+      }
+    },
+    "engine_runs": 64,
+    "wall_seconds": 208.4,
+    "decision": "AT_LEAST_ONE_ARM_SEPARATES_FROM_MATCHED_REFERENCE",
+    "clinical_benefit": "UNKNOWN",
+    "notes": [
+      "all arms are matched to the same modeled cumulative damage; differences are not a dose-escalation effect.",
+      "the reference is the standard 5/28 shape at its matched dose, not the full-dose label regimen.",
+      "paired 95% intervals are percentile bootstraps over seeds; they describe simulation spread, not clinical uncertainty.",
+      "arms better than the reference on at least one endpoint: none; arms worse on at least one endpoint: dose-dense 5/14, weekly 1/7, continuous daily"
+    ],
+    "separating_arms": {
+      "better": [],
+      "worse": [
+        "dose-dense 5/14",
+        "weekly 1/7",
+        "continuous daily"
+      ],
+      "mixed": [],
+      "any": true
+    },
+    "decision_rule": "separation is any non-indistinguishable verdict in either direction"
+  },
+  "decision": {
+    "toxicity_matching_passed": true,
+    "sensitivity": "MATCHED_DOSES_SENSITIVE_TO_DECLARED_PD_ASSUMPTIONS",
+    "efficacy": "AT_LEAST_ONE_ARM_SEPARATES_FROM_MATCHED_REFERENCE",
+    "clinical_benefit": "UNKNOWN",
+    "is_clinical_decision_support": false
+  },
+  "provenance": {
+    "pk": "TRANSCRIBED from the FDA label's section 12.3 (oral Cmax 7.5 mcg/mL at 150 mg/m2; clearance 5.5 L/hr/m2; half-life 1.8 h); volume derived as CL/ke; absorption half-life declared, and the resulting Cmax residual is reported.",
+    "pd": "DECLARED ASSUMPTIONS: effect-compartment lag, EC50, Hill, damage formation and repair. No PD measurement exists in this repository.",
+    "acute_screen": "PRESERVED: the incumbent label-anchored MyelosuppressionModel, unchanged.",
+    "efficacy": "MEASURED on the real TumorEvolutionSimulator; no interpolation or back-filling.",
+    "clinical": "NOT CLAIMED: this is a simulation comparison, not a dosing recommendation; clinical_benefit is UNKNOWN.",
+    "what_would_change_this": [
+      "measured plasma concentration-time data in this cohort, not just label summary values",
+      "measured PD biomarkers for cumulative marrow or organ injury",
+      "a population PK model with inter-individual variability",
+      "a governed cohort linking dose, exposure, toxicity and outcome"
+    ]
+  },
+  "wall_seconds": {
+    "efficacy": 208.5,
+    "total": 217.5
+  }
+}

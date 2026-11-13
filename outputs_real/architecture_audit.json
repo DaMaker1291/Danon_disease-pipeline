@@ -114,7 +114,7 @@
       "claim": "the UI receives ESTABLISHED or PROVEN_FAILED",
       "correction": "the evidence vocabulary has five members -- ESTABLISHED, EMERGING_HUMAN, ANIMAL_ONLY, PROVEN_FAILED, UNKNOWN -- and the app artifact carries a per-claim row with its own verdict and detail, so a failing check is a visible row rather than a dropped one. A two-state description cannot represent 'measured in animals, not in humans', which is where most of this repository's honesty lives.",
       "evidence": [
-        "danon/cure.py::EvidenceStatus",
+        "danon/provenance.py::EvidenceStatus",
         "danon/app_artifacts.py::build_claims_artifact",
         "frontend/public/artifacts/claims.json"
       ]
@@ -312,7 +312,7 @@
     "The rule set is declared and finite. A drift no rule names -- a wrong constant, an invented citation, a swapped sign -- is not reported, and absence of a finding is not evidence of accuracy.",
     "A rule is matched on literal phrases, so a reworded version of the same wrong statement can slip past it; the document digest recorded here is what makes a silent rewrite visible, not the matching itself."
   ],
-  "generated_utc": "2026-10-04T22:30:07Z",
+  "generated_utc": "2026-10-23T00:34:10Z",
   "what_this_is": "An audit of the submitted EvoTwin-10X architecture write-up against the code it describes. The document is preserved verbatim; every refuted or qualified statement is carried here with the code that judges it.",
   "provenance": {
     "engine_is_stochastic": "established",
@@ -326,5 +326,5 @@
     "The rule set is declared and finite. A drift no rule names -- a wrong constant, an invented citation, a swapped sign -- is not reported, and absence of a finding is not evidence of accuracy.",
     "A rule is matched on literal phrases, so a reworded version of the same wrong statement can slip past it; the document digest recorded here is what makes a silent rewrite visible, not the matching itself."
   ],
-  "wall_seconds": 0.02
+  "wall_seconds": 0.08
 }

@@ -1,7 +1,7 @@
 {
  "key": "paired_extension",
  "title": "Paired-seed PFS extension \u2014 its own estimand, with its censoring",
- "generated_utc": "2026-10-17T13:32:11Z",
+ "generated_utc": "2026-10-23T19:45:52Z",
  "source": "danon.paired_extension over outputs_real/campaign_log.json (recorded paired replicates)",
  "notes": [
   "computed from recorded replicates, no engine run; the bootstrap seed is fixed so the interval is reproducible",

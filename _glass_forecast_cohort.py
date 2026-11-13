@@ -19,17 +19,27 @@ import os
 from datetime import datetime, timezone
 
 from danon.evolution_forecast import (
+    calibrated_change,
+    purity_comparison,
     change_examples,
     cross_validated_change,
     cross_validated_detection,
     detection_examples,
     evaluate_change,
     evaluate_detection,
+    exposure_comparison,
+    feature_set_comparison,
     forecast_provenance,
     paired_spectra,
     records_from_cache,
     timepoint_census,
     what_this_forecast_cannot_say,
+)
+from danon.treatment_exposure import (
+    attach_exposure,
+    attach_purity,
+    exposure_census,
+    what_exposure_cannot_show,
 )
 from danon.variants import clone_fraction_lower_bound
 
@@ -64,6 +74,65 @@ def main() -> dict:
     task_b = evaluate_change(chg_rows)
     cv_a = cross_validated_detection(det_rows)
     cv_b = cross_validated_change(chg_rows)
+    # Does the earlier specimen's OWN context (truncal-vs-branch fraction, how
+    # many variants that draw held, and a train-fold gene prior) add out-of-fold
+    # skill beyond allele fraction and depth? Paired on the same folds, with a
+    # context-shuffle null, because a larger model gains something by chance and
+    # that has to be measured rather than argued.
+    context_a = feature_set_comparison(det_rows, "detection", n_permutations=200)
+    context_b = feature_set_comparison(chg_rows, "change", n_permutations=200)
+
+    # The clinical side of the same study, read once by _glass_clinical_probe.py
+    # and attached per patient. It answers the two questions that would most
+    # improve a forecast -- how long the gap was, and what the tumour was under.
+    # The first is not published by the release (no date/day column), which the
+    # census records; the second is, so it is measured.
+    exposure_a = exposure_comparison(
+        attach_exposure(det_rows), "detection", n_permutations=200
+    )
+    exposure_b = exposure_comparison(
+        attach_exposure(chg_rows), "change", n_permutations=200
+    )
+    census_exposure = exposure_census()
+
+    # Purity is the confounder this forecast's own limitations name: the same
+    # biology reads as a different allele fraction at a different tumour
+    # content. Only the PRIMARY value enters, because the later specimen's
+    # purity is not known when the forecast is made. Its coverage is thin (a
+    # little under half the rows), which is reported beside the result rather
+    # than used to excuse it.
+    det_purity = attach_purity(attach_exposure(det_rows))
+    chg_purity = attach_purity(attach_exposure(chg_rows))
+    purity_a = purity_comparison(det_purity, "detection", n_permutations=200)
+    purity_b = purity_comparison(chg_purity, "change", n_permutations=200)
+
+    # The change task has never beaten persistence because the fitted line
+    # over-predicts how far a fraction moves. Calibrating the magnitude inside
+    # each training fold is the one intervention that changes that, and it is
+    # recorded with its own interval rather than folded into task B.
+    calibrated_b = calibrated_change(chg_rows)
+    purity_coverage = {
+        "n_rows_with_primary_purity": sum(
+            1 for e in det_purity if e.primary_purity is not None
+        ),
+        "n_rows": len(det_purity),
+        "share": (
+            sum(1 for e in det_purity if e.primary_purity is not None)
+            / len(det_purity)
+            if det_purity
+            else None
+        ),
+        "both_specimens": sum(
+            1
+            for e in det_purity
+            if e.primary_purity is not None and e.recurrence_purity is not None
+        ),
+        "note": (
+            "purity is published for a little under half the specimens; a "
+            "non-resolvable result under that coverage is a weak test, not "
+            "evidence that purity is irrelevant"
+        ),
+    }
     census = timepoint_census(raw)
 
     # The verdicts are INTERVAL-aware and read from the CROSS-VALIDATED estimate,
@@ -170,7 +239,7 @@ def main() -> dict:
     cal_reading = cal_a.get("reading", "calibration was not measured")
 
     record = {
-        "record_version": "glass_evolution_forecast_v5",
+        "record_version": "glass_evolution_forecast_v9",
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "source": {
             "raw_cache": CACHE,
@@ -189,6 +258,16 @@ def main() -> dict:
         "task_b_allele_fraction_change": task_b.to_dict(),
         "task_a_cross_validated": cv_a.to_dict(),
         "task_b_cross_validated": cv_b.to_dict(),
+        "task_a_context_skill": context_a,
+        "task_b_context_skill": context_b,
+        "task_a_exposure_skill": exposure_a,
+        "task_b_exposure_skill": exposure_b,
+        "exposure_census": census_exposure,
+        "exposure_cannot_show": what_exposure_cannot_show(),
+        "task_a_purity_skill": purity_a,
+        "task_b_purity_skill": purity_b,
+        "purity_coverage": purity_coverage,
+        "task_b_calibrated": calibrated_b,
         "timepoint_census": census,
         "verdict": {
             "task_a": verdict_a,

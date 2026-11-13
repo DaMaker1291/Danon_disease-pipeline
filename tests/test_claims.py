@@ -40,17 +40,22 @@ from danon.claims import (
     render_claims_markdown,
     what_these_claims_cannot_establish,
 )
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 
 
-_AUDIT_DETAILS: dict = {}
+_AUDIT_RESULTS: list | None = None
+
+
+def _audit_once():
+    """Run the audit once per session; it re-derives the real cohort's folds."""
+    global _AUDIT_RESULTS
+    if _AUDIT_RESULTS is None:
+        _AUDIT_RESULTS = audit_claims()
+    return _AUDIT_RESULTS
 
 
 def _audit_details_once() -> dict:
-    """Run the audit once per session; it re-derives the real cohort's folds."""
-    if not _AUDIT_DETAILS:
-        _AUDIT_DETAILS.update({a.claim.id: a.detail for a in audit_claims()})
-    return _AUDIT_DETAILS
+    return {a.claim.id: a.detail for a in _audit_once()}
 
 
 class TestClaimSet:
@@ -61,7 +66,7 @@ class TestClaimSet:
             assert isinstance(claim.tier, EvidenceStatus)
 
     def test_every_claim_verifies_against_the_repository_today(self):
-        audits = audit_claims()
+        audits = _audit_once()
         failed = [(a.claim.id, a.detail) for a in audits if not a.supported]
         assert failed == [], f"claims failed their own checks: {failed}"
 
@@ -310,7 +315,7 @@ class TestRealDataClaims:
             "architecture_writeup_audited_against_the_code",
             "motility_constant_is_grid_dependent_and_priced",
         } <= ids
-        audits = {a.claim.id: a for a in audit_claims()}
+        audits = {a.claim.id: a for a in _audit_once()}
         for cid in (
             "no_spatial_agreement_result",
             "potency_from_measured_records",
@@ -341,6 +346,18 @@ class TestAppArtifact:
         assert d["n_claims"] == len(CLAIMS)
         assert d["n_passed"] + d["n_failed"] == d["n_claims"]
         assert {c["id"] for c in d["claims"]} == {c.id for c in CLAIMS}
+
+    def test_artifact_reports_the_live_verdicts(self):
+        """A published pass must be the live pass, not a remembered one."""
+        if not os.path.exists(self.PATH):
+            pytest.skip("claims artifact not built")
+        d = json.load(open(self.PATH))["data"]
+        live = {a.claim.id: bool(a.supported) for a in _audit_once()}
+        published = {c["id"]: bool(c["supported"]) for c in d["claims"]}
+        assert published == live, (
+            "the claims artifact disagrees with the live audit; rebuild it with "
+            "write_app_artifacts(keys=['claims']) and fail publication until it matches"
+        )
 
     def test_failures_are_recorded_not_dropped(self):
         if not os.path.exists(self.PATH):

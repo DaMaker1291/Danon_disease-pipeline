@@ -34,7 +34,7 @@ from pathlib import Path
 
 import pytest
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 from danon.tumor_board import (
     ENGINE_SOURCE_FILES,
     ROOT,

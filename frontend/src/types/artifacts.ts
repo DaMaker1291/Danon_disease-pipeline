@@ -769,7 +769,396 @@ export interface EvolutionForecastCensus {
   cannot_establish: string;
 }
 
+/**
+ * Whether the earlier specimen's own clone and gene context adds out-of-fold
+ * skill beyond allele fraction and depth.
+ *
+ * Both feature sets are scored on the SAME patient-level folds, so `delta_*` is
+ * a paired difference with an interval over patients, and `p_value` comes from
+ * refitting the larger model on shuffled context columns. The record refuses to
+ * call a model better on a point estimate: `delta_*_resolvable` is true only
+ * when the interval clears zero, and `reading` is derived from these numbers in
+ * the module rather than written here.
+ */
+export interface EvolutionForecastContextSkill {
+  task: string;
+  /** Human label for what was added (context, or treatment exposure). */
+  label?: string;
+  unit: string;
+  baseline_features: string[];
+  context_features: string[];
+  left_features?: string[];
+  right_features?: string[];
+  added_features?: string[];
+  permutation_unit?: string;
+  metrics: Record<string, number | boolean | null>;
+  reading: string;
+  notes: string[];
+}
+
+/**
+ * What the clinical side of the same study publishes.
+ *
+ * `interval_is_published` is the important field: the release has no date, day
+ * or interval column, so the gap between two draws cannot be a feature. That is
+ * a fact about the release, measured against its own attribute list -- not a
+ * modelling choice, and not something a better model could recover.
+ */
+export interface EvolutionForecastExposureCensus {
+  status: string;
+  generated_utc: string | null;
+  n_declared_attributes: number | null;
+  interval_is_published: boolean;
+  interval_note: string;
+  date_like_attributes: string[];
+  cohort: Record<string, unknown>;
+  attribute_coverage: Record<
+    string,
+    {
+      recorded_at: string;
+      why: string;
+      n_with_a_value: number | null;
+      share_of_cohort: number | null;
+    }
+  >;
+  limits: string[];
+}
+
+/**
+ * Task B with the magnitude calibrated.
+ *
+ * The uncalibrated line over-predicts how far an allele fraction moves, which
+ * is why it never beat persistence. Inside each outer training fold an inner
+ * patient-level split chooses how much of the fitted magnitude to keep; that
+ * number never sees the outer test fold. `metrics.median_shrink` is what it
+ * chose, and `beats_persistence_resolvably` follows the interval, not the point
+ * estimate.
+ */
+export interface EvolutionForecastCalibratedChange {
+  task: string;
+  label: string;
+  unit: string;
+  features: string[];
+  n_folds: number;
+  n_repeats: number;
+  inner_folds: number;
+  grid: number[];
+  metrics: Record<string, number | boolean | null>;
+  reading: string;
+  notes: string[];
+}
+
+/**
+ * One cohort where the public record publishes a specimen date, scored for
+ * whether the gap between the two draws adds out-of-fold skill.
+ *
+ * `verdict` is derived from the interval, not written beside it: `adds_skill`
+ * requires the patient-level gain interval to clear zero, and `no_resolvable_skill`
+ * is a published outcome rather than a failure. The census is part of the claim:
+ * a verdict on 11 patients and a verdict on 1,100 are not the same statement.
+ */
+/** One scored comparison: the base model and the same model plus log(1+days). */
+export interface EvolutionForecastIntervalEffect {
+  task: string;
+  label: string;
+  unit: string;
+  features_without_interval: string[];
+  features_with_interval: string[];
+  n_folds: number;
+  n_repeats: number;
+  metrics: Record<string, number | boolean | null>;
+  verdict: 'adds_skill' | 'no_resolvable_skill' | 'not_scored';
+  reading: string;
+  notes: string[];
+}
+
+/**
+ * An inverse-variance summary of one effect across cohorts.
+ *
+ * `weights` is the honest part of it: a summary whose largest cohort carries
+ * most of the weight is that cohort's result wearing a pooled label, and the
+ * field is surfaced so a reader can see which it is. `clears_zero` is derived
+ * from the interval, never set beside it.
+ */
+export interface EvolutionForecastPooledEffect {
+  n_cohorts: number;
+  estimate: number | null;
+  ci_low: number | null;
+  ci_high: number | null;
+  clears_zero: boolean | null;
+  weights: Record<string, number>;
+  largest_weight_cohort?: string;
+  largest_weight_share?: number;
+  reading: string;
+}
+
+export interface EvolutionForecastIntervalCohort {
+  study_id: string;
+  name?: string;
+  cancer_type?: string;
+  citation?: string;
+  pmid?: number;
+  scored: boolean;
+  reason?: string;
+  change_reason?: string;
+  detection_reason?: string;
+  /** The second question on the same pairs: which loci persist. */
+  detection?: EvolutionForecastIntervalEffect;
+  detection_census?: {
+    n_pairs_with_a_positive_interval: number;
+    n_patients: number;
+    n_examples: number;
+    n_redetected: number;
+    redetection_rate: number | null;
+  };
+  /**
+   * What the study publishes about dilution. `is_published` false is the
+   * finding: purity is the covariate that would separate a shrinking clone from
+   * a biopsy with more normal cells in it, and none of these cohorts carries it.
+   */
+  purity?: {
+    is_published: boolean;
+    n_rows_with_purity: number;
+    n_specimens: number;
+    attributes_matched: string[];
+  };
+  copy_number_source?: { status: string; profile?: string; n_records?: number };
+  copy_number_census?: {
+    n_rows: number;
+    n_rows_with_copy_number: number;
+    share_with_copy_number: number | null;
+    n_genes_in_profile: number;
+    n_samples_in_profile: number;
+  };
+  /** Does the locus's own copy number add skill beyond fraction and depth? */
+  copy_number?: EvolutionForecastIntervalEffect;
+  copy_number_detection?: EvolutionForecastIntervalEffect;
+  /** Does the gap still add anything once copy number is already in the model? */
+  change_with_copy_number?: EvolutionForecastIntervalEffect;
+  detection_with_copy_number?: EvolutionForecastIntervalEffect;
+  /** The same change test at a depth of 5, as evidence about the screen. */
+  depth_5_sensitivity?: EvolutionForecastIntervalEffect & {
+    census: { n_patients: number; n_examples: number; min_depth: number };
+  };
+  census: {
+    date_attribute: string;
+    n_mutation_rows: number;
+    n_specimens_with_any_measured_locus: number;
+    n_specimens_with_a_date: number;
+    n_patients: number;
+    n_pairs_with_a_positive_interval: number;
+    n_pairs_sharing_at_least_one_locus: number;
+    n_examples: number;
+    median_interval_days: number | null;
+    interval_days_range: [number, number] | null;
+    rows_dropped: Record<string, number>;
+    pairs_dropped: Record<string, number>;
+    min_depth: number;
+    note: string;
+  };
+  task?: string;
+  label?: string;
+  unit?: string;
+  metrics?: Record<string, number | boolean | null>;
+  verdict?: string;
+  reading?: string;
+  notes?: string[];
+}
+
+/**
+ * The scan that found those cohorts, and the verdicts it cost.
+ *
+ * `coverage` is the point of the block as much as the effect: the GLASS release
+ * has no date at all, so the interval was untestable there — and this record
+ * answers whether that is a property of the public record or of one study.
+ */
+export interface EvolutionForecastIntervalRecord {
+  record_version: string;
+  generated_utc: string;
+  question: string;
+  why_this_cohort_and_not_glass: string;
+  coverage: {
+    n_studies_scanned: number | null;
+    n_studies_with_a_sample_level_collection_time: number | null;
+    n_studies_that_can_carry_an_interval: number | null;
+    n_studies_scored_here: number | null;
+    requirement: string | null;
+    census_source: string;
+  };
+  n_cohorts_scored: number;
+  n_cohorts_scored_change?: number;
+  n_cohorts_scored_detection?: number;
+  n_cohorts_where_the_interval_adds_change_skill?: number;
+  n_cohorts_where_the_interval_adds_detection_skill?: number;
+  n_cohorts_where_the_interval_adds_resolvable_skill: number;
+  n_cohorts_publishing_purity?: number;
+  n_cohorts_with_copy_number?: number;
+  n_cohorts_where_copy_number_adds_change_skill?: number;
+  n_cohorts_where_copy_number_adds_detection_skill?: number;
+  n_cohorts_where_the_interval_adds_skill_once_copy_number_is_in?: number;
+  purity_is_published_anywhere?: boolean;
+  copy_number_is_available_anywhere?: boolean;
+  pooled_change_given_copy_number?: EvolutionForecastPooledEffect;
+  pooled_change?: EvolutionForecastPooledEffect;
+  pooled_detection?: EvolutionForecastPooledEffect;
+  n_rows: number;
+  n_patients: number;
+  n_detection_rows?: number;
+  n_detection_patients?: number;
+  cohorts: EvolutionForecastIntervalCohort[];
+  /**
+   * Fit on every OTHER cohort, predict this one, no refitting. Absent when the
+   * record was built before transport existed; the screen then omits the panel
+   * rather than claiming a cross-cohort result it does not carry.
+   */
+  transport?: EvolutionForecastTransport | null;
+  n_cohorts_transported?: number | null;
+  n_cohorts_where_transport_beats_persistence?: number | null;
+  n_cohorts_where_refitting_wins?: number | null;
+  transport_pooled_gain_over_persistence?: EvolutionForecastPooledEffect | null;
+  transport_verdict?: string | null;
+  n_cohorts_transport_ranks_positively?: number | null;
+  /** The same transport with the panel-mismatch explanation removed. */
+  transport_shared_genes?: EvolutionForecastTransport | null;
+  transport_shared_gene_verdict?: string | null;
+  n_cohorts_where_transport_beats_persistence_shared_panel?: number | null;
+  n_cohorts_transport_ranks_positively_shared_panel?: number | null;
+  /**
+   * The studies that publish a treatment PHASE instead of a day count. They
+   * cannot answer the interval question, and the record says so with the counted
+   * reason rather than dropping them: a later draw with no read counts is
+   * unmeasured, not a locus that was lost.
+   */
+  phase?: EvolutionForecastPhaseRecord | null;
+  limits: string[];
+}
+
+export interface EvolutionForecastPhaseCohort {
+  study_id: string;
+  name?: string;
+  cancer_type?: string;
+  /** The clinical column that orders the draws ('Pre-treatment'/'Post-treatment'). */
+  phase_attribute: string;
+  /** 'plasma' when only cfDNA/ctDNA pairs are admissible, null when any specimen is. */
+  specimen_class: string | null;
+  /** Declared null in the record: these studies publish no day count. */
+  interval_days?: null;
+  scored: boolean;
+  refusal?: string;
+  reason?: string;
+  change_reason?: string;
+  detection_reason?: string;
+  date_problem?: string | null;
+  census: {
+    phase_attribute: string;
+    phase_order: Record<string, number>;
+    specimen_class: string | null;
+    n_mutation_rows: number;
+    n_specimens_with_a_phase: number;
+    n_specimens_with_any_measured_locus: number;
+    n_pairs_declared: number;
+    n_pairs: number;
+    n_pairs_sharing_at_least_one_locus: number;
+    n_patients: number;
+    n_examples: number;
+    rows_dropped: Record<string, number>;
+    pairs_dropped: Record<string, number>;
+    min_depth: number;
+    note: string;
+  };
+  change?: EvolutionForecastPhaseTask;
+  detection?: EvolutionForecastPhaseTask;
+}
+
+/**
+ * One scored phase task. The floor is different from the interval arm's and so
+ * are the verdicts: with no day count there is no widened model to compare
+ * against, so the comparison is 'no change at all' for the size of a move and
+ * chance for the ranking of persistence.
+ */
+export interface EvolutionForecastPhaseTask {
+  task: string;
+  label: string;
+  unit: string;
+  features: string[];
+  metrics: Record<string, number | boolean | null>;
+  verdict: 'beats_persistence' | 'ranks_persistence' | 'no_resolvable_skill' | 'not_scored';
+  reading: string;
+  notes: string[];
+}
+
+export interface EvolutionForecastPhaseRecord {
+  task: string;
+  label: string;
+  why: string;
+  /** Both false on every record this repository has published so far. */
+  interval_days_published: boolean;
+  interval_feature_used: boolean;
+  n_cohorts_attempted: number;
+  n_cohorts_scored: number;
+  n_cohorts_where_the_model_beats_no_change: number;
+  n_cohorts_where_re_detection_ranks_persistence: number;
+  cohorts: EvolutionForecastPhaseCohort[];
+  reading: string;
+  limits: string[];
+}
+
+export interface EvolutionForecastTransport {
+  task: string;
+  label: string;
+  unit: string;
+  features: string[];
+  n_cohorts: number;
+  n_cohorts_beating_persistence: number;
+  n_cohorts_where_refitting_wins: number;
+  n_cohorts_ranking_positively?: number;
+  restricted_to_shared_genes?: boolean;
+  n_shared_genes?: number | null;
+  genes_available?: Record<string, number> | null;
+  rows_retained_share?: number | null;
+  reason?: string;
+  pooled_gain_over_persistence: EvolutionForecastPooledEffect | null;
+  cohorts: EvolutionForecastTransportCohort[];
+  verdict: string;
+  reading: string;
+  notes: string[];
+}
+
+export interface EvolutionForecastTransportCohort {
+  study_id: string;
+  scored: boolean;
+  reason?: string;
+  n_patients?: number;
+  n_rows?: number;
+  n_training_patients?: number;
+  n_training_rows?: number;
+  chosen_shrink?: number;
+  verdict?: string;
+  metrics?: {
+    mae_transport: number;
+    mae_persistence: number;
+    gain_over_persistence: number;
+    gain_ci_low: number | null;
+    gain_ci_high: number | null;
+    transport_beats_persistence: boolean | null;
+    mae_within_cohort: number;
+    transport_minus_within: number;
+    transport_minus_within_ci_low: number | null;
+    transport_minus_within_ci_high: number | null;
+    n_patients_shared_with_within: number;
+    spearman_predicted_vs_actual?: number | null;
+    spearman_ci_low?: number | null;
+    spearman_ci_high?: number | null;
+    ranks_positively?: boolean | null;
+  };
+}
+
 export interface EvolutionForecastData {
+  /**
+   * Present only when the interval record was built; the screen omits the panel
+   * rather than inventing an interval effect the record does not carry.
+   */
+  interval_cohort?: EvolutionForecastIntervalRecord | null;
   record_version: string;
   generated_utc: string;
   source: {
@@ -785,6 +1174,22 @@ export interface EvolutionForecastData {
   task_b_allele_fraction_change: EvolutionForecastTask;
   task_a_cross_validated: EvolutionForecastCrossValidated;
   task_b_cross_validated: EvolutionForecastCrossValidated;
+  task_a_context_skill?: EvolutionForecastContextSkill;
+  task_b_context_skill?: EvolutionForecastContextSkill;
+  task_a_exposure_skill?: EvolutionForecastContextSkill;
+  task_b_exposure_skill?: EvolutionForecastContextSkill;
+  task_a_purity_skill?: EvolutionForecastContextSkill;
+  task_b_purity_skill?: EvolutionForecastContextSkill;
+  purity_coverage?: {
+    n_rows_with_primary_purity: number;
+    n_rows: number;
+    share: number | null;
+    both_specimens: number;
+    note: string;
+  };
+  task_b_calibrated?: EvolutionForecastCalibratedChange;
+  exposure_census?: EvolutionForecastExposureCensus;
+  exposure_cannot_show?: string[];
   timepoint_census: EvolutionForecastCensus;
   verdict: {
     task_a: string;

@@ -16,7 +16,7 @@ import math
 
 import pytest
 
-from danon.prevention import (
+from danon.cardio.prevention import (
     CTT_MORTALITY_RR_PER_MMOL_L,
     CTT_MVE_RR_CI95,
     CTT_MVE_RR_PER_MMOL_L,

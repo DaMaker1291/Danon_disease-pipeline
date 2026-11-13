@@ -1,0 +1,4 @@
+# Project Danon locked synthetic artifacts. Do not edit to make a changed artifact pass.
+a4ddbe2ca77baf05d82a84b99df7103c7b084e024408397bf0f6ad65b6332815  outputs_real/eradication_benchmark.json
+ebbb2bc81e6eaaa7881d01788d5ee90aebc6457f0b052a0416354b16563c325c  outputs_real/spatial_sr_replication.json
+2c2850616e95e0068b8665661862ba905a879f50c3b280b0cb57252f46276c83  outputs_real/spatial_sr_replication_fields.npz

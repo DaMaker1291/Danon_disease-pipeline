@@ -39,7 +39,7 @@ import torch
 import torch.nn as nn
 from typing import Dict, Optional, Tuple
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 
 logger = logging.getLogger(__name__)
 

@@ -22,7 +22,7 @@ import os
 
 import pytest
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 from danon.evolution_forecast import (
     DetectionExample,
     ForecastError,
@@ -442,12 +442,24 @@ def test_the_shipped_record_re_derives_from_the_cache():
     live_a = evaluate_detection(detection_examples(pairs))
     live_b = evaluate_change(change_examples(pairs))
 
-    # v5 is v4 plus the repaired POOLING: the version is pinned (rather than
-    # accepted as any string) so that a record written by an older build -- one
-    # that pooled a single score per patient and read the patient's label off
-    # whichever row was written last, the defect that moved both published
-    # numbers -- cannot sit here being re-derived as if it were this one.
-    assert record["record_version"] == "glass_evolution_forecast_v5"
+    # v5 added the repaired POOLING; v6 the paired CONTEXT-SKILL block (does the
+    # earlier specimen's clone/gene context add out-of-fold skill?); v7 the
+    # EXPOSURE block and the clinical census that records why the interval
+    # between the two draws cannot be a feature.
+    # measured on the same folds with a context-shuffle null. The version is
+    # pinned rather than accepted as any string so that a record written by an
+    # older build -- one that pooled a single score per patient and read the
+    # patient's label off whichever row was written last, the defect that moved
+    # both published numbers -- cannot sit here being re-derived as if it were
+    # this one.
+    assert record["record_version"] == "glass_evolution_forecast_v9"
+    assert "task_a_context_skill" in record
+    assert record["task_a_context_skill"]["metrics"]["n_permutations"] >= 1
+    assert record["task_a_exposure_skill"]["permutation_unit"] == "patient"
+    assert record["exposure_census"]["interval_is_published"] is False
+    assert record["task_a_purity_skill"]["permutation_unit"] == "specimen"
+    assert record["purity_coverage"]["n_rows"] > record["purity_coverage"]["n_rows_with_primary_purity"]
+    assert record["task_b_calibrated"]["metrics"]["beats_persistence_resolvably"] is True
     assert record["source"]["records_used"] == len(records)
     assert record["source"]["records_dropped"] == dropped == 0
     assert record["source"]["patients"] == len({r.patient_id for r in records})

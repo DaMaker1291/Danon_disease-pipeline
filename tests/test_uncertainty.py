@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from danon.cure import EvidenceStatus
+from danon.provenance import EvidenceStatus
 from danon.evosteer import make_gbm_phantom
 from danon.mgmt import MgmtBetaPanel
 from danon.uncertainty import (
