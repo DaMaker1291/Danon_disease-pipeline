@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-11-13 (release integrity and scientific trust remediation)
+
+### Fixed
+
+- Declared SciPy in `requirements-api.txt`; added a clean-environment API
+  installation verifier and a pinned `requirements-api.lock`.
+- Rebuilt the claims artifact from the live 74/74 audit and made publication
+  refuse any failed live claim. Both the canonical and frontend mirrors are
+  byte-identical and checked in CI.
+- Corrected independent-unit terminology: synthetic runs, forecast values and
+  clone observations are no longer counted as independent patients. The
+  promotion gate reads `n_independent_units`, not `n_forecast_values`.
+- Removed stale `claims_orig.py`, `danon/claims.py.bak` and the destructive
+  `rebuild_claims.py` one-off; history remains in Git.
+- Added local-first API guardrails: loopback default, bearer auth for remote
+  requests, CORS allowlist, rate limiting, job semaphore, chunked upload bounds
+  and quarantine of legacy clinical/vector-design routes.
+- Added `.github/workflows/release-integrity.yml`, `pyproject.toml`,
+  `requirements-ci.txt` and `scripts/check_locked_artifacts.py`.
+
+### Status
+
+- Release-hardening baseline; **DO NOT PROMOTE**. `clinical_benefit` remains
+  **UNKNOWN**. No public API deployment is certified.
+
 ## 2026-11-13 (clone-resolved specification) — formal design only, no implementation
 
 ### Added

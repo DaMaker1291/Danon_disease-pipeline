@@ -1,0 +1,140 @@
+{
+  "project": "Project Danon",
+  "release": "release-hardening-2026-11-13",
+  "generated_at": "2026-11-14",
+  "branch": "release-hardening-2026-11-13",
+  "baseline_commit": "4f30c51804b15f4036e7072d43983f8c9e12c346",
+  "status": "RELEASE_HARDENING_CHECKS_COMPLETE_DO_NOT_PROMOTE",
+  "clinical_benefit": "UNKNOWN",
+  "public_deployment_certified": false,
+  "api_deployment_intent": "local-first",
+  "gates": {
+    "api_clean_install": {
+      "status": "pass",
+      "detail": "CLEAN_API_INSTALL_OK; 21 routes; isolated pip check clean",
+      "script": "scripts/verify_api_install.py"
+    },
+    "claims_audit_and_artifacts": {
+      "status": "pass",
+      "n_claims": 74,
+      "n_failed": 0,
+      "canonical": "outputs_real/app_artifacts/claims.json",
+      "mirror": "frontend/public/artifacts/claims.json",
+      "byte_identical": true,
+      "sha256": "835c6c0b95806e19aad1cd2eaf3cb70447dc2421e9ed1a0baede2fa0bd16c359",
+      "gate": "scripts/check_claims_artifact.py"
+    },
+    "independent_unit_accounting": {
+      "status": "pass",
+      "statistical_unit": "n_independent_units",
+      "synthetic_runs_field": "n_synthetic_runs",
+      "non_independent_fields": [
+        "n_forecast_values",
+        "by_horizon",
+        "clone observations"
+      ],
+      "tests_passed": 25,
+      "test_file": "tests/test_validation_harness.py"
+    },
+    "api_security": {
+      "status": "pass_local_contract_only",
+      "tests_passed": 7,
+      "test_file": "tests/test_api_security.py",
+      "public_deployment_certified": false
+    },
+    "packaging": {
+      "status": "pass",
+      "wheel": "danon-0.2.0-py3-none-any.whl",
+      "entry_point": "danon-reproduce",
+      "entry_point_exit": 0
+    },
+    "locked_artifacts": {
+      "status": "pass",
+      "checked": 3,
+      "script": "scripts/check_locked_artifacts.py"
+    },
+    "frontend_build": {
+      "status": "pass",
+      "modules": 1257,
+      "seconds": 41.59,
+      "main_js_kb": 1756.94
+    },
+    "full_python_suite": {
+      "status": "pass",
+      "collected": 2262,
+      "passed": 2262,
+      "failed": 0,
+      "skipped": 0,
+      "partitioned": true,
+      "partitions": [
+        {
+          "name": "group_1",
+          "passed": 538,
+          "duration": "15:03"
+        },
+        {
+          "name": "group_2",
+          "passed": 572,
+          "duration": "9:57"
+        },
+        {
+          "name": "group_3_final",
+          "passed": 504,
+          "duration": "4:47"
+        },
+        {
+          "name": "group_4",
+          "passed": 524,
+          "duration": "33060.11s wall (runner interrupted; pytest reports 9:11:00)"
+        },
+        {
+          "name": "claims_module",
+          "passed": 124,
+          "duration": "10:50"
+        }
+      ]
+    }
+  },
+  "artifact_hashes": {
+    "outputs_real/eradication_benchmark.json": "a4ddbe2ca77baf05d82a84b99df7103c7b084e024408397bf0f6ad65b6332815",
+    "outputs_real/spatial_sr_replication.json": "ebbb2bc81e6eaaa7881d01788d5ee90aebc6457f0b052a0416354b16563c325c",
+    "outputs_real/spatial_sr_replication_fields.npz": "2c2850616e95e0068b8665661862ba905a879f50c3b280b0cb57252f46276c83",
+    "outputs_real/app_artifacts/claims.json": "835c6c0b95806e19aad1cd2eaf3cb70447dc2421e9ed1a0baede2fa0bd16c359",
+    "frontend/public/artifacts/claims.json": "835c6c0b95806e19aad1cd2eaf3cb70447dc2421e9ed1a0baede2fa0bd16c359"
+  },
+  "test_inventory": {
+    "test_files": 93,
+    "collected": 2262,
+    "pytest": "9.0.2",
+    "python": "3.11.9",
+    "os": "Windows (win32)"
+  },
+  "ci": {
+    "workflow": ".github/workflows/release-integrity.yml",
+    "jobs": [
+      "locked-artifacts",
+      "api-clean-install",
+      "claims-integrity",
+      "validation-harness",
+      "python-tests",
+      "packaging",
+      "frontend"
+    ],
+    "executed_on_github_actions": false
+  },
+  "reports": [
+    "RELEASE_READINESS_REPORT.md",
+    "DEPENDENCY_AUDIT.md",
+    "SECURITY_REMEDIATION_REPORT.md",
+    "CLAIMS_INTEGRITY_REPORT.md"
+  ],
+  "limitations": [
+    "No clinical validation; DO NOT PROMOTE.",
+    "Public API deployment is not certified; local-first is the supported mode.",
+    "The full suite was partitioned across five invocations; the collected and passed counts reconcile at 2262.",
+    "Group 4 wall time was affected by a local runner interruption; its test result is 524 passed.",
+    "CI workflow has not executed on GitHub Actions from this environment.",
+    "Research/HPC dependencies are not represented by one universal fully pinned lock.",
+    "No TLS, multi-process rate limiting, per-user identity, malware scanning, or penetration test is claimed for the API."
+  ]
+}

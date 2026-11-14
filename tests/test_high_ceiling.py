@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+from functools import lru_cache
 
 import numpy as np
 import pytest
@@ -179,16 +180,20 @@ class TestMgmtTarget:
         assert "per-patient expression or methylation-array features" in blockers
 
 
+@lru_cache(maxsize=1)
+def _audit_claims_once():
+    """The live audit is expensive; both bound-claim tests assert on one run."""
+    from danon.claims import audit_claims
+
+    return {c.claim.id: c for c in audit_claims()}
+
+
 class TestBoundClaims:
     def test_holdout_claim_binds(self):
-        from danon.claims import audit_claims
-
-        res = {c.claim.id: c for c in audit_claims()}
+        res = _audit_claims_once()
         assert res["holdout_emulator_090"].supported
         assert "0.92" in res["holdout_emulator_090"].detail
 
     def test_mgmt_claim_binds(self):
-        from danon.claims import audit_claims
-
-        res = {c.claim.id: c for c in audit_claims()}
+        res = _audit_claims_once()
         assert res["mgmt_status_not_predictable_from_open_covariates"].supported

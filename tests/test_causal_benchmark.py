@@ -150,7 +150,7 @@ def test_the_gate_requires_the_negative_control() -> None:
     base = dict(
         level1={"passed": True},
         level2={"median_mae": 0.0, "median_coverage": 1.0},
-        level3={"score": {"mae": 0.0, "coverage": 1.0, "n_forecasts": 20}},
+        level3={"score": {"mae": 0.0, "coverage": 1.0, "n_independent_units": 20}},
         adversarial={"false_abstention_rate": 0.0, "appropriate_abstention_rate": 1.0},
     )
     passing = {

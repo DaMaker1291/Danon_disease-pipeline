@@ -1,7 +1,7 @@
 {
  "key": "claims",
  "title": "Bound-claim audit (what this project may say)",
- "generated_utc": "2026-11-13T23:23:35Z",
+ "generated_utc": "2026-11-14T00:02:42Z",
  "source": "danon.claims.audit_claims()",
  "notes": [
   "each row is a sentence plus the check that supports it, re-run at build time; a check that failed is recorded as failed",
@@ -112,7 +112,7 @@
     "check": "test_suite_counted",
     "limit": "Tests verify the implementation. They are not evidence about biology.",
     "supported": true,
-    "detail": "2168 test functions in 232 classes across tests/ and danon/cardio/multiagent/ (pytest collects more than this wherever a test is parametrised); README defers to this check rather than quoting a count",
+    "detail": "2174 test functions in 232 classes across tests/ and danon/cardio/multiagent/ (pytest collects more than this wherever a test is parametrised); README defers to this check rather than quoting a count",
     "study": "tumour_twin"
    },
    {
@@ -145,7 +145,7 @@
     "check": "runtime_365",
     "limit": "Runtime is machine-dependent; the audit prints the machine's own number.",
     "supported": true,
-    "detail": "one 365-day arm on the engine's 3178-voxel phantom: 3.12 s on this machine (re-measured at audit time; a full paired case with replicates on real geometry costs ~20 s)",
+    "detail": "one 365-day arm on the engine's 3178-voxel phantom: 7.01 s on this machine (re-measured at audit time; a full paired case with replicates on real geometry costs ~20 s)",
     "study": "tumour_twin"
    },
    {
@@ -781,7 +781,7 @@
     "tier": "established",
     "substantiated_by": "danon/trial_design.py + danon/app_artifacts.py::build_trial_design_artifact + check_trial_design_screen_is_derived_not_prescribed over outputs_real/outcome_cards.json, danon/campaign.py::bootstrap_ci_mean and danon/dosing.py::MyelosuppressionModel",
     "check": "trial_design_screen_is_derived_not_prescribed",
-    "limit": "Every number on the screen is a SIMULATOR result over recorded replicates: the endpoint is the model's own RANO >= 25% burden rule, the adaptive arm is censored at the 365 d horizon, and the constants are assumed, so the comparison bounds a model's arithmetic and not a patient's course. The 27 paired replicates are NESTED, not a sample of independent patients: 3 seeds within each of 9 configurations -- 3 synthetic initial resistant fractions on each of 3 imaging geometries -- so at most 9 independent units stand behind the pooled interval, which is therefore narrower than one over independent patients would be. The rule-out is no stronger than the screen behind it: that screen's kernel is fitted to the label's single reported datum, drug B's marrow potency is an assumed weight, and the baseline count is a typical adult reference rather than this patient's -- so a refusal is a statement about the model. And the screen deliberately does NOT do the half that would matter clinically: naming a calendar to administer is a decision this repository cannot support, which is why clinical_benefit and engine_predicts_patients stay UNKNOWN.",
+    "limit": "Every number on the screen is a SIMULATOR result over recorded replicates: the endpoint is the model's own RANO >= 25% burden rule, the adaptive arm is censored at the 365 d horizon, and the constants are assumed, so the comparison bounds a model's arithmetic and not a patient's course. The 27 paired replicates are NESTED, not a sample of 27 patients: 3 seeds within each of 9 configurations -- 3 synthetic initial resistant fractions on each of 3 imaging geometries -- so at most 9 independent units stand behind the pooled interval, which is therefore narrower than one over independent units would be. No synthetic seed run or clone draw is counted as a patient. The rule-out is no stronger than the screen behind it: that screen's kernel is fitted to the label's single reported datum, drug B's marrow potency is an assumed weight, and the baseline count is a typical adult reference rather than this patient's -- so a refusal is a statement about the model. And the screen deliberately does NOT do the half that would matter clinically: naming a calendar to administer is a decision this repository cannot support, which is why clinical_benefit and engine_predicts_patients stay UNKNOWN.",
     "supported": true,
     "detail": "the screen states the counterfactual as a statement about the model under declared assumptions, publishes a noise floor that re-derives from the recorded paired replicates (the pooled and per-image scales resolve; every single case falls short of an interval), discloses at every pool that its pairs are NESTED -- the pooled interval resamples 27 pairs over at most 9 independent units, 3 seeds within each of 3 synthetic initial conditions on each of 3 geometries -- and rules out calendars only against the DECLARED ANC screen, the brief's own 19-day arithmetic among them. No calendar is named to administer and the benefit badges stay UNKNOWN; 194 shipped file(s) scanned for a count presented as an independent sample",
     "study": "tumour_twin"

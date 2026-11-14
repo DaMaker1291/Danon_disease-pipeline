@@ -14,6 +14,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 CANONICAL = ROOT / "outputs_real" / "app_artifacts" / "claims.json"
 MIRROR = ROOT / "frontend" / "public" / "artifacts" / "claims.json"
 

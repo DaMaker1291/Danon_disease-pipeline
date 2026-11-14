@@ -8,7 +8,11 @@ bearer token is enforced when configured.
 
 from __future__ import annotations
 
+import asyncio
+
+from fastapi.responses import JSONResponse
 from fastapi.testclient import TestClient
+from starlette.requests import Request
 
 import api_server
 
@@ -82,3 +86,29 @@ def test_dosing_search_grid_is_bounded(monkeypatch) -> None:
     )
     assert response.status_code == 422
     assert "resource limit" in response.json()["detail"]
+
+
+def test_remote_client_without_token_is_rejected(monkeypatch) -> None:
+    """A wildcard bind without a token must not silently expose the API."""
+    monkeypatch.setattr(api_server, "API_TOKEN", "")
+    scope = {
+        "type": "http",
+        "asgi": {"version": "3.0"},
+        "http_version": "1.1",
+        "method": "POST",
+        "scheme": "http",
+        "path": "/api/dosing/plan",
+        "raw_path": b"/api/dosing/plan",
+        "query_string": b"",
+        "headers": [],
+        "client": ("203.0.113.7", 12345),
+        "server": ("research.invalid", 80),
+        "root_path": "",
+    }
+
+    async def call_next(_request):
+        return JSONResponse({"ok": True})
+
+    response = asyncio.run(api_server.deployment_guard(Request(scope), call_next))
+    assert response.status_code == 401
+    assert "DANON_API_TOKEN" in response.body.decode()

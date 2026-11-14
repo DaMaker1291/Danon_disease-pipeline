@@ -70,8 +70,22 @@ def _snake_to_camel(obj):
         return [_snake_to_camel(i) for i in obj]
     return obj
 
+def _is_loopback_host(host: str) -> bool:
+    host = (host or "").strip().lower()
+    return host in {"localhost", "::1", "testclient", "testserver"} or host.startswith("127.")
+
+
 @asynccontextmanager
 async def lifespan(application: FastAPI):
+    # A wildcard bind without authentication is a deployment error, not a
+    # supported configuration. Refuse to start rather than expose expensive
+    # simulation routes by accident.
+    bind_host = os.environ.get("HOST", "127.0.0.1")
+    if not _is_loopback_host(bind_host) and not API_TOKEN:
+        raise RuntimeError(
+            "refusing non-loopback API bind without DANON_API_TOKEN; set a "
+            "bearer token or keep HOST=127.0.0.1"
+        )
     print_global_regulatory_disclaimer()
     yield
 
@@ -121,6 +135,43 @@ def _is_legacy_path(path: str) -> bool:
     return path in LEGACY_EXACT_PATHS or any(path.startswith(p) for p in LEGACY_PREFIXES)
 
 
+def _payload_too_large(limit: int, label: str = "upload") -> HTTPException:
+    return HTTPException(
+        status_code=413,
+        detail=f"{label} exceeds {limit // (1024 * 1024)} MB limit",
+    )
+
+
+async def _read_limited_upload(file: UploadFile, limit: int) -> bytes:
+    """Read an upload in chunks and abort as soon as the cap is crossed."""
+    chunks: List[bytes] = []
+    total = 0
+    while True:
+        chunk = await file.read(64 * 1024)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > limit:
+            raise _payload_too_large(limit)
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def _read_limited_file(file_obj, limit: int) -> bytes:
+    """Synchronous equivalent for endpoints using UploadFile.file."""
+    chunks: List[bytes] = []
+    total = 0
+    while True:
+        chunk = file_obj.read(64 * 1024)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > limit:
+            raise _payload_too_large(limit)
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
 def _rate_limited(client: str) -> bool:
     now = time.monotonic()
     with _RATE_LOCK:
@@ -152,6 +203,17 @@ async def deployment_guard(request: Request, call_next):
                     content={"detail": "missing or invalid bearer token"},
                     headers={"WWW-Authenticate": "Bearer"},
                 )
+        elif request.client is not None and not _is_loopback_host(client):
+            return JSONResponse(
+                status_code=401,
+                content={
+                    "detail": (
+                        "remote API access requires DANON_API_TOKEN; the default "
+                        "configuration is local-first"
+                    )
+                },
+                headers={"WWW-Authenticate": "Bearer"},
+            )
         if _is_legacy_path(path) and not LEGACY_API_ENABLED:
             return JSONResponse(
                 status_code=410,
@@ -762,12 +824,7 @@ def clinical():
 
 @app.post("/api/upload")
 async def upload(file: UploadFile = File(...)):
-    payload = await file.read(MAX_LEGACY_UPLOAD_BYTES + 1)
-    if len(payload) > MAX_LEGACY_UPLOAD_BYTES:
-        raise HTTPException(
-            status_code=413,
-            detail=f"upload exceeds {MAX_LEGACY_UPLOAD_BYTES // (1024 * 1024)} MB limit",
-        )
+    payload = await _read_limited_upload(file, MAX_LEGACY_UPLOAD_BYTES)
     raw = payload.decode("utf-8", errors="ignore")
     # A longitudinal MRI availability manifest is a different kind of input from
     # a sequence, and it is routed by CONTENT rather than extension. Left to
@@ -986,11 +1043,7 @@ def twin_plan(file: UploadFile = File(...)):
     name = (file.filename or "").lower()
     if not (name.endswith(".nii") or name.endswith(".nii.gz")):
         raise HTTPException(415, "only .nii / .nii.gz segmentation masks are accepted")
-    raw = file.file.read(TWIN_MAX_UPLOAD_BYTES + 1)
-    if len(raw) > TWIN_MAX_UPLOAD_BYTES:
-        raise HTTPException(
-            413, f"upload exceeds {TWIN_MAX_UPLOAD_BYTES // (1024 * 1024)} MB limit"
-        )
+    raw = _read_limited_file(file.file, TWIN_MAX_UPLOAD_BYTES)
 
     # Validate and size-check before running anything expensive.
     try:

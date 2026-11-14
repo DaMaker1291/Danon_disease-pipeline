@@ -1590,7 +1590,7 @@ class TestTrialDesignScreenIsDerived:
             "at most 9 independent units stand behind the pooled interval",
             "27 pairs over at most 9 independent units",
             "the replicates are NESTED rather than independent",
-            "The 27 paired replicates are NESTED, not a sample of independent patients",
+            "The 27 paired replicates are NESTED, not a sample of 27 patients",
             # honest statistical prose the shipped tree really carries
             "moves by 0.0219 across independent draws of that split",
             "Each draw is an independent sample of n_patients without replacement",
