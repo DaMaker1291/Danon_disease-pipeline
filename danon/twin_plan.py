@@ -246,34 +246,24 @@ def downsample_mask_to_budget(mask: np.ndarray, budget: int = MAX_TOTAL_VOXELS):
     every tumour-positive voxel (a max over a block containing tumour is
     tumour), which is the conservative choice for a planning geometry: the
     downsampled tumour can only be equal-or-larger, never smaller.
+
+    An ODD axis is padded with one EMPTY slice at the high end, never cropped.
+    Cropping discarded every tumour voxel on the last slice -- a mask whose
+    only tumour sat on the final slice downsampled to an empty volume, and a
+    solid odd-sized mask silently lost its boundary layer. Padding with
+    healthy-tissue voxels keeps every source voxel inside exactly one 2x2x2
+    block and leaves the physical extent unchanged.
+
     Returns (downsampled_mask, factors) so the caller can report the exact
     transform applied to the patient's file.
     """
-    import math
-
     factors = []
-    work = mask.astype(bool)
+    work = np.asarray(mask).astype(bool)
     while work.size > budget:
+        work = np.pad(work, [(s % 2, 0) for s in work.shape])  # (0, 0) = no-op
         nz, ny, nx = work.shape
-        crop = (
-            nz - (nz % 2),
-            ny - (ny % 2),
-            nx - (nx % 2),
-        )
-        trimmed = work[: crop[0], : crop[1], : crop[2]]
-        work = (
-            trimmed[0::2, 0::2, 0::2]
-            | trimmed[1::2, 0::2, 0::2]
-            | trimmed[0::2, 1::2, 0::2]
-            | trimmed[0::2, 0::2, 1::2]
-            | trimmed[1::2, 1::2, 0::2]
-            | trimmed[1::2, 0::2, 1::2]
-            | trimmed[0::2, 1::2, 1::2]
-            | trimmed[1::2, 1::2, 1::2]
-        )
+        work = work.reshape(nz // 2, 2, ny // 2, 2, nx // 2, 2).any(axis=(1, 3, 5))
         factors.append(2)
-        if math.prod(work.shape) == work.size and work.size <= budget:
-            break
         if len(factors) > 6:
             raise ValueError(
                 "mask still exceeds the engine budget after six halvings; "

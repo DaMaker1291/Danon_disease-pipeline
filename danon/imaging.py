@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import gzip
 import hashlib
+import io
 import math
 import struct
 from collections import deque
@@ -57,6 +58,15 @@ from danon.evosteer import TumorGeometry
 # The engine's per-day cost scales with total voxels (diffusion steps over
 # the full grid). Refuse absurd inputs up front rather than hanging a run.
 MAX_TOTAL_VOXELS = 4_000_000
+
+# A gzip member can expand ~1,000x, so a small upload can decompress to
+# gigabytes before anything consults the voxel budget. Bound what one intake
+# may expand to: a mask larger than this cannot pass MAX_TOTAL_VOXELS under any
+# supported datatype (the widest, float64, is 8 bytes per voxel), so decompressing
+# more is wasted memory and gives a compressed upload a way to exhaust the
+# process. 348 bytes of header plus slack for the extension/padding NIfTI allows.
+MAX_DECOMPRESSED_BYTES = 348 + MAX_TOTAL_VOXELS * 8 + 4096
+_DECOMPRESS_CHUNK_BYTES = 1 << 20
 
 _NIFTI_DATATYPES = {
     2: np.dtype("uint8"),
@@ -85,6 +95,31 @@ class NiftiHeader:
     scl_inter: float
     little_endian: bool
     magic: str
+
+
+def _read_gzip_limited(fh, limit: int = MAX_DECOMPRESSED_BYTES) -> bytes:
+    """Decompress a gzip member, refusing to expand past ``limit`` bytes.
+
+    ``gzip.decompress`` materialises the whole member before any size can be
+    checked, so a few-KB "zip bomb" can exhaust memory before the voxel budget
+    is ever read. This reads in bounded chunks and aborts the moment the cap is
+    crossed, so the memory one intake can commit stays bounded by ``limit``
+    regardless of what the file claims.
+    """
+    out = bytearray()
+    with gzip.GzipFile(fileobj=fh, mode="rb") as gz:
+        while True:
+            chunk = gz.read(_DECOMPRESS_CHUNK_BYTES)
+            if not chunk:
+                break
+            out.extend(chunk)
+            if len(out) > limit:
+                raise ValueError(
+                    f"gzip payload expands past the {limit:,}-byte intake cap "
+                    f"(the engine accepts at most {MAX_TOTAL_VOXELS:,} voxels); "
+                    "refusing to decompress further"
+                )
+    return bytes(out)
 
 
 def _parse_header(raw: bytes) -> NiftiHeader:
@@ -130,6 +165,19 @@ def _parse_header(raw: bytes) -> NiftiHeader:
     )
 
 
+def _header_bytes(raw: bytes) -> bytes:
+    """The 348-byte NIfTI-1 header of ``raw`` (gzip allowed), and nothing more.
+
+    Provenance is a function of the header alone, so a .nii.gz is decompressed
+    only as far as the header: identifying an upload can neither cost its full
+    expansion nor pull the payload into memory to do it.
+    """
+    if raw[:2] != b"\x1f\x8b":
+        return raw[:348]
+    with gzip.GzipFile(fileobj=io.BytesIO(raw), mode="rb") as gz:
+        return gz.read(348)
+
+
 def mask_bytes_provenance(raw: bytes) -> Dict[str, Any]:
     """Identity of an uploaded mask: its bytes, and its header's own geometry.
 
@@ -150,8 +198,7 @@ def mask_bytes_provenance(raw: bytes) -> Dict[str, Any]:
     reporting the identity cannot alter what a run does. Shared by the API and
     the reproducibility check so the two cannot drift on what "the input" is.
     """
-    blob = gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
-    hdr = _parse_header(blob[:348])
+    hdr = _parse_header(_header_bytes(raw))
     sizes = tuple(float(v) for v in hdr.voxel_sizes)
     return {
         "input_sha256": hashlib.sha256(raw).hexdigest(),
@@ -169,13 +216,18 @@ def read_nifti(path: str) -> Tuple[np.ndarray, NiftiHeader]:
     the .vti exporter's convention. Scl slope/inter are applied when present.
     """
     with open(path, "rb") as fh:
-        raw_head = fh.read(2)
-    if raw_head[:2] == b"\x1f\x8b":
-        with gzip.open(path, "rb") as fh:
-            blob = fh.read()
-    else:
-        with open(path, "rb") as fh:
-            blob = fh.read()
+        if fh.read(2) == b"\x1f\x8b":
+            fh.seek(0)
+            blob = _read_gzip_limited(fh)
+        else:
+            fh.seek(0)
+            blob = fh.read(MAX_DECOMPRESSED_BYTES + 1)
+            if len(blob) > MAX_DECOMPRESSED_BYTES:
+                raise ValueError(
+                    f"{path}: file exceeds the {MAX_DECOMPRESSED_BYTES:,}-byte "
+                    f"intake cap (the engine accepts at most "
+                    f"{MAX_TOTAL_VOXELS:,} voxels); downsample the mask first"
+                )
 
     hdr = _parse_header(blob[:348])
     dtype = _NIFTI_DATATYPES[hdr.datatype_code]

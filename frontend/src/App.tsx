@@ -196,6 +196,22 @@ export default function App() {
         </div>
       </header>
 
+      {/* Patient-facing safety notice. Kept above every view, outside the
+          Evidence-mode switch and the nav, because the reader who most needs
+          this sentence is the one who will never open an evidence panel. */}
+      <div
+        className="patient-safety-banner"
+        role="note"
+        aria-label="Patient safety notice: research simulation, not a treatment plan"
+      >
+        <strong>RESEARCH SIMULATION — NOT A TREATMENT PLAN.</strong>{' '}
+        This app runs laboratory simulations on research scans and cell-culture data. It is not an
+        approved medical device, and it cannot diagnose, treat, shrink or cure a tumour. Nothing it
+        shows is a prescription, a dose for a person, or a prediction of how any patient will
+        respond. If you or someone you know has cancer, do not use this app to make a treatment
+        decision — speak to a qualified oncologist or your care team.
+      </div>
+
       <div className="research-only-banner" role="note" aria-label="Intended-use notice">
         <strong>INTENDED USE — clinical decision support; a named clinician decides.</strong>{' '}
         Each screen states its evidence tier. The measured-patient screens (eg. Evolution Forecast)
@@ -252,7 +268,7 @@ export default function App() {
 
       <footer className="app-footer glass">
         <span>
-          EvoTwin-10X · clinical decision support under clinical_twin/docs/clinical_use_model_card.md · no autonomous action, no patient outcome predictions
+          EvoTwin-10X · research simulation and clinical decision support under clinical_twin/docs/clinical_use_model_card.md · no autonomous action, no patient outcome predictions
         </span>
         {/* No test count here: a number in a footer is not re-derived by anything,
             and the one that used to sit here had drifted. The live count is the

@@ -133,6 +133,31 @@ def test_mismatched_map_shape_refused(mask_file, tmp_path):
         from_nifti_mask(path, proliferative_path=pp)
 
 
+def test_gzip_intake_refuses_to_expand_past_the_cap(tmp_path):
+    """A small .nii.gz must not be able to decompress to gigabytes.
+
+    The cap is checked while decompressing, so an upload whose member expands
+    past the engine's own voxel budget is refused instead of materialised. The
+    provenance reader needs only the header, so it must NOT expand the payload
+    to identify the same file.
+    """
+    import gzip as _gzip
+
+    from danon import imaging
+
+    seed = tmp_path / "seed.nii"
+    write_nifti(str(seed), np.ones((8, 8, 8), dtype=np.uint8))
+    oversized = seed.read_bytes() + b"\x00" * (imaging.MAX_DECOMPRESSED_BYTES + 1024)
+    p = tmp_path / "bomb.nii.gz"
+    with _gzip.open(str(p), "wb") as fh:
+        fh.write(oversized)
+    with pytest.raises(ValueError, match="intake cap"):
+        read_nifti(str(p))
+    assert imaging.mask_bytes_provenance(p.read_bytes())["original_grid_shape_xyz"] == [
+        8, 8, 8
+    ]
+
+
 def test_engine_consumes_real_mask_geometry(mask_file):
     path, _ = mask_file
     pg = from_nifti_mask(path)

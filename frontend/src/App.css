@@ -120,11 +120,33 @@ h1 { font-size: 17px; font-weight: 600; font-family: var(--font-mono); letter-sp
 .nav-label { font-weight: 500; }
 
 /*
- * Research-only banner. It sits between the header and the nav so it is read
- * before any tab is opened, and it is styled louder than the rest of the
- * chrome on purpose: the whole page is a simulation, and a reader who skims
- * only the first screen must still leave with that.
+ * Research-only banners. They sit between the header and the nav so they are
+ * read before any tab is opened, and they are styled louder than the rest of
+ * the chrome on purpose: the whole page is a simulation, and a reader who
+ * skims only the first screen must still leave with that. The patient-facing
+ * notice is the loudest element on the page, and the one element that never
+ * depends on a tab, a switch or a successful API call.
  */
+.patient-safety-banner {
+  position: relative; z-index: 11;
+  padding: 13px 20px;
+  background: rgba(204, 95, 87, 0.18);
+  border-top: 1px solid rgba(204, 95, 87, 0.55);
+  border-bottom: 2px solid rgba(204, 95, 87, 0.65);
+  border-left: 4px solid var(--danger);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.patient-safety-banner strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--danger);
+  font-weight: 900;
+  font-size: 13.5px;
+  letter-spacing: 0.04em;
+}
+
 .research-only-banner {
   position: relative; z-index: 10;
   padding: 9px 20px;

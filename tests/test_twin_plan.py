@@ -118,6 +118,32 @@ class TestDownsample:
         assert len(factors) >= 1
         assert int(out.sum()) > 0  # a max-pool over tumour stays tumour
 
+    def test_odd_axes_are_padded_not_cropped(self):
+        """A tumour on the last slice of an odd axis must survive.
+
+        The old rule trimmed each axis to even length, so the final slice was
+        discarded: here the only tumour voxel sat on it and the result was an
+        empty volume -- a patient mask silently emptied before simulation.
+        """
+        from danon.twin_plan import downsample_mask_to_budget
+
+        m = np.zeros((3, 3, 3), dtype=bool)
+        m[2, 2, 2] = True
+        out, factors = downsample_mask_to_budget(m, budget=8)
+        assert factors == [2]
+        assert out.shape == (2, 2, 2)
+        assert int(out.sum()) == 1
+        assert bool(out[1, 1, 1])
+
+    def test_odd_axis_keeps_every_tumour_voxel(self):
+        from danon.twin_plan import downsample_mask_to_budget
+
+        m = np.ones((161, 195, 195), dtype=bool)  # all odd, 6.12M voxels
+        out, factors = downsample_mask_to_budget(m)
+        assert factors == [2]
+        assert out.shape == (81, 98, 98)
+        assert out.all(), "max-pooling a solid mask must stay solid"
+
     def test_single_voxel_survives_max_pooling(self):
         from danon.twin_plan import downsample_mask_to_budget
 
