@@ -29,6 +29,7 @@ from danon.validation import (
     ValidationTier,
     WetLabPrediction,
     concordance_index,
+    concordance_index_within,
     design_wetlab_validation,
     log2_transform_check,
     patient_level_split,
@@ -96,6 +97,19 @@ def test_c_index_requires_comparable_pairs():
     # Every subject censored at the same time -> no comparable pairs at all.
     with pytest.raises(ValueError, match="comparable"):
         concordance_index([10.0, 10.0, 10.0], [0, 0, 0], [1.0, 2.0, 3.0])
+
+
+def test_within_stratum_c_ignores_pairs_the_stratum_orders():
+    """The CGGA confound, pinned: rank perfectly inside each group, and the
+    pooled C still reads 0.4 because every cross-group pair is inverted."""
+    times = [1.0, 2.0, 3.0, 10.0, 11.0, 12.0]
+    events = [1, 1, 1, 1, 1, 1]
+    strata = ["a", "a", "a", "b", "b", "b"]
+    risk = [3.0, 2.0, 1.0, 6.0, 5.0, 4.0]
+    within, pairs = concordance_index_within(times, events, risk, strata)
+    assert within == pytest.approx(1.0)
+    assert pairs == 6
+    assert concordance_index(times, events, risk) == pytest.approx(0.4)
 
 
 # ---------------------------------------------------------------------------

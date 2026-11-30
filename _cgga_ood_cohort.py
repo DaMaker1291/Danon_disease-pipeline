@@ -15,7 +15,9 @@ refuses if the cache is absent, so the claim check can never fetch).
 
 import datetime
 import json
+import math
 import os
+from typing import Optional
 
 from danon.external_cohorts import (
     CGGA_693_ZIP,
@@ -35,6 +37,20 @@ from danon.external_cohorts import (
 from danon.predictive import GDC_CLINICAL_PATH
 
 CGG_A_PATHS = (CGGA_325_ZIP, CGGA_693_ZIP)
+
+
+def _defined(value: float) -> Optional[float]:
+    """A figure that is undefined is written as null, never as NaN.
+
+    `json.dump` emits bare `NaN` by default, which is not JSON and whose
+    comparisons are all False -- a reader can match it into silence. Null is
+    unambiguous, and the claim check treats a null comparator as a failure
+    wherever the sentence quotes one. The dump below also refuses NaN/inf
+    outright, so this is a spelling of the one case the check knows about
+    rather than a silent conversion applied to everything.
+    """
+    value = float(value)
+    return value if math.isfinite(value) else None
 
 
 def main() -> None:
@@ -102,8 +118,16 @@ def main() -> None:
                     "label": t.label,
                     "n": t.n,
                     "n_events": t.n_events,
-                    "c_index": t.c_index,
-                    "age_only_c_index": t.age_only_c_index,
+                    "c_index": _defined(t.c_index),
+                    "age_only_c_index": _defined(t.age_only_c_index),
+                    "grade_only_c_index": _defined(t.grade_only_c_index),
+                    "gbm_dummy_c_index": _defined(t.gbm_dummy_c_index),
+                    "within_grade_c_index": _defined(t.within_grade_c_index),
+                    "within_grade_age_only_c_index": _defined(
+                        t.within_grade_age_only_c_index
+                    ),
+                    "within_grade_pairs": t.within_grade_pairs,
+                    "grade_counts": t.grade_counts,
                     "note": t.note,
                 }
                 for t in tests
@@ -122,7 +146,7 @@ def main() -> None:
 
     os.makedirs(os.path.dirname(CGGA_OOD_RECORD), exist_ok=True)
     with open(CGGA_OOD_RECORD, "w") as fh:
-        json.dump(payload, fh, indent=1)
+        json.dump(payload, fh, indent=1, allow_nan=False)
 
     ref = report.reference
     print(
@@ -135,7 +159,12 @@ def main() -> None:
         for t in tests:
             print(
                 f"  {key:<52s} {t.label:<34s} C={t.c_index:.4f} "
-                f"(age alone {t.age_only_c_index:.4f}) n={t.n} events={t.n_events}",
+                f"(age alone {t.age_only_c_index:.4f}; grade ordinal "
+                f"{t.grade_only_c_index:.4f}, GBM dummy "
+                f"{t.gbm_dummy_c_index:.4f}) within grade "
+                f"C={t.within_grade_c_index:.4f} "
+                f"(age alone {t.within_grade_age_only_c_index:.4f}, "
+                f"{t.within_grade_pairs} pairs) n={t.n} events={t.n_events}",
                 flush=True,
             )
     print(f"wrote {CGGA_OOD_RECORD}", flush=True)

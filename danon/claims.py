@@ -67,6 +67,16 @@ def _read(relpath: str) -> str:
         return fh.read()
 
 
+def _claim_sentence(claim_id: str) -> str:
+    """The registry's sentence for a claim, so a check can hold prose to data.
+
+    Defined before CLAIMS because every check is; the global is resolved when
+    the check runs, by which time the registry exists. A missing id returns an
+    empty string, so the check fails loudly rather than skipping silently.
+    """
+    return next((c.sentence for c in CLAIMS if c.id == claim_id), "")
+
+
 def check_evidence_status_vocabulary() -> CheckResult:
     """The provenance enum must be described with its own member names."""
     members = [m.name for m in EvidenceStatus]
@@ -784,12 +794,27 @@ def check_mgmt_status_is_measured_not_faked() -> CheckResult:
     v = m.verdict
     low = np.isfinite(m.auc) and m.auc < 0.70
     chance_in_ci = m.auc_ci[0] <= 0.5 <= m.auc_ci[1]
+    split_ok = m.n_gbm + m.n_non_gbm == v.n
+    sentence_ok = (
+        f"AUC {m.auc:.4f} (95% CI {m.auc_ci[0]:.4f}-{m.auc_ci[1]:.4f}) on "
+        f"{v.n} real TCGA patients -- {m.n_gbm} glioblastoma and "
+        f"{m.n_non_gbm} with another recorded diagnosis"
+    ) in _claim_sentence("mgmt_status_not_predictable_from_open_covariates")
     return CheckResult(
-        supported=bool(np.isfinite(m.auc) and low and chance_in_ci and v.n >= 100),
+        supported=bool(
+            np.isfinite(m.auc)
+            and low
+            and chance_in_ci
+            and v.n >= 100
+            and split_ok
+            and sentence_ok
+        ),
         detail=(
             f"real-patient MGMT-status classifier: OOF AUC {m.auc:.4f} "
-            f"(CI {m.auc_ci[0]:.4f}-{m.auc_ci[1]:.4f}) on {v.n} patients; "
-            f"reported as indistinguishable from chance, NOT as a 0.90+ result"
+            f"(CI {m.auc_ci[0]:.4f}-{m.auc_ci[1]:.4f}) on {v.n} patients "
+            f"({m.n_gbm} glioblastoma, {m.n_non_gbm} other diagnoses); "
+            f"the sentence quotes that split: {sentence_ok}; reported as "
+            f"indistinguishable from chance, NOT as a 0.90+ result"
         ),
     )
 
@@ -3416,36 +3441,238 @@ def check_cgga_transport_is_measured_not_asserted() -> CheckResult:
 
     problems: List[str] = []
     recorded_c: List[float] = []
+    sentence = _claim_sentence("cgga_ood_transport_is_measured_not_asserted")
 
     def short(key: str) -> str:
         return key.split(".")[1].split("_clinical")[0]
+
+    def same_number(live_value: float, recorded) -> bool:
+        """Live vs recorded, with null as the record's only 'undefined'.
+
+        The record cannot carry NaN: the writer serialises a non-finite figure
+        as null and dumps with allow_nan=False. NaN vs a number still fails,
+        so a stale finite record cannot be matched by a live undefined one.
+        """
+        if recorded is None:
+            return not bool(np.isfinite(live_value))
+        return bool(
+            np.isclose(
+                float(live_value),
+                float(recorded),
+                rtol=0,
+                atol=1e-9,
+                equal_nan=True,
+            )
+        )
+
+    def quote(label: str, text: str) -> None:
+        if text not in sentence:
+            problems.append(
+                f"the claim sentence no longer quotes {label}: {text!r}"
+            )
+
+    # The sentence quotes the reference fit too, so the record must carry it.
+    rec_ref = record.get("tcga_reference") or {}
+    for field_name in ("n", "n_events", "internal_c", "internal_c_sd"):
+        if field_name not in rec_ref:
+            problems.append(
+                f"tcga_reference.{field_name} absent from the record; "
+                f"rebuild it with _cgga_ood_cohort.py"
+            )
+        elif not same_number(
+            getattr(live.reference, field_name), rec_ref[field_name]
+        ):
+            problems.append(
+                f"tcga_reference.{field_name} reads {rec_ref[field_name]}, "
+                f"live {getattr(live.reference, field_name)}"
+            )
 
     for key, tests in live.tests.items():
         rows = record.get("tests", {}).get(key)
         if not rows:
             problems.append(f"{key}: missing from the record")
             continue
+        if len(rows) != len(tests):
+            problems.append(
+                f"{key}: record holds {len(rows)} subsets, live {len(tests)}"
+            )
         for t, r in zip(tests, rows):
+            if r.get("label") != t.label:
+                problems.append(
+                    f"{key}: record subset {r.get('label')!r} is {t.label!r} "
+                    f"live; rebuild the record"
+                )
+                continue
             if (t.n, t.n_events) != (int(r["n"]), int(r["n_events"])):
                 problems.append(
                     f"{key} {t.label}: live n={t.n}/{t.n_events}, recorded "
                     f"{r['n']}/{r['n_events']}"
                 )
-            if (
-                abs(t.c_index - float(r["c_index"])) > 1e-9
-                or abs(t.age_only_c_index - float(r["age_only_c_index"])) > 1e-9
+            if not (
+                same_number(t.c_index, r["c_index"])
+                and same_number(t.age_only_c_index, r["age_only_c_index"])
             ):
                 problems.append(
                     f"{key} {t.label}: live C={t.c_index:.4f} (age "
                     f"{t.age_only_c_index:.4f}), recorded C="
                     f"{float(r['c_index']):.4f} (age {float(r['age_only_c_index']):.4f})"
                 )
+            for field_name in (
+                "grade_only_c_index",
+                "gbm_dummy_c_index",
+                "within_grade_c_index",
+                "within_grade_age_only_c_index",
+            ):
+                if field_name not in r:
+                    problems.append(
+                        f"{key} {t.label}: {field_name} absent from the "
+                        f"record; rebuild it with _cgga_ood_cohort.py"
+                    )
+                    continue
+                if not same_number(getattr(t, field_name), r[field_name]):
+                    recorded_text = (
+                        "null"
+                        if r[field_name] is None
+                        else f"{float(r[field_name]):.4f}"
+                    )
+                    problems.append(
+                        f"{key} {t.label}: live {field_name}="
+                        f"{float(getattr(t, field_name)):.4f}, recorded "
+                        f"{recorded_text}"
+                    )
+            if (
+                "within_grade_pairs" not in r
+                or int(r["within_grade_pairs"]) != t.within_grade_pairs
+            ):
+                problems.append(
+                    f"{key} {t.label}: within-grade pair count reads "
+                    f"{r.get('within_grade_pairs')}, live {t.within_grade_pairs}"
+                )
             recorded_c.append(float(r["c_index"]))
 
-    if any(abs(c - 0.6412) < 1e-9 for c in recorded_c):
+    # The claim's own logic, enforced rather than restated: on a mixed-grade
+    # subset the model must not out-rank the grade dummy, and inside a grade it
+    # must not lead age by a margin that would make it a survival model. If
+    # either flips, the sentence calling the pooled figure "grade separation"
+    # no longer describes the files and the check fails instead of publishing
+    # a sentence the numbers have left behind. A comparator that is not finite
+    # is a failure in its own right: an unrecognised grade leaves the ordinal
+    # score undefined, and `nan < c` is False for every c, so the comparison
+    # that carries the sentence would otherwise pass by arithmetic default.
+    for key, tests in live.tests.items():
+        for t in tests:
+            if len(t.grade_counts) < 2:
+                if not same_number(t.within_grade_c_index, t.c_index):
+                    problems.append(
+                        f"{key} {t.label}: one grade in the subset, so the "
+                        f"within-grade C {t.within_grade_c_index:.4f} must "
+                        f"equal the pooled {t.c_index:.4f}"
+                    )
+                continue
+            if not bool(np.isfinite(t.grade_only_c_index)):
+                problems.append(
+                    f"{key} {t.label}: the subset carries "
+                    f"{len(t.grade_counts)} grades ({t.grade_counts}) but the "
+                    f"grade-only comparator is not finite "
+                    f"({t.grade_only_c_index}); a grade outside GRADE_LEVELS "
+                    f"leaves it undefined, and the sentence still quotes a "
+                    f"grade-only number for this subset"
+                )
+            elif t.grade_only_c_index < t.c_index:
+                problems.append(
+                    f"{key} {t.label}: grade-only C "
+                    f"{t.grade_only_c_index:.4f} is BELOW the model's pooled "
+                    f"{t.c_index:.4f}; the mixed-grade figure is no longer "
+                    f"grade separation and the claim must be rewritten"
+                )
+            if t.within_grade_c_index - t.within_grade_age_only_c_index >= 0.02:
+                problems.append(
+                    f"{key} {t.label}: within-grade C "
+                    f"{t.within_grade_c_index:.4f} now leads age alone "
+                    f"({t.within_grade_age_only_c_index:.4f}) by "
+                    f"{t.within_grade_c_index - t.within_grade_age_only_c_index:.4f}; "
+                    f"the claim says age-level and that is no longer true"
+                )
+
+    # Every number the sentence quotes must be the live one. The record
+    # comparison above keeps the record fresh; this keeps the prose from going
+    # stale beside a fresh record.
+    quote(
+        "the frozen TCGA reference",
+        f"n={live.reference.n}, {live.reference.n_events} events, internal "
+        f"held-out C {live.reference.internal_c:.4f} +/- "
+        f"{live.reference.internal_c_sd:.4f}",
+    )
+    mixed = []
+    for key, tests in live.tests.items():
+        cohort = "mRNAseq_325" if "325" in key else "mRNAseq_693"
+        for t in tests:
+            if len(t.grade_counts) >= 2:
+                mixed.append(t)
+                quote(
+                    f"{cohort}'s within-grade C",
+                    f"{t.within_grade_c_index:.4f} on {cohort}",
+                )
+                if cohort == "mRNAseq_325":
+                    quote(
+                        f"{cohort}'s within-grade denominator",
+                        f"n={t.n}, {t.n_events} events, "
+                        f"{t.within_grade_pairs:,} such pairs",
+                    )
+                else:
+                    quote(
+                        f"{cohort}'s within-grade denominator",
+                        f"(n={t.n}, {t.within_grade_pairs:,} pairs",
+                    )
+                quote(
+                    f"{cohort}'s within-grade age-only C",
+                    (
+                        f"age alone within grade "
+                        f"{t.within_grade_age_only_c_index:.4f}"
+                        if cohort == "mRNAseq_325"
+                        else f"age alone {t.within_grade_age_only_c_index:.4f}"
+                    ),
+                )
+                quote(
+                    f"{cohort}'s pooled C",
+                    f"{t.c_index:.4f} on n={t.n}",
+                )
+            elif cohort == "mRNAseq_325":
+                quote(
+                    f"{cohort}'s GBM C and age comparator",
+                    f"{t.c_index:.4f} (n={t.n}, {t.n_events} events; "
+                    f"age alone {t.age_only_c_index:.4f})",
+                )
+            else:
+                quote(
+                    f"{cohort}'s GBM C and age comparator",
+                    f"{t.c_index:.4f} (n={t.n}; age alone "
+                    f"{t.age_only_c_index:.4f}",
+                )
+    if len(mixed) != 2:
         problems.append(
-            "a recorded C-index now equals the pitch's 0.6412: fix the "
-            "corrections rather than keeping a coincidence as a refutation"
+            f"expected the two mixed-grade subsets, found {len(mixed)}"
+        )
+    else:
+        mixed.sort(key=lambda t: t.n)
+        quote(
+            "the grade-only comparator",
+            f"{mixed[0].grade_only_c_index:.4f} / "
+            f"{mixed[1].grade_only_c_index:.4f}",
+        )
+
+    pitch_c_text = PITCH_FIGURES["cgga_ood_c_index"].split()[-1]
+    pitch_c = float(pitch_c_text)
+    quote("the refused pitch C-index", pitch_c_text)
+    if any(abs(c - pitch_c) < 1e-9 for c in recorded_c):
+        problems.append(
+            f"a recorded C-index now equals the pitch's {pitch_c}: fix the "
+            f"corrections rather than keeping a coincidence as a refutation"
+        )
+    if len(recorded_c) != 4:
+        problems.append(
+            f"the record holds {len(recorded_c)} subsets, but the sentence "
+            f"refutes the pitch on four"
         )
 
     counts = None
@@ -3467,6 +3694,12 @@ def check_cgga_transport_is_measured_not_asserted() -> CheckResult:
                 )
             scorable_gbm = sum(1 for r in cohort.rows if r.is_gbm)
             in_table = scorable_gbm + cohort.dropped_histology.get("GBM", 0)
+            if "325" in key:
+                quote(
+                    "the 325-row table correction",
+                    f"{scorable_gbm} GBM rows inside a "
+                    f"{cohort.n_table_rows}-row table",
+                )
             if int(rec.get("histology_GBM_scorable", -1)) != scorable_gbm:
                 problems.append(
                     f"{key}: recorded scorable GBM count "
@@ -3498,12 +3731,20 @@ def check_cgga_transport_is_measured_not_asserted() -> CheckResult:
     matrix = external_pipeline_matrix((CGGA_325_ZIP, CGGA_693_ZIP))
     if len(matrix) != 5:
         problems.append(f"the pipeline matrix holds {len(matrix)} entries")
+    if matrix[0].status is not TargetStatus.MEASURED:
+        problems.append(
+            f"pipeline 1 reports {matrix[0].status.value}, but the sentence "
+            f"calls it the measured one"
+        )
     if not all(p.status is not TargetStatus.MEASURED for p in matrix[1:]):
         problems.append("a pipeline with no measurement now reports MEASURED")
 
     live_summary = ", ".join(
         f"{short(key)} {t.label} C={t.c_index:.4f} (age alone "
-        f"{t.age_only_c_index:.4f}, n={t.n}, {t.n_events} events)"
+        f"{t.age_only_c_index:.4f}, grade alone {t.grade_only_c_index:.4f}; "
+        f"within grade C={t.within_grade_c_index:.4f} vs age "
+        f"{t.within_grade_age_only_c_index:.4f} over {t.within_grade_pairs} "
+        f"pairs; n={t.n}, {t.n_events} events)"
         for key, tests in live.tests.items()
         for t in tests
     )
@@ -3513,7 +3754,7 @@ def check_cgga_transport_is_measured_not_asserted() -> CheckResult:
             f"TCGA reference n={live.reference.n}, {live.reference.n_events} "
             f"events, internal C={live.reference.internal_c:.4f} +/- "
             f"{live.reference.internal_c_sd:.4f}; frozen coefficients "
-            f"transported to CGGA: {live_summary}; the pitch's 0.6412 is not "
+            f"transported to CGGA: {live_summary}; the pitch's {pitch_c_text} is not "
             f"among the recorded values; pipelines 2-5 refused"
             + ("; " + "; ".join(problems) if problems else "")
         ),
@@ -5887,7 +6128,8 @@ CLAIMS: Tuple[Claim, ...] = (
         "mgmt_status_not_predictable_from_open_covariates",
         "Predicting the published MGMT promoter call from age, sex and "
         "diagnosis yields out-of-fold AUC 0.5387 (95% CI 0.4850-0.5964) on "
-        "396 real TCGA-GBM patients -- indistinguishable from chance. The "
+        "396 real TCGA patients -- 390 glioblastoma and 6 with another "
+        "recorded diagnosis -- indistinguishable from chance. The "
         "0.90 band on this target requires per-patient molecular features the "
         "open cache does not carry; the measurement is reported at its real "
         "value instead of being dropped or inflated.",
@@ -6707,13 +6949,20 @@ CLAIMS: Tuple[Claim, ...] = (
         "the repository's own Cox model -- age, sex and a glioblastoma dummy, fitted once "
         "on the cached TCGA cohort (n=595, 491 events, internal held-out C 0.6559 +/- "
         "0.0247) -- applied to CGGA without refitting a coefficient, the transported "
-        "C-index is 0.7402 on mRNAseq_325's primary gliomas (n=222, 138 events; age alone "
-        "0.6600), 0.5763 on its primary GBM subset (n=85, 73 events; age alone 0.5702), "
-        "and 0.7129 / 0.5821 on mRNAseq_693 (n=403 / n=133). Two of the pitch's numbers "
-        "do not survive the files: 'n=325 Glioblastoma' is 85 GBM rows inside a 325-row "
-        "table, and the claimed 0.6412 appears in none of the four subsets -- the "
-        "mixed-grade figure is higher, which is grade spread rather than overfitting "
-        "defeated, and the GBM-only figure is age-level. What this does NOT do is "
+        "C-index on pairs that share a WHO grade, where the grade cannot order the "
+        "pair, is 0.5727 on mRNAseq_325's primary gliomas (n=222, 138 events, 6,142 "
+        "such pairs; age alone within grade 0.5698) and 0.5538 on mRNAseq_693 (n=403, "
+        "17,424 pairs; age alone 0.5527): inside a grade the model ranks survival at "
+        "age-only level. The pooled mixed-grade figure is higher and is grade "
+        "separation rather than survival signal -- 0.7402 on n=222 and 0.7129 on "
+        "n=403, each sitting at or below a grade-only comparator of 0.7425 / 0.7267 "
+        "(WHO grade alone as an ordinal score II < III < IV). On the pitch's own "
+        "subset, "
+        "primary GBM, the transported C is 0.5763 (n=85, 73 events; age alone 0.5702) "
+        "and 0.5821 (n=133; age alone 0.5889, i.e. the model is worse than age). Two "
+        "of the pitch's numbers do not survive the files: 'n=325 Glioblastoma' is 85 "
+        "GBM rows inside a 325-row table, and the claimed 0.6412 appears in none of "
+        "the four subsets. What this does NOT do is "
         "validate the engine: it transports a covariate model, no imaging is linked to "
         "those rows, and one external cohort at one metric cannot prove 'zero "
         "overfitting'. The remaining four pipelines are each refused with the live reason "
@@ -6734,8 +6983,10 @@ CLAIMS: Tuple[Claim, ...] = (
         "Transport is not validation, and this is a covariate model: the engine itself "
         "has no estimable patient-level C-index, so nothing here says a simulation "
         "predicts a patient. The internal reference fit includes TCGA lower-grade rows, "
-        "which is part of why the mixed-grade external C can exceed it; the GBM-only "
-        "figure is the like-for-like comparison and it sits at age-only level. CGGA and "
+        "which is part of why the mixed-grade external C can exceed it, and that "
+        "pooled figure is grade separation, not survival signal: it sits at or below a "
+        "grade-only comparator. The within-grade figure is the like-for-like "
+        "comparison, and it sits at age-only level. CGGA and "
         "TCGA differ in era and regimen and the model carries no treatment covariate, so "
         "this compares cohorts, not treatments. The four refused pipelines are refused "
         "for metric reasons, not availability: if the GEO workbook is ever joined to a "

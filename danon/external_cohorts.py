@@ -350,7 +350,20 @@ class TcgaReference:
 
 @dataclass
 class ExternalTest:
-    """One subset of one external cohort, scored with frozen coefficients."""
+    """One subset of one external cohort, scored with frozen coefficients.
+
+    The pooled C-index is reported beside the numbers that say what it is.
+    `grade_only_c_index` uses the WHO grade alone as an ordinal score (II < III
+    < IV), so a mixed-grade pooled C at or below it is grade separation rather
+    than survival signal; `gbm_dummy_c_index` is the biopsy variable the model
+    actually carries, which cannot separate WHO II from WHO III and therefore
+    sits lower. `within_grade_c_index` restricts the concordance to
+    comparable pairs that share a WHO grade -- pairs the grade cannot order --
+    and `within_grade_pairs` is that figure's denominator. On the primary-GBM
+    subset every row has one grade, so the within-grade figure is the pooled
+    one; it is recorded anyway rather than left blank, so the equality is
+    visible instead of assumed.
+    """
 
     label: str
     n: int
@@ -358,10 +371,12 @@ class ExternalTest:
     c_index: float
     age_only_c_index: float
     note: str = ""
-
-    @property
-    def estimable(self) -> bool:
-        return bool(np.isfinite(self.c_index))
+    grade_only_c_index: float = float("nan")
+    gbm_dummy_c_index: float = float("nan")
+    within_grade_c_index: float = float("nan")
+    within_grade_age_only_c_index: float = float("nan")
+    within_grade_pairs: int = 0
+    grade_counts: Dict[str, int] = field(default_factory=dict)
 
 
 def fit_tcga_reference(
@@ -404,8 +419,15 @@ def fit_tcga_reference(
     )
 
 
+#: WHO grade as a risk ordering. Kept explicit rather than parsed from prose:
+#: an unrecognised grade makes the ordinal comparator unavailable instead of
+#: silently landing on one end of the scale.
+GRADE_LEVELS: Dict[str, float] = {"WHO II": 1.0, "WHO III": 2.0, "WHO IV": 3.0}
+
+
 def _score(ref: TcgaReference, rows: Sequence[CggaRow], label: str, note: str) -> ExternalTest:
     from danon.predictive import harrell_c_index
+    from danon.validation import concordance_index_within
 
     if not rows:
         return ExternalTest(label, 0, 0, float("nan"), float("nan"), "no rows")
@@ -418,13 +440,54 @@ def _score(ref: TcgaReference, rows: Sequence[CggaRow], label: str, note: str) -
     risk = X @ beta
     c = harrell_c_index(risk, time, event)
     age_c = harrell_c_index(X[:, 0], time, event)
+    # Two comparators, both computed here rather than quoted from a note.
+    # Grade as an ordinal score separates "the model ranks survival" from "the
+    # model ranks grade" on the mixed-grade subsets; the dummy is what the
+    # model itself carries, and it cannot order WHO II against WHO III.
+    levels = [GRADE_LEVELS.get(r.grade) for r in rows]
+    if all(v is not None for v in levels):
+        grade_only = float(
+            harrell_c_index(np.array(levels, dtype=float), time, event).c_index
+        )
+    else:
+        # An unrecognised grade makes the ordinal comparator unavailable. The
+        # dummy is NOT substituted for it: that would quietly weaken the
+        # comparator the sentence names. The figure is left undefined here and
+        # the claim check fails on it, so the record cannot carry a NaN beside
+        # a sentence that quotes a grade-only number.
+        grade_only = float("nan")
+    dummy_c = harrell_c_index(X[:, 2], time, event)
+    grades = [r.grade for r in rows]
+    grade_counts: Dict[str, int] = {}
+    for g in grades:
+        grade_counts[g] = grade_counts.get(g, 0) + 1
+    within = within_age = float("nan")
+    within_pairs = 0
+    try:
+        within, within_pairs = concordance_index_within(
+            time, event, risk, grades
+        )
+        within_age, _ = concordance_index_within(
+            time, event, X[:, 0], grades
+        )
+    except ValueError:
+        # No comparable pair inside a grade: undefined, not 0.5, and the
+        # pooled figure is then the only one this subset can carry.
+        within = within_age = float("nan")
+        within_pairs = 0
     return ExternalTest(
         label=label,
         n=len(rows),
         n_events=int(event.sum()),
-        c_index=float(c.c_index) if c.estimable else float("nan"),
-        age_only_c_index=float(age_c.c_index) if age_c.estimable else float("nan"),
+        c_index=float(c.c_index),
+        age_only_c_index=float(age_c.c_index),
         note=note,
+        grade_only_c_index=grade_only,
+        gbm_dummy_c_index=float(dummy_c.c_index),
+        within_grade_c_index=within,
+        within_grade_age_only_c_index=within_age,
+        within_grade_pairs=within_pairs,
+        grade_counts=grade_counts,
     )
 
 

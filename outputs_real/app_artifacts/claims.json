@@ -1,7 +1,7 @@
 {
  "key": "claims",
  "title": "Bound-claim audit (what this project may say)",
- "generated_utc": "2026-11-14T00:02:42Z",
+ "generated_utc": "2026-11-30T17:27:20Z",
  "source": "danon.claims.audit_claims()",
  "notes": [
   "each row is a sentence plus the check that supports it, re-run at build time; a check that failed is recorded as failed",
@@ -112,7 +112,7 @@
     "check": "test_suite_counted",
     "limit": "Tests verify the implementation. They are not evidence about biology.",
     "supported": true,
-    "detail": "2174 test functions in 232 classes across tests/ and danon/cardio/multiagent/ (pytest collects more than this wherever a test is parametrised); README defers to this check rather than quoting a count",
+    "detail": "2179 test functions in 232 classes across tests/ and danon/cardio/multiagent/ (pytest collects more than this wherever a test is parametrised); README defers to this check rather than quoting a count",
     "study": "tumour_twin"
    },
    {
@@ -145,7 +145,7 @@
     "check": "runtime_365",
     "limit": "Runtime is machine-dependent; the audit prints the machine's own number.",
     "supported": true,
-    "detail": "one 365-day arm on the engine's 3178-voxel phantom: 7.01 s on this machine (re-measured at audit time; a full paired case with replicates on real geometry costs ~20 s)",
+    "detail": "one 365-day arm on the engine's 3178-voxel phantom: 3.37 s on this machine (re-measured at audit time; a full paired case with replicates on real geometry costs ~20 s)",
     "study": "tumour_twin"
    },
    {
@@ -293,13 +293,13 @@
    },
    {
     "id": "mgmt_status_not_predictable_from_open_covariates",
-    "sentence": "Predicting the published MGMT promoter call from age, sex and diagnosis yields out-of-fold AUC 0.5387 (95% CI 0.4850-0.5964) on 396 real TCGA-GBM patients -- indistinguishable from chance. The 0.90 band on this target requires per-patient molecular features the open cache does not carry; the measurement is reported at its real value instead of being dropped or inflated.",
+    "sentence": "Predicting the published MGMT promoter call from age, sex and diagnosis yields out-of-fold AUC 0.5387 (95% CI 0.4850-0.5964) on 396 real TCGA patients -- 390 glioblastoma and 6 with another recorded diagnosis -- indistinguishable from chance. The 0.90 band on this target requires per-patient molecular features the open cache does not carry; the measurement is reported at its real value instead of being dropped or inflated.",
     "tier": "established",
     "substantiated_by": "danon/claims.py::check_mgmt_status_is_measured_not_faked",
     "check": "mgmt_status_measured_not_faked",
     "limit": "A real miss with a real CI is worth more than a claimed number.",
     "supported": true,
-    "detail": "real-patient MGMT-status classifier: OOF AUC 0.5387 (CI 0.4850-0.5964) on 396 patients; reported as indistinguishable from chance, NOT as a 0.90+ result",
+    "detail": "real-patient MGMT-status classifier: OOF AUC 0.5387 (CI 0.4850-0.5964) on 396 patients (390 glioblastoma, 6 other diagnoses); the sentence quotes that split: True; reported as indistinguishable from chance, NOT as a 0.90+ result",
     "study": "tumour_twin"
    },
    {
@@ -612,13 +612,13 @@
    },
    {
     "id": "cgga_ood_transport_is_measured_not_asserted",
-    "sentence": "The five proposed online-only pipelines were bound to data rather than to figure captions. CGGA's clinical releases download without a login and are cached; with the repository's own Cox model -- age, sex and a glioblastoma dummy, fitted once on the cached TCGA cohort (n=595, 491 events, internal held-out C 0.6559 +/- 0.0247) -- applied to CGGA without refitting a coefficient, the transported C-index is 0.7402 on mRNAseq_325's primary gliomas (n=222, 138 events; age alone 0.6600), 0.5763 on its primary GBM subset (n=85, 73 events; age alone 0.5702), and 0.7129 / 0.5821 on mRNAseq_693 (n=403 / n=133). Two of the pitch's numbers do not survive the files: 'n=325 Glioblastoma' is 85 GBM rows inside a 325-row table, and the claimed 0.6412 appears in none of the four subsets -- the mixed-grade figure is higher, which is grade spread rather than overfitting defeated, and the GBM-only figure is age-level. What this does NOT do is validate the engine: it transports a covariate model, no imaging is linked to those rows, and one external cohort at one metric cannot prove 'zero overfitting'. The remaining four pipelines are each refused with the live reason -- the single-cell JSD (no four-state prediction exists anywhere in this repository, and the GEO workbook maps cells to tumours, not states), the in-vitro R^2 (the engine's EC50 has no unit, so the comparison is a type error, and 34 of 34 temozolomide IC50s are extrapolations), the inverse-tensor recovery (there is no inverse estimator, and recovering an injected tensor is self-consistency, not validation), and the BraTS Dice (no probed collection carries an expert mask plus a second timepoint) -- and the GEO archive, the GDSC release and six BraTS cases are recorded as present, so the refusals are about the metric, not availability.",
+    "sentence": "The five proposed online-only pipelines were bound to data rather than to figure captions. CGGA's clinical releases download without a login and are cached; with the repository's own Cox model -- age, sex and a glioblastoma dummy, fitted once on the cached TCGA cohort (n=595, 491 events, internal held-out C 0.6559 +/- 0.0247) -- applied to CGGA without refitting a coefficient, the transported C-index on pairs that share a WHO grade, where the grade cannot order the pair, is 0.5727 on mRNAseq_325's primary gliomas (n=222, 138 events, 6,142 such pairs; age alone within grade 0.5698) and 0.5538 on mRNAseq_693 (n=403, 17,424 pairs; age alone 0.5527): inside a grade the model ranks survival at age-only level. The pooled mixed-grade figure is higher and is grade separation rather than survival signal -- 0.7402 on n=222 and 0.7129 on n=403, each sitting at or below a grade-only comparator of 0.7425 / 0.7267 (WHO grade alone as an ordinal score II < III < IV). On the pitch's own subset, primary GBM, the transported C is 0.5763 (n=85, 73 events; age alone 0.5702) and 0.5821 (n=133; age alone 0.5889, i.e. the model is worse than age). Two of the pitch's numbers do not survive the files: 'n=325 Glioblastoma' is 85 GBM rows inside a 325-row table, and the claimed 0.6412 appears in none of the four subsets. What this does NOT do is validate the engine: it transports a covariate model, no imaging is linked to those rows, and one external cohort at one metric cannot prove 'zero overfitting'. The remaining four pipelines are each refused with the live reason -- the single-cell JSD (no four-state prediction exists anywhere in this repository, and the GEO workbook maps cells to tumours, not states), the in-vitro R^2 (the engine's EC50 has no unit, so the comparison is a type error, and 34 of 34 temozolomide IC50s are extrapolations), the inverse-tensor recovery (there is no inverse estimator, and recovering an injected tensor is self-consistency, not validation), and the BraTS Dice (no probed collection carries an expert mask plus a second timepoint) -- and the GEO archive, the GDSC release and six BraTS cases are recorded as present, so the refusals are about the metric, not availability.",
     "tier": "established",
     "substantiated_by": "danon/claims.py::check_cgga_transport_is_measured_not_asserted over outputs_real/cgga_ood.json (rebuildable via _cgga_ood_cohort.py), with danon/external_cohorts.py and tests/test_external_cohorts.py",
     "check": "cgga_ood_transport_is_measured_not_asserted",
-    "limit": "Transport is not validation, and this is a covariate model: the engine itself has no estimable patient-level C-index, so nothing here says a simulation predicts a patient. The internal reference fit includes TCGA lower-grade rows, which is part of why the mixed-grade external C can exceed it; the GBM-only figure is the like-for-like comparison and it sits at age-only level. CGGA and TCGA differ in era and regimen and the model carries no treatment covariate, so this compares cohorts, not treatments. The four refused pipelines are refused for metric reasons, not availability: if the GEO workbook is ever joined to a state classifier and a therapy-selection model is added, the JSD becomes measurable and this sentence would have to be rewritten.",
+    "limit": "Transport is not validation, and this is a covariate model: the engine itself has no estimable patient-level C-index, so nothing here says a simulation predicts a patient. The internal reference fit includes TCGA lower-grade rows, which is part of why the mixed-grade external C can exceed it, and that pooled figure is grade separation, not survival signal: it sits at or below a grade-only comparator. The within-grade figure is the like-for-like comparison, and it sits at age-only level. CGGA and TCGA differ in era and regimen and the model carries no treatment covariate, so this compares cohorts, not treatments. The four refused pipelines are refused for metric reasons, not availability: if the GEO workbook is ever joined to a state classifier and a therapy-selection model is added, the JSD becomes measurable and this sentence would have to be rewritten.",
     "supported": true,
-    "detail": "TCGA reference n=595, 491 events, internal C=0.6559 +/- 0.0247; frozen coefficients transported to CGGA: mRNAseq_325 primary gliomas, any grade C=0.7402 (age alone 0.6600, n=222, 138 events), mRNAseq_325 primary GBM only C=0.5763 (age alone 0.5702, n=85, 73 events), mRNAseq_693 primary gliomas, any grade C=0.7129 (age alone 0.6476, n=403, 209 events), mRNAseq_693 primary GBM only C=0.5821 (age alone 0.5889, n=133, 110 events); the pitch's 0.6412 is not among the recorded values; pipelines 2-5 refused",
+    "detail": "TCGA reference n=595, 491 events, internal C=0.6559 +/- 0.0247; frozen coefficients transported to CGGA: mRNAseq_325 primary gliomas, any grade C=0.7402 (age alone 0.6600, grade alone 0.7425; within grade C=0.5727 vs age 0.5698 over 6142 pairs; n=222, 138 events), mRNAseq_325 primary GBM only C=0.5763 (age alone 0.5702, grade alone 0.5000; within grade C=0.5763 vs age 0.5702 over 3206 pairs; n=85, 73 events), mRNAseq_693 primary gliomas, any grade C=0.7129 (age alone 0.6476, grade alone 0.7267; within grade C=0.5538 vs age 0.5527 over 17424 pairs; n=403, 209 events), mRNAseq_693 primary GBM only C=0.5821 (age alone 0.5889, grade alone 0.5000; within grade C=0.5821 vs age 0.5889 over 8207 pairs; n=133, 110 events); the pitch's 0.6412 is not among the recorded values; pipelines 2-5 refused",
     "study": "tumour_twin"
    },
    {

@@ -373,6 +373,10 @@ class MgmtStatusResult:
     n_patients: int
     n_methylated: int
     best_source_agreement: Optional[float]
+    #: The scored cohort is not all glioblastoma: the sentence carries the
+    #: split, so the split is measured here rather than counted by hand.
+    n_gbm: int = 0
+    n_non_gbm: int = 0
 
 
 def mgmt_status_target(
@@ -434,6 +438,9 @@ def mgmt_status_target(
         beta = _logistic_fit(X[train], y_join[train])
         oof[test] = np.column_stack([np.ones(test.sum()), X[test]]) @ beta
     scored = np.isfinite(oof)
+    scored_ids = [s for s, ok in zip(joined, scored) if ok]
+    n_gbm = sum(1 for s in scored_ids if index[s].is_glioblastoma)
+    n_non_gbm = len(scored_ids) - n_gbm
     auc = _auc(oof[scored], y_join[scored])
 
     boot: List[float] = []
@@ -476,7 +483,8 @@ def mgmt_status_target(
         n=int(scored.sum()),
         detail=(
             f"published calls joined to covariates for {int(scored.sum())} "
-            f"patients ({int(y_join[scored].sum())} methylated); sources "
+            f"patients ({n_gbm} glioblastoma, {n_non_gbm} other diagnoses; "
+            f"{int(y_join[scored].sum())} methylated); sources "
             f"agreed for {agree} and contradicted for {disagree} (excluded). "
             f"OOF AUC {auc:.4f}, 95% bootstrap CI {ci[0]:.4f}-{ci[1]:.4f}. "
             + (
@@ -493,6 +501,7 @@ def mgmt_status_target(
         verdict=verdict, auc=float(auc), auc_ci=ci,
         n_patients=int(scored.sum()), n_methylated=int(y_join[scored].sum()),
         best_source_agreement=agree / (agree + disagree) if (agree + disagree) else None,
+        n_gbm=n_gbm, n_non_gbm=n_non_gbm,
     )
 
 

@@ -150,11 +150,50 @@ def concordance_index(
     Raises `ValueError` when no pair is comparable, because C is then undefined
     rather than 0.5.
     """
+    return _concordance(times, events, risk_scores, None)[0]
+
+
+def concordance_index_within(
+    times: Sequence[float],
+    events: Sequence[int],
+    risk_scores: Sequence[float],
+    strata: Sequence[str],
+) -> Tuple[float, int]:
+    """Harrell's C over comparable pairs that share a stratum, and its pair count.
+
+    Used for the CGGA transport because a pooled C on a mixed-grade cohort
+    contains WHO II-versus-WHO IV pairs, which the grade itself orders: the
+    pooled number can then measure grade separation rather than survival. A
+    pair from two different strata is excluded rather than counted as a tie,
+    so the figure is a statement about ordering within a group the stratum
+    cannot order. The pair count is returned with the statistic because a C
+    without its denominator cannot be weighed against the pooled number.
+
+    Raises `ValueError` when no pair is comparable inside any stratum.
+    """
+    return _concordance(times, events, risk_scores, strata)
+
+
+def _concordance(
+    times: Sequence[float],
+    events: Sequence[int],
+    risk_scores: Sequence[float],
+    strata: Optional[Sequence[str]],
+) -> Tuple[float, int]:
+    """C and its comparable-pair denominator, scored by one loop.
+
+    Both public entry points call this, so a stratified figure cannot drift
+    from the pooled one: the stratum decides which pairs are counted, never
+    how a counted pair is judged.
+    """
     t = np.asarray(times, dtype=float)
     e = np.asarray(events, dtype=int)
     r = np.asarray(risk_scores, dtype=float)
+    s = None if strata is None else list(strata)
     if not (len(t) == len(e) == len(r)):
         raise ValueError("times, events and risk_scores must have equal length")
+    if s is not None and len(s) != len(t):
+        raise ValueError("strata must have the same length as times")
     if len(t) == 0:
         raise ValueError("empty cohort")
     if np.any(~np.isfinite(r)):
@@ -167,10 +206,12 @@ def concordance_index(
     n = len(t)
     for i in range(n):
         for j in range(i + 1, n):
+            if s is not None and s[i] != s[j]:
+                continue
             if t[i] == t[j]:
                 if e[i] and e[j]:
                     comparable += 1
-                    concordant += 0.5 if r[i] != r[j] else 0.5
+                    concordant += 0.5
                 continue
             first, second = (i, j) if t[i] < t[j] else (j, i)
             if not e[first]:
@@ -181,11 +222,11 @@ def concordance_index(
             elif r[first] == r[second]:
                 concordant += 0.5
     if comparable == 0:
+        inside = " inside any stratum" if s is not None else ""
         raise ValueError(
-            "no comparable pairs: every pair is censored before an observed "
-            "event, so the concordance index is undefined"
+            f"no comparable pairs{inside}, so the concordance index is undefined"
         )
-    return float(concordant / comparable)
+    return float(concordant / comparable), int(comparable)
 
 
 # ---------------------------------------------------------------------------
