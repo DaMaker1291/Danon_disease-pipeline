@@ -408,23 +408,23 @@ class TestExternalKi67Sources:
 
     def test_the_check_fails_if_a_ki67_field_appears(self, monkeypatch):
         """The absence is live: a schema that gains the field must break it."""
-        import danon.claims as claims_mod
+        from danon.audit import checks as checks_mod
 
-        original = claims_mod._ki67_source_probe_record()
+        original = checks_mod._ki67_source_probe_record()
         assert original is not None
         doctored = json.loads(json.dumps(original))
         gdc = doctored["gdc_tcga_gbm_clinical_schema"]
         gdc["field_names"].append("gbm:ki_67_staining_results")
         gdc["proliferation_tokens_found"] = []
-        monkeypatch.setattr(claims_mod, "_ki67_source_probe_record", lambda: doctored)
-        res = claims_mod.check_stream2_histology_measured_and_ki67_refused()
+        monkeypatch.setattr(checks_mod, "_ki67_source_probe_record", lambda: doctored)
+        res = checks_mod.check_stream2_histology_measured_and_ki67_refused()
         assert res.supported is False
         assert "the public-data route is live" in res.detail
 
     def test_the_check_fails_if_the_record_is_missing(self, monkeypatch):
-        import danon.claims as claims_mod
+        from danon.audit import checks as checks_mod
 
-        monkeypatch.setattr(claims_mod, "_ki67_source_probe_record", lambda: None)
-        res = claims_mod.check_stream2_histology_measured_and_ki67_refused()
+        monkeypatch.setattr(checks_mod, "_ki67_source_probe_record", lambda: None)
+        res = checks_mod.check_stream2_histology_measured_and_ki67_refused()
         assert res.supported is False
         assert "_ki67_source_probe.py" in res.detail

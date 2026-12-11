@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-03 (phase 1 hygiene and research-only boundary)
+
+### Changed
+
+- Quarantined `danon/cardio/` to `quarantine/cardio/`; it is no longer imported
+  by `import danon`, routed by the app, or collected by the active test suite. Its
+  tests moved with it.
+- Split the 74-claim registry into `claims/*.yaml`; the check library is in
+  `danon/audit/checks.py`, the lightweight runner in `danon/audit/runner.py`, and
+  `danon/claims.py` is the compatibility facade. The 74 claims are unchanged.
+- Re-ran the claims gate and `tier1` against the split: `CLAIMS_INTEGRITY_OK
+  claims=74 failed=0` (mirror SHA-256 `97d3e103...`), `tier1` 365 passed,
+  boundary and stage inventory pass. The claims pytest first run exposed one
+  stale patch seam; after the seam fix the full rerun is **124 passed**
+  (487.46 s).
+- Archived one-off probes to `experiments/archive/`; the operational rebuild and
+  verification scripts remain at the root.
+- Added the static no-actuator boundary (`danon/audit/boundary.py`,
+  `scripts/check_no_actuator_boundary.py`) and wired it into the publication
+  gate and CI.
+- Replaced the ad-hoc test partitions with five named stages in
+  `scripts/ci_stages.py`, run by `scripts/run_ci_stage.py`, and reconciled the
+  release report and known limitations with that split.
+
 ## 2026-11-13 (release integrity and scientific trust remediation)
 
 ### Fixed

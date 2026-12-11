@@ -363,6 +363,15 @@ class ExternalTest:
     subset every row has one grade, so the within-grade figure is the pooled
     one; it is recorded anyway rather than left blank, so the equality is
     visible instead of assumed.
+
+    On both cached releases WHO IV is exactly the GBM rows and WHO II/III are
+    all non-GBM (WHO III mixes AA and AO, which does not move the dummy), so
+    restricting pairs to a shared grade also holds the model's GBM dummy
+    constant: inside a grade the transported ordering is age and sex, which is
+    why age alone is the right comparator there. `grade_histology_counts`
+    records that, so the claim check can refuse if a later release puts GBM and
+    non-GBM rows in one grade — the within-grade figure would then be measuring
+    histology as well, and "survival signal" would stop describing it.
     """
 
     label: str
@@ -377,6 +386,7 @@ class ExternalTest:
     within_grade_age_only_c_index: float = float("nan")
     within_grade_pairs: int = 0
     grade_counts: Dict[str, int] = field(default_factory=dict)
+    grade_histology_counts: Dict[str, Dict[str, int]] = field(default_factory=dict)
 
 
 def fit_tcga_reference(
@@ -461,6 +471,14 @@ def _score(ref: TcgaReference, rows: Sequence[CggaRow], label: str, note: str) -
     grade_counts: Dict[str, int] = {}
     for g in grades:
         grade_counts[g] = grade_counts.get(g, 0) + 1
+    # Which histologies sit inside each grade. On these files a grade holds
+    # either GBM only or non-GBM only; if that ever changes, the within-grade C
+    # stops holding the model's dummy constant and "survival" would mean
+    # histology too. Two non-GBM histologies in one grade are harmless.
+    grade_histology: Dict[str, Dict[str, int]] = {}
+    for r in rows:
+        per_grade = grade_histology.setdefault(r.grade, {})
+        per_grade[r.histology] = per_grade.get(r.histology, 0) + 1
     within = within_age = float("nan")
     within_pairs = 0
     try:
@@ -488,6 +506,7 @@ def _score(ref: TcgaReference, rows: Sequence[CggaRow], label: str, note: str) -
         within_grade_age_only_c_index=within_age,
         within_grade_pairs=within_pairs,
         grade_counts=grade_counts,
+        grade_histology_counts=grade_histology,
     )
 
 
@@ -536,6 +555,16 @@ def cgga_ood_report(
                 "transported score is age and sex",
             ),
         ]
+    # The releases are the same consortium and era; whether a patient appears
+    # in both decides whether the two C-indices are replicates or replication.
+    scored_ids = {key: {r.cgga_id for r in cohort.rows} for key, cohort in cohorts.items()}
+    shared_ids = set()
+    if len(scored_ids) > 1:
+        keys = list(scored_ids)
+        shared_ids = set(scored_ids[keys[0]])
+        for k in keys[1:]:
+            shared_ids &= scored_ids[k]
+
     notes = [
         ENGINE_CAVEAT,
         "no coefficient is refitted on CGGA: the fit is the TCGA cohort's and "
@@ -548,6 +577,10 @@ def cgga_ood_report(
         "and regimen, so this compares cohorts, not treatments",
         "no imaging is linked to these rows, so nothing here is a spatial or "
         "engine validation",
+        f"the scored rows of the {len(scored_ids)} release(s) share "
+        f"{len(shared_ids)} CGGA_ID(s), so each C-index is measured on its own "
+        f"patients: these are replicate measurements from one consortium and "
+        f"era, not replication across institutions or populations",
     ]
     return CggaOodReport(reference=ref, cohorts=cohorts, tests=tests, notes=notes)
 

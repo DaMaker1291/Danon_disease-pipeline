@@ -22,6 +22,14 @@ MIRROR = ROOT / "frontend" / "public" / "artifacts" / "claims.json"
 
 def main() -> int:
     from danon.claims import audit_claims
+    from danon.audit.boundary import check_no_actuator_boundary
+
+    boundary = check_no_actuator_boundary(ROOT)
+    if not boundary.supported:
+        print("NO_ACTUATOR_BOUNDARY_FAILED", boundary.detail, flush=True)
+        for problem in boundary.problems:
+            print(f"  {problem}", flush=True)
+        return 1
 
     live = audit_claims()
     failed = [(a.claim.id, a.detail) for a in live if not a.supported]

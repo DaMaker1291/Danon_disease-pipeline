@@ -11,8 +11,9 @@ not be read, moved or extracted without dragging the atherosclerosis roadmap
 with it. The enum is not cardiac knowledge; it is the vocabulary for how well a
 mechanism is supported, and it belongs to no study in particular.
 
-The enum is re-exported from ``danon.cardio.cure`` so existing references keep
-resolving, but new code should import it from here.
+It was historically re-exported from the cardiac cure module; that study now lives
+under ``quarantine/cardio/`` and the active package imports the enum from here. New
+code should import it from here.
 
 WHAT THIS IS NOT
 ----------------

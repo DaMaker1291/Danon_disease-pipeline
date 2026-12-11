@@ -1,0 +1,408 @@
+{
+  "schema_version": "1.0.0",
+  "indication": "adult-type glioblastoma, IDH-wildtype",
+  "status": "RESEARCH_REGISTRY_NOT_A_TREATMENT_LIST",
+  "generated": "2026-12-09",
+  "entries": [
+    {
+      "id": "standard_of_care_baseline",
+      "title": "Maximal safe resection followed by radiotherapy and temozolomide",
+      "tier": "established_standard_of_care",
+      "mechanism": "Maximal safe resection, focal radiotherapy with concurrent temozolomide, then maintenance temozolomide for appropriate patients; tumour-treating fields may be considered. This is the comparator, not a discovery.",
+      "clinical_actionability": false,
+      "evidence": {
+        "source": "SNO/EANO consensus review 2025; Stupp et al. 2005; FDA temozolomide label. Cited, not re-verified in this tree.",
+        "verification_status": "cited_not_verified_in_tree",
+        "source_artifact": null,
+        "note": "The repository's recorded TCGA-GBM reconstruction has a median overall survival of 427 days (14.0 months), inside the published 330-550 day band."
+      },
+      "falsifier": "A randomised comparison shows another first-line strategy improves overall survival without added harm in the same population.",
+      "required_experiment": "A pre-specified randomised comparison of a candidate first-line strategy against this baseline, powered for overall survival and analysed under a pre-registered plan.",
+      "prediction": "A candidate strategy that does not beat this baseline in a pre-specified, adequately powered comparison is not a treatment advance.",
+      "known_resistance": [],
+      "delivery_limit": "Surgery and radiotherapy are regional; temozolomide exposure depends on oral absorption and systemic clearance.",
+      "uncertainty": "low",
+      "not_a_recommendation": true
+    },
+    {
+      "id": "mgmt_promoter_methylation",
+      "title": "MGMT promoter methylation as a prognostic and predictive stratum",
+      "tier": "established_clinical_biomarker",
+      "mechanism": "Methylation of the MGMT promoter reduces MGMT-mediated repair of temozolomide-induced DNA damage, so methylated tumours are more sensitive to temozolomide and have a different prognosis.",
+      "clinical_actionability": false,
+      "evidence": {
+        "source": "WHO CNS5 2021; SNO/EANO consensus review 2025. Cited, not re-verified in this tree.",
+        "verification_status": "cited_not_verified_in_tree",
+        "source_artifact": null,
+        "note": "Used as a pre-declared stratum. The assay, cutoff and predictive value are not validated here."
+      },
+      "falsifier": "In an adequately powered cohort with a validated assay, MGMT status stops associating with temozolomide benefit or with overall survival.",
+      "required_experiment": "Measured MGMT promoter methylation with a validated assay and a pre-specified cutoff, analysed within setting and age band.",
+      "prediction": "Within the same setting, age band and treatment, methylated cases have longer overall survival than unmethylated cases.",
+      "known_resistance": ["MGMT promoter unmethylation", "MGMT repair of alkylation damage"],
+      "delivery_limit": "A tissue biomarker; it does not establish that a drug reaches the tumour.",
+      "uncertainty": "moderate",
+      "not_a_recommendation": true
+    },
+    {
+      "id": "idh_wildtype_entity_boundary",
+      "title": "IDH-wildtype status defines the glioblastoma entity",
+      "tier": "established_biology",
+      "mechanism": "Adult-type glioblastoma is IDH-wildtype. Astrocytoma, IDH-mutant, grade 4 is a separate entity with a different natural history and must not be pooled with glioblastoma.",
+      "clinical_actionability": false,
+      "evidence": {
+        "source": "WHO Classification of CNS Tumours, 5th edition (2021). Cited, not re-verified in this tree.",
+        "verification_status": "cited_not_verified_in_tree",
+        "source_artifact": null,
+        "note": "Enforced by danon/gbm/indication.py; an IDH-mutant or unassessed case is refused."
+      },
+      "falsifier": "A validated classification shows IDH-mutant grade 4 astrocytoma and IDH-wildtype glioblastoma share one treatment-response distribution and should be pooled.",
+      "required_experiment": "Central pathology and IDH testing with a validated assay in every included case.",
+      "prediction": "A cohort that pools the two entities will show a different survival mixture than a cohort restricted to IDH-wildtype disease.",
+      "known_resistance": [],
+      "delivery_limit": "Not applicable: this is a diagnostic boundary.",
+      "uncertainty": "low",
+      "not_a_recommendation": true
+    },
+    {
+      "id": "tert_promoter_mutation",
+      "title": "TERT promoter mutation as a glioblastoma-defining marker",
+      "tier": "established_biology",
+      "mechanism": "A TERT promoter mutation is one of the WHO CNS5 molecular features that defines glioblastoma, IDH-wildtype in a diffuse astrocytic glioma.",
+      "clinical_actionability": false,
+      "evidence": {
+        "source": "WHO CNS5 2021. Cited, not re-verified in this tree.",
+        "verification_status": "cited_not_verified_in_tree",
+        "source_artifact": null,
+        "note": "Used for admission and molecular description, not for treatment selection."
+      },
+      "falsifier": "A validated series shows TERT promoter mutation does not identify the glioblastoma entity or does not associate with its outcome.",
+      "required_experiment": "Sequencing of the TERT promoter with a validated assay and central review.",
+      "prediction": "Among IDH-wildtype diffuse astrocytic gliomas, TERT-mutant cases have the glioblastoma outcome distribution.",
+      "known_resistance": [],
+      "delivery_limit": "Not applicable: this is a diagnostic marker.",
+      "uncertainty": "low",
+      "not_a_recommendation": true
+    },
+    {
+      "id": "egfr_amplification",
+      "title": "EGFR amplification and EGFRvIII as tumour drivers",
+      "tier": "established_biology",
+      "mechanism": "EGFR amplification, often with the EGFRvIII rearrangement, activates receptor tyrosine kinase signalling and is a WHO CNS5 glioblastoma-defining feature. EGFR-directed agents have not established an overall-survival benefit in unselected glioblastoma.",
+      "clinical_actionability": false,
+      "evidence": {
+        "source": "WHO CNS5 2021; published EGFR-targeted trial literature. Cited, not re-verified in this tree.",
+        "verification_status": "cited_not_verified_in_tree",
+        "source_artifact": null,
+        "note": "A diagnostic and mechanistic entry, not a target recommendation."
+      },
+      "falsifier": "A randomised trial shows an EGFR-directed agent improves overall survival in EGFR-amplified glioblastoma without unacceptable harm.",
+      "required_experiment": "Measured EGFR amplification and EGFRvIII status, then a randomised target-enriched trial.",
+      "prediction": "EGFR amplification marks a larger fraction of tumour cells than EGFRvIII, so an EGFRvIII-only assay will miss most EGFR-altered cases.",
+      "known_resistance": ["redundant RTK signalling", "pathway reactivation", "antigen heterogeneity"],
+      "delivery_limit": "A large molecule must cross the blood-tumour barrier; small-molecule inhibitors face efflux and target engagement limits.",
+      "uncertainty": "moderate",
+      "not_a_recommendation": true
+    },
+    {
+      "id": "chr7_gain_chr10_loss",
+      "title": "Gain of chromosome 7 and loss of chromosome 10",
+      "tier": "established_biology",
+      "mechanism": "The +7/-10 copy-number pattern is a WHO CNS5 glioblastoma-defining feature and reflects gains of EGFR and other chromosome 7 loci with loss of chromosome 10 tumour suppressors.",
+      "clinical_actionability": false,
+      "evidence": {
+        "source": "WHO CNS5 2021. Cited, not re-verified in this tree.",
+        "verification_status": "cited_not_verified_in_tree",
+        "source_artifact": null,
+        "note": "Used for molecular description; no copy-number call is made in this tree."
+      },
+      "falsifier": "A validated series shows the +7/-10 pattern does not identify the glioblastoma entity or is not associated with its outcome.",
+      "required_experiment": "Copy-number profiling with a validated assay and central review.",
+      "prediction": "Among IDH-wildtype diffuse astrocytic gliomas, +7/-10 cases have the glioblastoma outcome distribution.",
+      "known_resistance": [],
+      "delivery_limit": "Not applicable: this is a diagnostic marker.",
+      "uncertainty": "low",
+      "not_a_recommendation": true
+    },
+    {
+      "id": "mgmt_silencing_dna_repair",
+      "title": "MGMT silencing reduces repair of temozolomide damage",
+      "tier": "established_biology",
+      "mechanism": "Promoter methylation silences MGMT, the alkylguanine-DNA alkyltransferase that removes the O6-methylguanine lesion produced by temozolomide. Loss of repair shifts cells toward mismatch-repair-dependent death.",
+      "clinical_actionability": false,
+      "evidence": {
+        "source": "Published MGMT and temozolomide mechanism literature. Cited, not re-verified in this tree.",
+        "verification_status": "cited_not_verified_in_tree",
+        "source_artifact": null,
+        "note": "A mechanism entry; it does not establish a dose, schedule or combination."
+      },
+      "falsifier": "A measured system shows MGMT silencing does not change temozolomide-induced damage repair or cell survival.",
+      "required_experiment": "MGMT protein and promoter measurement with a functional DNA-damage repair assay in patient-derived models.",
+      "prediction": "MGMT-silenced models accumulate more O6-methylguanine damage and die at lower temozolomide exposure than MGMT-expressing models.",
+      "known_resistance": ["MGMT expression", "mismatch repair deficiency"],
+      "delivery_limit": "Intracellular target; the drug must reach the nucleus at an effective concentration.",
+      "uncertainty": "low",
+      "not_a_recommendation": true
+    },
+    {
+      "id": "mismatch_repair_hypermutation",
+      "title": "Mismatch-repair deficiency and therapy-associated hypermutation",
+      "tier": "established_biology",
+      "mechanism": "Temozolomide treatment can select mismatch-repair-deficient clones and produce a hypermutator phenotype, which changes the mutational landscape and may alter immune recognition and further drug response.",
+      "clinical_actionability": false,
+      "evidence": {
+        "source": "Published paired primary-recurrent glioma sequencing literature. Cited, not re-verified in this tree.",
+        "verification_status": "cited_not_verified_in_tree",
+        "source_artifact": null,
+        "note": "GLASS paired molecular records are present in this tree (1,686 mutation records, 281 patients, 543 specimens; 248 primary-to-recurrence pairs), but they are not a treatment-outcome cohort."
+      },
+      "falsifier": "Longitudinal sequencing shows mismatch-repair loss and hypermutation do not increase after temozolomide exposure.",
+      "required_experiment": "Paired primary and recurrent sequencing with mismatch-repair status and treatment history.",
+      "prediction": "Recurrences after temozolomide carry more mutations and more mismatch-repair loss than their matched primary tumours.",
+      "known_resistance": ["mismatch repair loss", "hypermutation", "immune escape"],
+      "delivery_limit": "A tumour-cell state, not a drug-delivery property.",
+      "uncertainty": "moderate",
+      "not_a_recommendation": true
+    },
+    {
+      "id": "pi3k_akt_mtor",
+      "title": "PI3K/AKT/mTOR pathway activation",
+      "tier": "preclinical_hypothesis",
+      "mechanism": "PI3K/AKT/mTOR signalling downstream of RTK activation can support survival and proliferation. Inhibitors have shown limited single-agent activity in unselected glioblastoma, so pathway activation is a hypothesis to test, not an established target.",
+      "clinical_actionability": false,
+      "evidence": {
+        "source": "Preclinical and early-phase glioma literature. Cited, not re-verified in this tree.",
+        "verification_status": "cited_not_verified_in_tree",
+        "source_artifact": null,
+        "note": "No pathway inhibitor is recommended by this registry."
+      },
+      "falsifier": "A target-enriched trial shows a PI3K/AKT/mTOR inhibitor does not change tumour biology or survival despite adequate exposure.",
+      "required_experiment": "Pathway-activation measurement and a target-enriched patient-derived model experiment with exposure confirmation.",
+      "prediction": "Pathway-activated models are more sensitive to pathway inhibition than pathway-quiescent models at matched exposure.",
+      "known_resistance": ["pathway redundancy", "feedback reactivation", "blood-brain barrier"],
+      "delivery_limit": "Brain exposure and efflux must be measured; a cell-line IC50 is not a brain concentration.",
+      "uncertainty": "high",
+      "not_a_recommendation": true
+    },
+    {
+      "id": "base_excision_repair",
+      "title": "Base-excision repair as a modifier of temozolomide response",
+      "tier": "preclinical_hypothesis",
+      "mechanism": "Base-excision repair components process temozolomide-induced N7-methylguanine and N3-methyladenine lesions; their activity may modify damage tolerance and resistance.",
+      "clinical_actionability": false,
+      "evidence": {
+        "source": "Preclinical DNA-repair literature. Cited, not re-verified in this tree.",
+        "verification_status": "cited_not_verified_in_tree",
+        "source_artifact": null,
+        "note": "The engine has no DNA-repair state; this entry is a hypothesis for experiments."
+      },
+      "falsifier": "Modulating base-excision repair does not change temozolomide sensitivity in patient-derived models.",
+      "required_experiment": "Isogenic repair-gene perturbation in patient-derived glioma models with measured temozolomide exposure.",
+      "prediction": "Loss of a key base-excision repair factor shifts the temozolomide sensitivity curve in at least one patient-derived model.",
+      "known_resistance": ["DNA repair capacity", "MGMT expression"],
+      "delivery_limit": "An intracellular repair process; no delivery claim is made.",
+      "uncertainty": "high",
+      "not_a_recommendation": true
+    },
+    {
+      "id": "hypoxia_adaptation",
+      "title": "Hypoxia-associated adaptation and regional protection",
+      "tier": "preclinical_hypothesis",
+      "mechanism": "Hypoxic and perinecrotic regions can select distinct cellular states, reduce drug exposure and change proliferation, so a treatment that works in the tumour core may not reach or kill hypoxic margin cells.",
+      "clinical_actionability": false,
+      "evidence": {
+        "source": "Spatial glioma literature and Ivy GAP-style regional data descriptions. Cited, not re-verified in this tree.",
+        "verification_status": "cited_not_verified_in_tree",
+        "source_artifact": null,
+        "note": "No hypoxia measurement is linked to outcome in this tree."
+      },
+      "falsifier": "Spatially resolved measurements show hypoxic regions do not differ in drug exposure, cell state or survival after treatment.",
+      "required_experiment": "Spatial transcriptomics or multiplex imaging with matched drug-exposure measurements across regions.",
+      "prediction": "Hypoxic regions contain a higher fraction of cells that survive a fixed exposure than normoxic regions in the same tumour.",
+      "known_resistance": ["hypoxia-driven state transitions", "reduced drug penetration", "slow proliferation"],
+      "delivery_limit": "Distance from vasculature and abnormal perfusion limit exposure; this must be measured, not assumed.",
+      "uncertainty": "high",
+      "not_a_recommendation": true
+    },
+    {
+      "id": "glioma_stem_like_plasticity",
+      "title": "Glioma stem-like populations and reversible cellular states",
+      "tier": "preclinical_hypothesis",
+      "mechanism": "Glioma cells can occupy stem-like and differentiated states, and transitions between states can be reversible. A treatment can select a state rather than a fixed genotype, so killing one state may not remove the capacity to regenerate the tumour.",
+      "clinical_actionability": false,
+      "evidence": {
+        "source": "Published glioma cellular-state literature; SNO/EANO 2025 review describes plasticity. Cited, not re-verified in this tree.",
+        "verification_status": "cited_not_verified_in_tree",
+        "source_artifact": null,
+        "note": "The engine's S/R populations are not cellular states and must not be relabelled as such."
+      },
+      "falsifier": "Lineage tracing shows state transitions are irreversible or do not contribute to regrowth after treatment.",
+      "required_experiment": "Lineage tracing and state-resolved perturbation in patient-derived models.",
+      "prediction": "After a state-selective perturbation, surviving cells regenerate the original state mixture faster than a model with fixed states predicts.",
+      "known_resistance": ["state plasticity", "quiescence", "stem-like self-renewal"],
+      "delivery_limit": "A cell-state property; the relevant drug must reach the niche where the state persists.",
+      "uncertainty": "high",
+      "not_a_recommendation": true
+    },
+    {
+      "id": "antigen_loss_immune_escape",
+      "title": "Antigen loss and immune escape after antigen-directed therapy",
+      "tier": "preclinical_hypothesis",
+      "mechanism": "Antigen-directed therapies can select tumour cells with lower target antigen expression or altered antigen presentation, allowing escape. The target must be measured before and after treatment.",
+      "clinical_actionability": false,
+      "evidence": {
+        "source": "Published CAR-T and vaccine escape literature; the B7-H3 trial entry records one early clinical signal. Cited, not re-verified in this tree.",
+        "verification_status": "cited_not_verified_in_tree",
+        "source_artifact": null,
+        "note": "The SurVaxM and B7-H3 entries are separate; this entry is the mechanism, not a therapy."
+      },
+      "falsifier": "Paired pre- and post-treatment samples show target antigen expression and immune recognition do not change.",
+      "required_experiment": "Paired antigen quantification with immune-recognition assays in patient-derived models.",
+      "prediction": "Post-treatment samples have a lower fraction of target-high cells than matched pre-treatment samples.",
+      "known_resistance": ["antigen loss", "MHC downregulation", "immunosuppressive microenvironment"],
+      "delivery_limit": "Immune cells must traffic to and penetrate the tumour; systemic delivery may not reach the CNS.",
+      "uncertainty": "high",
+      "not_a_recommendation": true
+    },
+    {
+      "id": "t_cell_exhaustion_myeloid_suppression",
+      "title": "T-cell exhaustion and myeloid suppression in the glioma microenvironment",
+      "tier": "preclinical_hypothesis",
+      "mechanism": "Glioma-associated microglia, macrophages and regulatory populations can suppress T-cell function, and chronic antigen exposure can exhaust tumour-infiltrating T cells. Both can limit an immune-mediated treatment.",
+      "clinical_actionability": false,
+      "evidence": {
+        "source": "Published glioma immunology literature. Cited, not re-verified in this tree.",
+        "verification_status": "cited_not_verified_in_tree",
+        "source_artifact": null,
+        "note": "The engine has no immune state; this is an experimental hypothesis."
+      },
+      "falsifier": "Blocking myeloid suppression or T-cell exhaustion does not restore tumour killing in patient-derived co-cultures.",
+      "required_experiment": "Immune-profiled patient-derived co-cultures with perturbation of the proposed suppressive axis.",
+      "prediction": "Restoring T-cell function increases tumour-cell killing in at least one patient-derived co-culture with measured myeloid suppression.",
+      "known_resistance": ["T-cell exhaustion", "myeloid suppression", "regulatory T cells"],
+      "delivery_limit": "An immune-cell state; trafficking and local suppression determine whether a systemic therapy matters.",
+      "uncertainty": "high",
+      "not_a_recommendation": true
+    },
+    {
+      "id": "bbb_efflux_exposure",
+      "title": "Blood-brain and blood-tumour barrier limits on exposure",
+      "tier": "established_biology",
+      "mechanism": "The blood-brain barrier and the heterogeneous blood-tumour barrier restrict many drugs, and efflux transporters can lower intracellular exposure. A drug that kills glioma cells in culture can fail because it does not reach an effective brain concentration.",
+      "clinical_actionability": false,
+      "evidence": {
+        "source": "Published blood-brain barrier and glioma pharmacology reviews; a 2026 systematic review of 82 studies reports barrier restriction and heterogeneity as near-universal barriers. Cited, not re-verified in this tree.",
+        "verification_status": "cited_not_verified_in_tree",
+        "source_artifact": null,
+        "note": "The repository's temozolomide PK is label-anchored; it has no measured brain concentration."
+      },
+      "falsifier": "Measured brain or tumour concentrations show the drug reaches its target-engagement threshold in the relevant region.",
+      "required_experiment": "Patient or model concentration measurements with dose, time, region and assay limits stated.",
+      "prediction": "For a drug with low passive permeability or high efflux, brain exposure is lower than plasma exposure by more than the target-engagement margin.",
+      "known_resistance": ["efflux transport", "barrier heterogeneity", "poor tumour penetration"],
+      "delivery_limit": "This entry is the delivery limit: measured exposure, not a plasma level, decides whether the target can be engaged.",
+      "uncertainty": "moderate",
+      "not_a_recommendation": true
+    },
+    {
+      "id": "perivascular_ecm_niche",
+      "title": "Perivascular and extracellular-matrix niches",
+      "tier": "preclinical_hypothesis",
+      "mechanism": "Perivascular regions and extracellular matrix can provide survival signals and a physical barrier, so cells in these niches may survive treatment that clears the tumour core.",
+      "clinical_actionability": false,
+      "evidence": {
+        "source": "Published glioma niche and extracellular-matrix literature. Cited, not re-verified in this tree.",
+        "verification_status": "cited_not_verified_in_tree",
+        "source_artifact": null,
+        "note": "No niche measurement is linked to outcome in this tree."
+      },
+      "falsifier": "Spatially resolved measurements show perivascular and matrix-rich regions do not differ in survival after treatment.",
+      "required_experiment": "Multiplex imaging or spatial transcriptomics with treatment-exposure mapping.",
+      "prediction": "After a fixed exposure, perivascular regions retain more viable tumour cells than non-perivascular regions in the same tumour.",
+      "known_resistance": ["niche-mediated survival", "matrix barrier", "limited drug penetration"],
+      "delivery_limit": "Matrix and perivascular distance limit penetration; this is a spatial exposure question.",
+      "uncertainty": "high",
+      "not_a_recommendation": true
+    },
+    {
+      "id": "tumour_microtubes_neural_signalling",
+      "title": "Tumour microtubes and neural signalling",
+      "tier": "preclinical_hypothesis",
+      "mechanism": "Glioma cells can form microtube networks and receive neural signalling that supports invasion and survival. These interactions are candidate resistance mechanisms but are not established treatment targets.",
+      "clinical_actionability": false,
+      "evidence": {
+        "source": "Published glioma microtube and neural-signalling literature. Cited, not re-verified in this tree.",
+        "verification_status": "cited_not_verified_in_tree",
+        "source_artifact": null,
+        "note": "The engine has no microtube or neural-signalling term."
+      },
+      "falsifier": "Disrupting microtubes or neural signalling does not change invasion or survival in patient-derived models.",
+      "required_experiment": "Microtube or neural-signalling perturbation in patient-derived models with invasion measurement.",
+      "prediction": "Disrupting the proposed microtube or neural-signalling axis reduces invasion in at least one patient-derived model.",
+      "known_resistance": ["microtube network", "neural activity", "invasion"],
+      "delivery_limit": "A local network property; a systemically delivered drug must reach the invasive margin.",
+      "uncertainty": "high",
+      "not_a_recommendation": true
+    },
+    {
+      "id": "survaxm_survive",
+      "title": "SurVaxM added to standard care in newly diagnosed glioblastoma",
+      "tier": "early_phase_clinical",
+      "mechanism": "A survivin-derived peptide vaccine with an immune adjuvant, added to standard care, aims to induce survivin-specific immune responses against glioma cells.",
+      "clinical_actionability": false,
+      "evidence": {
+        "source": "MimiVax/Roswell Park SURVIVE phase 2b press release, 2026-10-07, and community update, 2026-10-29 (NCT05163080). Reported, not verified in this tree.",
+        "verification_status": "reported_not_verified_in_tree",
+        "source_artifact": null,
+        "note": "233 evaluable patients: median OS 22.8 vs 20.3 months, HR 0.75 (95% CI 0.54-1.03), p=0.076. Age 65 and under (n=175): 24.2 vs 20.2 months, HR 0.64 (0.44-0.93), p=0.019. Grade 3+ adverse events 48% vs 46%. Investigational; not approved."
+      },
+      "falsifier": "A peer-reviewed full publication or an independent randomised trial fails to reproduce the overall or 65-and-under survival difference, or finds unacceptable harm.",
+      "required_experiment": "Peer-reviewed full publication, independent replication, and a phase 3 trial with overall survival as the primary endpoint.",
+      "prediction": "If the reported result is real, an independent randomised trial in newly diagnosed glioblastoma will show an overall-survival hazard ratio below 1.0 in the 65-and-under stratum.",
+      "known_resistance": ["antigen loss", "immune suppression", "tumour heterogeneity"],
+      "delivery_limit": "A systemic vaccine; immune priming and trafficking to the CNS are the relevant delivery steps.",
+      "uncertainty": "high",
+      "not_a_recommendation": true
+    },
+    {
+      "id": "b7h3_cart_tx103",
+      "title": "Intracranial B7-H3-targeting CAR-T cells in recurrent glioblastoma",
+      "tier": "early_phase_clinical",
+      "mechanism": "Autologous CAR-T cells targeting B7-H3 (CD276) are infused into the tumour or resection cavity to kill B7-H3-positive glioma cells. Antigen heterogeneity and immune suppression are candidate limits.",
+      "clinical_actionability": false,
+      "evidence": {
+        "source": "Zhang et al., Nature Medicine 2026;32(9):3268-3275, doi:10.1038/s41591-026-04557-6 (NCT05241392). Cited, not verified in this tree.",
+        "verification_status": "cited_not_verified_in_tree",
+        "source_artifact": null,
+        "note": "Phase 1, 15 patients, 72 intracranial infusions. Median OS 19.1 months (95% CI 8.93-not reached) from first infusion; 12-month OS 66.7%; disease control 8/14 with measurable disease; one sustained complete response. Three grade 3 serious adverse events: elevated intracranial pressure, epilepsy, depressed consciousness. No maximum tolerated dose identified; recommended phase 2 dose is DL2 (6 x 10^7 cells)."
+      },
+      "falsifier": "An independent phase 2 trial at the recommended dose fails to reproduce the 12-month survival rate or finds unacceptable toxicity.",
+      "required_experiment": "Independent phase 2 trial at DL2 with pre-specified safety and survival endpoints.",
+      "prediction": "At DL2, an independent phase 2 cohort will show a 12-month overall-survival rate above the historical recurrent-glioblastoma benchmark, with no new grade 4 toxicity signal.",
+      "known_resistance": ["antigen loss", "T-cell exhaustion", "myeloid suppression", "poor trafficking"],
+      "delivery_limit": "Intracranial infusion; penetration into the invasive margin and repeated dosing are the delivery limits.",
+      "uncertainty": "high",
+      "not_a_recommendation": true
+    },
+    {
+      "id": "synthetic_r0_floor_artifact",
+      "title": "The model's zero-resistance control is a floor artifact, not a cure",
+      "tier": "synthetic_mechanism",
+      "mechanism": "With no pre-seeded resistant clone, continuous maximum-tolerated dosing in the recorded eradication grid drives the modelled burden to exactly 0.0. That is the model's own negative control, not evidence that a patient can be cured.",
+      "clinical_actionability": false,
+      "evidence": {
+        "source": "Project Danon recorded eradication benchmark.",
+        "verification_status": "in_tree_measured",
+        "source_artifact": "outputs_real/eradication_benchmark.json",
+        "note": "180 runs at size 16, 6 seeds, 365 days. The no-resistance control reaches 0.0; resistant-seeded arms do not. The extinction floor and detection floor are model artifacts."
+      },
+      "falsifier": "A measured patient tumour with no detected resistant clone recurs after the same exposure, or the recorded artifact no longer reproduces.",
+      "required_experiment": "Compare the recorded control with a patient cohort that has measured pre-treatment resistance and outcome.",
+      "prediction": "The recorded no-resistance control will keep reaching exactly 0.0, while a cohort with measured resistant cells will not.",
+      "known_resistance": ["pre-existing resistant cells", "model extinction floor"],
+      "delivery_limit": "A simulation result; it carries no drug-delivery measurement.",
+      "uncertainty": "low",
+      "not_a_recommendation": true
+    }
+  ]
+}

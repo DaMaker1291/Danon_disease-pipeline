@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-30T19:01:17Z",
+ "generated_utc": "2026-11-30T19:11:38Z",
  "source": {
   "cgga": {
    "files": {
@@ -144,6 +144,19 @@
      "WHO III": 47,
      "WHO II": 90
     },
+    "grade_histology_counts": {
+     "WHO IV": {
+      "GBM": 85
+     },
+     "WHO III": {
+      "AA": 35,
+      "AO": 12
+     },
+     "WHO II": {
+      "O": 44,
+      "A": 46
+     }
+    },
     "note": "the glioblastoma dummy is informative here; scores age, sex and histological grade band"
    },
    {
@@ -159,6 +172,11 @@
     "within_grade_pairs": 3206,
     "grade_counts": {
      "WHO IV": 85
+    },
+    "grade_histology_counts": {
+     "WHO IV": {
+      "GBM": 85
+     }
     },
     "note": "the glioblastoma dummy is constant on this subset, so the transported score is age and sex"
    }
@@ -180,6 +198,21 @@
      "WHO II": 130,
      "WHO IV": 133
     },
+    "grade_histology_counts": {
+     "WHO III": {
+      "AA": 80,
+      "AOA": 15,
+      "AO": 45
+     },
+     "WHO II": {
+      "O": 44,
+      "A": 78,
+      "OA": 8
+     },
+     "WHO IV": {
+      "GBM": 133
+     }
+    },
     "note": "the glioblastoma dummy is informative here; scores age, sex and histological grade band"
    },
    {
@@ -195,6 +228,11 @@
     "within_grade_pairs": 8207,
     "grade_counts": {
      "WHO IV": 133
+    },
+    "grade_histology_counts": {
+     "WHO IV": {
+      "GBM": 133
+     }
     },
     "note": "the glioblastoma dummy is constant on this subset, so the transported score is age and sex"
    }
@@ -277,7 +315,8 @@
   "no coefficient is refitted on CGGA: the fit is the TCGA cohort's and is applied unchanged, which is what makes this a transport test rather than a second internal validation",
   "one external cohort at one metric is evidence of transport, not proof of 'zero overfitting': a model with no signal would read C~0.5, and a weak model can transport at the same 0.55-0.65 band",
   "the model carries no treatment covariates; CGGA and TCGA differ in era and regimen, so this compares cohorts, not treatments",
-  "no imaging is linked to these rows, so nothing here is a spatial or engine validation"
+  "no imaging is linked to these rows, so nothing here is a spatial or engine validation",
+  "the scored rows of the 2 release(s) share 0 CGGA_ID(s), so each C-index is measured on its own patients: these are replicate measurements from one consortium and era, not replication across institutions or populations"
  ],
  "engine_caveat": "this validates a covariate model on external patients; it is not a validation of the treatment engine",
  "what_external_data_cannot_show": [

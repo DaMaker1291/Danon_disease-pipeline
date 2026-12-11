@@ -72,38 +72,35 @@ This is a code-level and reporting correction. It does not create external valid
 - Locked synthetic benchmark hashes are unchanged.
 - No commit was pushed.
 
-## 5. CI — DEFINED, LOCALLY PARTIALLY EXECUTED
+## 5. CI — DEFINED, LOCALLY EXECUTED (tier1, claims gate, boundary, inventory)
 
 `.github/workflows/release-integrity.yml` defines separate jobs for:
 
-1. locked-artifact integrity;
-2. clean API install/import;
-3. live claims audit and mirror consistency;
-4. scientific validation harness;
-5. full Python suite;
-6. package build and console entry point;
-7. frontend production build.
+1. the static no-actuator research boundary;
+2. locked-artifact integrity;
+3. clean API install/import;
+4. live claims audit and mirror consistency;
+5. scientific validation harness;
+6. five named Python test stages (`tier1`–`tier4` plus `claims-live-audit`);
+7. the test-stage inventory check;
+8. package build and console entry point;
+9. frontend production build.
 
-The workflow has not been executed on GitHub Actions from this local environment. Local execution is recorded below.
+The workflow itself has not been executed on GitHub Actions. Locally executed: `tier1-math-invariants` (**365 passed in 197.91 s**), the claims integrity gate (`CLAIMS_INTEGRITY_OK claims=74 failed=0`, mirror SHA-256 `97d3e103...`), the claims pytest (**124 passed in 487.46 s**), the no-actuator boundary, and the five-stage inventory (5 stages / 91 test files). Not executed: `tier2`–`tier4`, the package/frontend builds, and the GitHub runner.
 
 ## 6. Full Python suite — LOCAL EVIDENCE
 
 The suite was partitioned into four groups plus the claims module, because the complete single-process run and the claims module are long-running. All groups were executed to completion.
 
-| Partition | Result | Count | Recorded pytest duration |
-|---|---|---:|---:|
-| Group 1 | PASS | 538 passed | 15:03 |
-| Group 2 | PASS | 572 passed | 9:57 |
-| Group 3 (final, includes added API test) | PASS | 504 passed | 4:47 |
-| Group 4 | PASS | 524 passed | 33,060 s wall (environment interruption; pytest reports 9:11:00) |
-| Claims module | PASS | 124 passed | 10:50 |
-| Collected inventory | 2,262 | 2,262 passed across partitions | — |
+The historical local run was partitioned into four runtime groups plus the claims module: **538 + 572 + 504 + 524 + 124 = 2,262 passed**, with 2,262 collected. Those partitions were a runtime workaround, not a checked partition.
 
-Group 4's wall-clock duration is not a clean benchmark: the local runner was interrupted and resumed during the run. The test result itself is `524 passed`. The long duration is reported rather than hidden.
+CI now runs **five named, deterministic stages** whose membership is the explicit file lists in `scripts/ci_stages.py`: **19 + 27 + 16 + 28 + 1 = 91 test files**. `python scripts/run_ci_stage.py --check` fails if a test file is added without a stage or assigned twice, so the stage split is total and disjoint. The historical partition counts are not the stage counts, and this report does not present them as if they were.
 
-Group 3 was rerun after the added API security test and passed **504**. The four groups account for **2,138** passing tests; the claims module adds **124**, for **2,262 passed**. `pytest --collect-only` independently reports **2,262 collected** tests. The full suite is partitioned, not a single pytest invocation, but every partition completed and the collected count reconciles exactly.
+The historical Group 4 wall-clock duration was not a clean benchmark: the local runner was interrupted and resumed during the run. The historical test result itself was `524 passed`. The long duration is reported rather than hidden.
 
-**Full-suite result: PASS — 2,262 collected, 2,262 passed, 0 failed.** The suite was not labelled passed while partially executed; the final partitioned run is the evidence.
+**Full-suite result: PASS — 2,262 collected, 2,262 passed, 0 failed.** This is the historical five-partition local evidence; the five named stages are the deterministic CI partition, and their per-stage counts are recorded by `scripts/run_ci_stage.py` rather than inferred from the historical groups.
+
+The Phase-1 local evidence is separate: `tier1` is 365 passed, the claims gate is 74/74 and the claims pytest is 124 passed. None is a re-run of the historical 2,262-test suite.
 
 ## 7. API security — LOCAL CONTRACT TESTS PASS; PUBLIC DEPLOYMENT NOT CERTIFIED
 
@@ -161,12 +158,13 @@ No locked artifact was modified.
 
 ## 11. Remaining limitations
 
-- The full suite was partitioned across five invocations; this is recorded rather than presented as one continuous run.
-- CI definitions have not run on GitHub Actions.
+- The local full-suite evidence is the historical five-partition run (2,262 passed); CI now runs five named stages, whose membership is checked by `scripts/run_ci_stage.py --check`. The stage file counts are not the historical partition counts.
+- The static no-actuator boundary is checked in CI and by the publication gate; it is a code invariant, not evidence of clinical safety.
+- CI definitions have not run on GitHub Actions. Locally, `tier1`, the claims gate, the claims pytest (**124 passed**), the boundary check and the stage inventory have run; `tier2`–`tier4` have not.
 - Public API deployment is not safe or certified; local-first is the supported mode.
 - Research/HPC dependencies are not a universal fully locked environment.
 - No external clinical validation or patient outcome evidence is claimed.
-- The full suite has no local `pytest-timeout` plugin; CI uses `--timeout=900`.
+- Local runs have no `pytest-timeout` plugin. CI exports `DANON_PYTEST_TIMEOUT=900` for the stage runner and keeps `--timeout=900`; that does not change the historical 1,192-second run.
 - The group-4 wall time was affected by runner interruption.
 - `DO NOT PROMOTE` remains in force.
 
@@ -179,10 +177,10 @@ python scripts/check_claims_artifact.py
 python -m pytest tests/test_validation_harness.py -q
 python -m pytest tests/test_api_security.py -q
 python -m pytest tests/test_claims.py -q
-python -m pytest tests/ danon/cardio/multiagent/ -q
+python scripts/run_ci_stage.py --all
 cd frontend && npm ci && npm run build
 ```
 
 ## Final status
 
-**Release-hardening checks complete; not a clinical release.** All 2,262 collected tests passed across the partitioned suite. The API is local-first, the claims mirrors agree at 74/74, the independent-unit defect is corrected in the audited path, and the locked synthetic benchmarks are unchanged. **Do not promote or publicly deploy.** `clinical_benefit` remains **UNKNOWN**. Public deployment is not certified; local-first remains the supported mode.
+**Phase-1 hygiene complete; not a clinical release.** In the historical five-partition run, all 2,262 collected tests passed. Phase-1 local evidence is separate: tier1 365 passed, the claims gate 74/74 and the claims pytest 124 passed. The API is local-first, the claims mirrors agree at 74/74, the independent-unit defect is corrected in the audited path, and the locked synthetic benchmarks are unchanged. **Do not promote or publicly deploy.** `clinical_benefit` remains **UNKNOWN**. Public deployment is not certified; local-first remains the supported mode.

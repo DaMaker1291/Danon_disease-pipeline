@@ -1,0 +1,414 @@
+{
+  "suite": "public_gbm_multimodal_benchmark",
+  "version": 1,
+  "scope": "ONE disease (glioblastoma), four public data modalities; no other cancer type",
+  "fixtures": {
+    "directory": "tests\\fixtures\\public_gbm",
+    "note": "synthetic format-mimic fixture; not patient data",
+    "hashes": {
+      "drug_viability.csv": {
+        "sha256": "28f16bf7aa574611387b347c7159be1ad2cfeea83be954e317f4f553e64ab4b8",
+        "bytes": 1305,
+        "note": "synthetic format-mimic fixture; not patient data"
+      },
+      "glass_vaf_pairs.csv": {
+        "sha256": "45791e3d41b82251c6f79fb08f0cdf9fbcd44c0b594655dcf54123aee75f8464",
+        "bytes": 477,
+        "note": "synthetic format-mimic fixture; not patient data"
+      },
+      "spatial_counts.csv": {
+        "sha256": "4a0ac241904f502dc21c7198308d702ee73e86b48bfeaf00240d71ce15263a10",
+        "bytes": 2970,
+        "note": "synthetic format-mimic fixture; not patient data"
+      },
+      "spatial_spots.csv": {
+        "sha256": "740c4c7059360af7cc29b85088cde9a20fed186c2c329b4294377dd68d3a6973",
+        "bytes": 737,
+        "note": "synthetic format-mimic fixture; not patient data"
+      },
+      "ucsf_pdgm_mask.nii.gz": {
+        "sha256": "9ec3e82be1bb2626d7a6bd307039d4272c899bcbaba84f3602c3cf1a32dbe99b",
+        "bytes": 80,
+        "note": "synthetic format-mimic fixture; not patient data"
+      },
+      "upenn_gbm_mask.nii.gz": {
+        "sha256": "a8992f3806b365a832395ec3910ebe95d6315b0d3ec610b8f476abf2ffb80dff",
+        "bytes": 89,
+        "note": "synthetic format-mimic fixture; not patient data"
+      }
+    },
+    "manifest_verified": true,
+    "problems": []
+  },
+  "modalities": {
+    "nifti_masks": {
+      "status": "PASS",
+      "runtime_s": 0.005116,
+      "geometry_pass_rate": 1.0,
+      "files": [
+        {
+          "file": "upenn_gbm_mask.nii.gz",
+          "supported": true,
+          "shape": [
+            8,
+            8,
+            4
+          ],
+          "spacing_mm": [
+            1.0,
+            1.0,
+            2.0
+          ],
+          "datatype": 2,
+          "voxels": 256,
+          "mask_fraction": 0.28125,
+          "label_counts": [
+            [
+              0,
+              184
+            ],
+            [
+              1,
+              28
+            ],
+            [
+              2,
+              40
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          "initial_state": {
+            "background": 0.71875,
+            "NET": 0.109375,
+            "SNFH": 0.15625,
+            "ET": 0.011719,
+            "RC": 0.003906
+          },
+          "problems": []
+        },
+        {
+          "file": "ucsf_pdgm_mask.nii.gz",
+          "supported": true,
+          "shape": [
+            6,
+            6,
+            3
+          ],
+          "spacing_mm": [
+            1.0,
+            1.0,
+            1.5
+          ],
+          "datatype": 2,
+          "voxels": 108,
+          "mask_fraction": 0.185185,
+          "label_counts": [
+            [
+              0,
+              88
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              12
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          "initial_state": {
+            "background": 0.814815,
+            "non_enhancing": 0.027778,
+            "edema": 0.111111,
+            "enhancing": 0.037037,
+            "necrotic_core": 0.009259
+          },
+          "problems": []
+        }
+      ],
+      "walls": [
+        "the label map (UPENN-GBM: NET=1, SNFH=2, ET=3, RC=4) is DECLARED by this repository; a caller must confirm it against the release's own document",
+        "the repository's own TCIA probe found UPENN-GBM carries ZERO DICOM SEG series (danon/multimodal.py); a NIfTI mask must come from the release's separate segmentation download, which was not probed here",
+        "the initial state is voxel proportions of the mask grid, not a patient's tumour composition and not a clone fraction"
+      ]
+    },
+    "glass_vaf": {
+      "status": "PASS",
+      "runtime_s": 0.006768,
+      "n_table_rows": 13,
+      "n_usable_rows": 12,
+      "dropped": {
+        "declared_vaf_without_counts": 1
+      },
+      "n_paired_patients": 4,
+      "mean_abs_error": 0.053478,
+      "persistence_abs_error": 0.1125,
+      "improvement": 0.059022,
+      "convergence_delta": 0.005585,
+      "min_prior_depth": 100,
+      "details": [
+        {
+          "patient_id": "P01",
+          "gene": "EGFR",
+          "primary_order": 0,
+          "recurrence_order": 1,
+          "primary_vaf": 0.2,
+          "recurrence_vaf": 0.3,
+          "update_abs_error": 0.057292,
+          "persistence_abs_error": 0.1
+        },
+        {
+          "patient_id": "P02",
+          "gene": "TP53",
+          "primary_order": 0,
+          "recurrence_order": 1,
+          "primary_vaf": 0.1,
+          "recurrence_vaf": 0.15,
+          "update_abs_error": 0.029017,
+          "persistence_abs_error": 0.05
+        },
+        {
+          "patient_id": "P05",
+          "gene": "RB1",
+          "primary_order": 0,
+          "recurrence_order": 1,
+          "primary_vaf": 0.6,
+          "recurrence_vaf": 0.3,
+          "update_abs_error": 0.127077,
+          "persistence_abs_error": 0.3
+        },
+        {
+          "patient_id": "P06",
+          "gene": "PIK3CA",
+          "primary_order": 0,
+          "recurrence_order": 1,
+          "primary_vaf": 0.05,
+          "recurrence_vaf": 0.05,
+          "update_abs_error": 0.000526,
+          "persistence_abs_error": 0.0
+        }
+      ],
+      "walls": [
+        "the prior ensemble is the Beta posterior of the allele fraction under a flat prior and a binomial read count: it is sampling noise, not a biological ensemble",
+        "the improvement over persistence is a shrinkage calibration of one measured allele fraction; it is not evidence that the tumour evolved in an observable way",
+        "the update uses no treatment, no time axis and no clone model; danon/oncotwin.py refuses a per-patient mechanism prediction for the same reason",
+        "13 table rows; 12 usable; 1 drop reasons",
+        "dropped declared_vaf_without_counts: 1"
+      ]
+    },
+    "spatial_spots": {
+      "status": "PASS",
+      "runtime_s": 0.001236,
+      "n_table_rows": 40,
+      "n_spots": 40,
+      "dropped": {},
+      "genes_in_counts": 6,
+      "cluster_composition": {
+        "C1": 0.375,
+        "C2": 0.25,
+        "C3": 0.25,
+        "C4": 0.125
+      },
+      "compartment_mapping": {
+        "refused": false,
+        "assumed_mapping": true,
+        "clusters": {
+          "C1": {
+            "compartment": "tumor",
+            "dominant_fraction": 1.0,
+            "n": 15
+          },
+          "C2": {
+            "compartment": "stroma",
+            "dominant_fraction": 1.0,
+            "n": 10
+          },
+          "C3": {
+            "compartment": "tumor",
+            "dominant_fraction": 1.0,
+            "n": 10
+          },
+          "C4": {
+            "compartment": "necrosis",
+            "dominant_fraction": 1.0,
+            "n": 5
+          }
+        },
+        "note": "the compartment labels are declared in the spot table and are not derived from expression; this mapping is a schema contract, not a biological validation"
+      },
+      "walls": [
+        "a cluster is a transcriptomic grouping; the compartment label is DECLARED in the table, not measured from expression",
+        "no expression-based state inference, deconvolution or cluster assignment is performed here: the adapter is a format contract",
+        "40 table rows; 40 usable",
+        "counts: 40 spots; 0 duplicate (spot, gene) pairs summed; 0 rows for an unknown spot dropped"
+      ]
+    },
+    "drug_response": {
+      "status": "PASS",
+      "runtime_s": 0.025347,
+      "n_table_rows": 32,
+      "n_usable_rows": 32,
+      "dropped": {},
+      "fits": [
+        {
+          "drug": "everolimus",
+          "ec50_uM": 0.819148,
+          "hill": 1.0,
+          "top": 0.969951,
+          "floor": 0.049348,
+          "rms": 0.002659,
+          "n": 16,
+          "min_dose_uM": 0.01,
+          "max_dose_uM": 30.0,
+          "kill_fraction": 0.896051,
+          "ec50_bracketed": true,
+          "ec50_extrapolated": false,
+          "walls": []
+        },
+        {
+          "drug": "temozolomide",
+          "ec50_uM": 8.393242,
+          "hill": 1.5,
+          "top": 0.938337,
+          "floor": 0.072583,
+          "rms": 0.011934,
+          "n": 16,
+          "min_dose_uM": 0.3,
+          "max_dose_uM": 300.0,
+          "kill_fraction": 0.870337,
+          "ec50_bracketed": true,
+          "ec50_extrapolated": false,
+          "walls": []
+        }
+      ],
+      "refused_drugs": [],
+      "kill_rates": [
+        {
+          "drug": "everolimus",
+          "max_tested_dose_uM": 30.0,
+          "min_observed_viability": 0.0739,
+          "kill_fraction_at_max_dose": 0.9261,
+          "kill_rate_per_uM": 0.08683475,
+          "unit": "1/uM",
+          "basis": "exponential reduction of in-vitro viability across the tested dose range",
+          "transferred_to_pkpd": false,
+          "why_not_transferred": "danon/pkpd.py's PK constants are label-anchored (oral Cmax 7.5 mcg/mL at 150 mg/m2, CL 5.5 L/h/m2, t1/2 1.8 h); an in-vitro viability slope has no identified conversion to a plasma exposure, so this rate is reported beside pkpd.py and never written into it"
+        },
+        {
+          "drug": "temozolomide",
+          "max_tested_dose_uM": 300.0,
+          "min_observed_viability": 0.068,
+          "kill_fraction_at_max_dose": 0.932,
+          "kill_rate_per_uM": 0.00896083,
+          "unit": "1/uM",
+          "basis": "exponential reduction of in-vitro viability across the tested dose range",
+          "transferred_to_pkpd": false,
+          "why_not_transferred": "danon/pkpd.py's PK constants are label-anchored (oral Cmax 7.5 mcg/mL at 150 mg/m2, CL 5.5 L/h/m2, t1/2 1.8 h); an in-vitro viability slope has no identified conversion to a plasma exposure, so this rate is reported beside pkpd.py and never written into it"
+        }
+      ],
+      "walls": [
+        "every residual is a residual of a fit to this table's points; it is not a measurement of the drug in a patient",
+        "the kill rate is an in-vitro viability slope with unit 1/uM; it is not written into danon/pkpd.py, whose PK is label-anchored"
+      ],
+      "notes": [
+        "32 table rows; 32 usable"
+      ]
+    }
+  },
+  "claims": [
+    {
+      "id": "public_gbm.nifti_geometry",
+      "tier": "measured",
+      "sentence": "The NIfTI adapter accepts both public-format fixture masks and validates shape, spacing, datatype and label domains deterministically.",
+      "supported": true,
+      "substantiated_by": "danon/benchmarks/public_gbm/adapters.py",
+      "limit": "the label map (UPENN-GBM: NET=1, SNFH=2, ET=3, RC=4) is DECLARED by this repository; a caller must confirm it against the release's own document"
+    },
+    {
+      "id": "public_gbm.nifti_availability",
+      "tier": "refused",
+      "sentence": "UPENN-GBM segmentation availability is a data-access wall: the TCIA probe reported zero DICOM SEG series.",
+      "supported": false,
+      "substantiated_by": "danon/benchmarks/public_gbm/adapters.py",
+      "limit": "the repository's own TCIA probe found UPENN-GBM carries ZERO DICOM SEG series (danon/multimodal.py); a NIfTI mask must come from the release's separate segmentation download, which was not probed here"
+    },
+    {
+      "id": "public_gbm.glass_vaf_tracking",
+      "tier": "measured",
+      "sentence": "A read-depth EnKF update of the primary allele fraction is deterministic and its error is reported beside a persistence baseline.",
+      "supported": true,
+      "substantiated_by": "danon/benchmarks/public_gbm/adapters.py",
+      "limit": "the ensemble is a read-depth prior, not a biological ensemble; a positive improvement is a sampling-noise calibration, not evidence of observable evolution"
+    },
+    {
+      "id": "public_gbm.spatial_composition",
+      "tier": "measured",
+      "sentence": "The spatial adapter reads Visium-format spots, validates coordinates and clusters, and reports composition deterministically.",
+      "supported": true,
+      "substantiated_by": "danon/benchmarks/public_gbm/adapters.py",
+      "limit": "the compartment mapping is declared by the table, not derived from expression; it is a schema contract, not biology"
+    },
+    {
+      "id": "public_gbm.drug_hill_fit",
+      "tier": "measured",
+      "sentence": "A deterministic grid fit recovers a Hill curve per drug and reports its residual, the EC50's bracket, and an in-vitro kill rate with its unit.",
+      "supported": true,
+      "substantiated_by": "danon/benchmarks/public_gbm/adapters.py",
+      "limit": "in-vitro points only; the fitted EC50 is bracketed only when the tested range crosses a quarter of the kill, and the kill rate is not transferable to a plasma exposure"
+    },
+    {
+      "id": "public_gbm.combination_ranking",
+      "tier": "refused",
+      "sentence": "A top-5 combination schedule can be ranked from public single-agent data.",
+      "supported": false,
+      "substantiated_by": "danon/benchmarks/public_gbm/adapters.py",
+      "limit": "single-agent dose-viability data cannot identify a combination effect: synergy needs combination dose-response measurements on the same model, and a ranking derived from single agents would assert an interaction model rather than measure one"
+    },
+    {
+      "id": "public_gbm.pkpd_calibration",
+      "tier": "refused",
+      "sentence": "The empirical in-vitro kill rate calibrates danon/pkpd.py.",
+      "supported": false,
+      "substantiated_by": "danon/benchmarks/public_gbm/adapters.py",
+      "limit": "an in-vitro viability slope has no identified conversion to a plasma exposure; pkpd.py's label-anchored PK is unmodified"
+    }
+  ],
+  "combination_ranking": {
+    "status": "REFUSED_NO_COMBINATION_DATA",
+    "drugs": [
+      "everolimus",
+      "temozolomide"
+    ],
+    "reason": "single-agent dose-viability data cannot identify a combination effect: synergy needs combination dose-response measurements on the same model, and a ranking derived from single agents would assert an interaction model rather than measure one",
+    "what_is_recorded_instead": "per-drug Hill fits, EC50 bracket and residuals",
+    "wetlab_candidates_csv": {
+      "path": "outputs/wetlab_candidates.csv",
+      "status": "NOT_WRITTEN",
+      "reason": "a top-5 combination schedule is a dosing protocol for an experimental system; this suite records hypotheses, not protocols"
+    }
+  },
+  "not_established": [
+    "that any engine output predicts a patient: the suite reads public data formats and never a patient's course",
+    "that an in-vitro kill rate transfers in vivo: danon/pkpd.py is label-anchored and is not modified by this suite",
+    "that a spatial cluster is a tumour compartment: the mapping is declared in the table, not measured from expression",
+    "that any combination is synergistic: single-agent data cannot identify it",
+    "that any schedule here is a treatment: no dosing protocol is generated"
+  ],
+  "total_runtime_s": 0.054088,
+  "suite_status": "PASS"
+}

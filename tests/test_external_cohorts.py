@@ -271,6 +271,13 @@ def test_record_matches_a_live_report():
             assert (t.n, t.n_events) == (r["n"], r["n_events"])
             assert t.c_index == pytest.approx(r["c_index"], abs=1e-12)
             assert t.age_only_c_index == pytest.approx(r["age_only_c_index"], abs=1e-12)
+            assert t.grade_histology_counts == r["grade_histology_counts"]
+            # the within-grade figure is age+sex only while no grade mixes GBM
+            # with a non-GBM row (WHO III's AA/AO pair leaves the dummy alone)
+            for grade, histologies in t.grade_histology_counts.items():
+                assert not ("GBM" in histologies and len(histologies) > 1), (
+                    key, t.label, grade, histologies
+                )
 
 
 @pytest.mark.skipif(not HAS_RECORD, reason="outputs_real/cgga_ood.json not built")

@@ -1,0 +1,27 @@
+version: 1
+study: design_dossier
+claims:
+- id: candidate_dossier_is_a_hypothesis_not_a_protocol
+  sentence: 'For EGFR-mutant NSCLC with CNS involvement the repository emits a candidate dossier: construct directions compared on payload fit, delivery route, CNS coverage and evidence tier; a resistance-aware sequence of mechanism classes; and the one assay that would advance each candidate -- with no dose field anywhere in the payload and every candidate at the in-silico baseline of zero verified gates.'
+  tier: ESTABLISHED
+  substantiated_by: danon/cancer_dossier.py::build_candidate_dossier + forbidden_output_audit + danon/app_artifacts.py::build_candidate_dossier_artifact
+  check: candidate_dossier_is_a_hypothesis_not_a_protocol
+  limit: The dossier's CONTENT is a hypothesis. Target validity and resistance mechanisms carry published-human evidence, but no candidate has been transduced, dosed, imaged or trialled here, so candidate_efficacy and predicts_this_patient stay UNKNOWN and the resistance map is marked incomplete. The check proves the ABSENCE of a dose, the presence of a named next assay, and that every refusal names the study that would fill it -- never that any design works, and never that a given patient would benefit.
+  study: design_dossier
+  order: 71
+- id: resistance_map_is_checked_against_real_cohorts
+  sentence: The dossier's resistance map was checked against two public MSK sequencing cohorts -- NSCLC brain metastases and metastatic NSCLC ctDNA, 2,943 samples and 736 EGFR-mutant -- where the named mechanisms occur (T790M in 97, C797S in 20) and the map covers 88% of the observed EGFR-mutant bypass events, with the unnamed residual (NRAS, CCND1, FGFR1) recorded rather than rounded away.
+  tier: ESTABLISHED
+  substantiated_by: _triage_cohort_probe.py + danon/triage_validation.py over outputs_real/triage_cohort.json (cBioPortal REST API v2, bm_nsclc_mskcc_2023 and nsclc_ctdx_msk_2022)
+  check: resistance_map_is_checked_against_real_cohorts
+  limit: 'This is a COVERAGE measurement on two SELECTED series, not a prevalence estimate: a resected brain-metastasis cohort and a plasma ctDNA cohort, with no interval and no paired pre/post-treatment design. Absence of a call is not absence of the alteration. It says nothing about whether the triage changes a decision or an outcome -- that needs a prospective study and stays UNKNOWN -- and the 12% residual is the measured part of the map still missing.'
+  study: design_dossier
+  order: 72
+- id: report_intake_keeps_an_untested_marker_untested
+  sentence: 'The dossier can read a real molecular report, and it keeps *not tested* distinct from *tested and negative*: insufficiency phrasings (not tested, not assessed, pending, QNS, insufficient tumour, a panel listing with no result beside it) parse to not_assessed -- the gap -- and only an explicit result statement can produce a negative. A mechanism the text never mentions is never recorded as excluded, and a line the parser cannot read is shown as unread rather than dropped.'
+  tier: ESTABLISHED
+  substantiated_by: danon/report_intake.py::parse_report + report_intake_audit, served by POST /api/dossier/triage and rendered by frontend/src/components/CandidateDossier.tsx
+  check: report_intake_never_invents_a_negative
+  limit: This is a property of the parser's rule list against a battery of phrasings, not a property of any report. It cannot tell whether the assay was complete or adequate, whether the detected mechanism is the one driving progression, or whether reading a report faster changes an outcome -- that last one needs a prospective study and stays UNKNOWN.
+  study: design_dossier
+  order: 73

@@ -184,17 +184,17 @@ class TestTheThreePitchDrifts:
         assert "defers to this check" in res.detail
 
     def test_a_remembered_suite_count_in_the_readme_is_caught(self, monkeypatch):
-        import danon.claims as claims_mod
+        from danon.audit import checks as checks_mod
 
-        real_read = claims_mod._read
+        real_read = checks_mod._read
 
         def doctored(relpath):
             if relpath == "README.md":
                 return "| Full integration suite | **1068 passed, 0 failed** | x |"
             return real_read(relpath)
 
-        monkeypatch.setattr(claims_mod, "_read", doctored)
-        res = claims_mod.check_test_suite_is_counted_live()
+        monkeypatch.setattr(checks_mod, "_read", doctored)
+        res = checks_mod.check_test_suite_is_counted_live()
         assert not res.supported
         assert "remembered count" in res.detail
 
@@ -402,9 +402,9 @@ class TestInputProvenanceClaim:
         check is exercised against a doctored endpoint rather than trusting that
         it would notice.
         """
-        import danon.claims as claims_mod
+        from danon.audit import checks as checks_mod
 
-        real_read = claims_mod._read
+        real_read = checks_mod._read
 
         def doctored(relpath):
             text = real_read(relpath)
@@ -412,8 +412,8 @@ class TestInputProvenanceClaim:
                 return text.replace("derived_voxel_sizes", "SOURCE_SPACING")
             return text
 
-        monkeypatch.setattr(claims_mod, "_read", doctored)
-        res = claims_mod.check_twin_plan_input_is_byte_tied()
+        monkeypatch.setattr(checks_mod, "_read", doctored)
+        res = checks_mod.check_twin_plan_input_is_byte_tied()
         assert res.supported is False
         assert "does not apply the derived spacing" in res.detail
 
@@ -461,19 +461,19 @@ class TestBadgeInventoryIsAnswered:
 
     def test_an_unclassified_badge_fails_the_check(self, monkeypatch):
         """A new UNKNOWN must be answered, not absorbed by the old sentence."""
-        import danon.claims as claims_mod
+        from danon.audit import checks as checks_mod
 
-        trimmed = dict(claims_mod.BADGE_CLOSURE)
+        trimmed = dict(checks_mod.BADGE_CLOSURE)
         trimmed.pop("no_engine_c_index")
-        monkeypatch.setattr(claims_mod, "BADGE_CLOSURE", trimmed)
-        res = claims_mod.check_badge_inventory_is_answered_not_asserted()
+        monkeypatch.setattr(checks_mod, "BADGE_CLOSURE", trimmed)
+        res = checks_mod.check_badge_inventory_is_answered_not_asserted()
         assert res.supported is False
         assert "carry no classification" in res.detail
 
     def test_a_remembered_count_fails_the_check(self, monkeypatch):
         import dataclasses
 
-        import danon.claims as claims_mod
+        from danon.audit import checks as checks_mod
 
         rewritten = tuple(
             dataclasses.replace(
@@ -481,10 +481,10 @@ class TestBadgeInventoryIsAnswered:
             )
             if claim.id == "badge_inventory_is_classified_not_promised"
             else claim
-            for claim in claims_mod.CLAIMS
+            for claim in checks_mod.CLAIMS
         )
-        monkeypatch.setattr(claims_mod, "CLAIMS", rewritten)
-        res = claims_mod.check_badge_inventory_is_answered_not_asserted()
+        monkeypatch.setattr(checks_mod, "CLAIMS", rewritten)
+        res = checks_mod.check_badge_inventory_is_answered_not_asserted()
         assert res.supported is False
         assert "rewrite it rather than" in res.detail
 
@@ -518,9 +518,9 @@ class TestDrugUnitsAreAFreeChoiceNotTheBlocker:
         assert "still not a per-day kill rate" in claim.limit
 
     def test_the_label_sentences_are_really_in_the_record(self):
-        import danon.claims as claims_mod
+        from danon.audit import checks as checks_mod
 
-        record = claims_mod._drug_units_probe_record()
+        record = checks_mod._drug_units_probe_record()
         assert record is not None, "run _drug_units_probe.py"
         rel = record["relabelling"]
         assert rel["burden_arrays_bit_identical_when_both_scaled"] is True
@@ -537,28 +537,28 @@ class TestDrugUnitsAreAFreeChoiceNotTheBlocker:
         assert not __import__("re").search(r"cmax[^.]{0,80}5\.5", text)
 
     def test_the_check_fails_if_the_relabelling_stops_being_exact(self, monkeypatch):
-        import danon.claims as claims_mod
+        from danon.audit import checks as checks_mod
 
-        original = claims_mod._drug_units_probe_record()
+        original = checks_mod._drug_units_probe_record()
         assert original is not None
         doctored = json.loads(json.dumps(original))
         doctored["relabelling"]["burden_arrays_bit_identical_when_both_scaled"] = False
-        monkeypatch.setattr(claims_mod, "_drug_units_probe_record", lambda: doctored)
-        res = claims_mod.check_ec50_unit_is_undeclared()
+        monkeypatch.setattr(checks_mod, "_drug_units_probe_record", lambda: doctored)
+        res = checks_mod.check_ec50_unit_is_undeclared()
         assert res.supported is False
         assert "not a free choice" in res.detail
 
     def test_the_check_fails_if_the_label_calls_5_5_a_cmax(self, monkeypatch):
-        import danon.claims as claims_mod
+        from danon.audit import checks as checks_mod
 
-        original = claims_mod._drug_units_probe_record()
+        original = checks_mod._drug_units_probe_record()
         assert original is not None
         doctored = json.loads(json.dumps(original))
         doctored["label"]["sentences"].append(
             "Following a dose of 150 mg/m2 the mean Cmax is 5.5 mcg/mL ."
         )
-        monkeypatch.setattr(claims_mod, "_drug_units_probe_record", lambda: doctored)
-        res = claims_mod.check_ec50_unit_is_undeclared()
+        monkeypatch.setattr(checks_mod, "_drug_units_probe_record", lambda: doctored)
+        res = checks_mod.check_ec50_unit_is_undeclared()
         assert res.supported is False
         assert "contradicts" in res.detail
 
@@ -782,7 +782,7 @@ class TestEpistemicGuardrailProposalIsAudited:
     ):
         import dataclasses
 
-        import danon.claims as claims_mod
+        from danon.audit import checks as checks_mod
         import danon.evosteer as evosteer
 
         monkeypatch.setattr(
@@ -790,28 +790,28 @@ class TestEpistemicGuardrailProposalIsAudited:
             "DEFAULT_CLONES",
             dataclasses.replace(evosteer.DEFAULT_CLONES, growth_S="MEASURED"),
         )
-        res = claims_mod.check_epistemic_guardrail_proposal_is_audited()
+        res = checks_mod.check_epistemic_guardrail_proposal_is_audited()
         assert res.supported is False
         assert "no longer a plain float" in res.detail
 
     def test_the_check_fails_if_the_engine_declares_an_ec50_unit(
         self, monkeypatch
     ):
-        import danon.claims as claims_mod
+        from danon.audit import checks as checks_mod
         import danon.pharmacology as pharm
 
         monkeypatch.setattr(pharm, "engine_ec50_unit", lambda: "uM")
-        res = claims_mod.check_epistemic_guardrail_proposal_is_audited()
+        res = checks_mod.check_epistemic_guardrail_proposal_is_audited()
         assert res.supported is False
         assert "declares an EC50 unit" in res.detail
 
     def test_the_check_fails_if_pint_is_loaded(self, monkeypatch):
         import sys
 
-        import danon.claims as claims_mod
+        from danon.audit import checks as checks_mod
 
         monkeypatch.setitem(sys.modules, "pint", object())
-        res = claims_mod.check_epistemic_guardrail_proposal_is_audited()
+        res = checks_mod.check_epistemic_guardrail_proposal_is_audited()
         assert res.supported is False
         assert "pint is loaded" in res.detail
 
@@ -888,29 +888,29 @@ class TestSamdPathwayIsNamedNotPromised:
         assert "b.tsx" not in problems[0]
 
     def test_the_check_fails_if_the_engine_imports_jax(self, monkeypatch, tmp_path):
-        import danon.claims as claims_mod
+        from danon.audit import checks as checks_mod
 
         (tmp_path / "danon").mkdir()
         (tmp_path / "danon" / "evosteer.py").write_text(
             "import jax\n", encoding="utf-8"
         )
-        monkeypatch.setattr(claims_mod, "ROOT", str(tmp_path))
-        res = claims_mod.check_samd_pathway_is_named_not_promised()
+        monkeypatch.setattr(checks_mod, "ROOT", str(tmp_path))
+        res = checks_mod.check_samd_pathway_is_named_not_promised()
         assert res.supported is False
         assert "imports a JAX/CuPy backend" in res.detail
 
     def test_the_check_fails_if_a_benefit_badge_moves(self, monkeypatch):
-        import danon.claims as claims_mod
+        from danon.audit import checks as checks_mod
 
-        real = claims_mod.claims_provenance
+        real = checks_mod.claims_provenance
 
         def doctored():
             prov = dict(real())
             prov["clinical_benefit"] = EvidenceStatus.ESTABLISHED
             return prov
 
-        monkeypatch.setattr(claims_mod, "claims_provenance", doctored)
-        res = claims_mod.check_samd_pathway_is_named_not_promised()
+        monkeypatch.setattr(checks_mod, "claims_provenance", doctored)
+        res = checks_mod.check_samd_pathway_is_named_not_promised()
         assert res.supported is False
         assert "clinical_benefit is no longer UNKNOWN" in res.detail
 
@@ -982,7 +982,7 @@ class TestBenefitSafetyAndRuntimeAreMeasured:
     def test_the_check_fails_if_the_sweep_is_quoted_in_seconds(self, monkeypatch, tmp_path):
         import json
 
-        import danon.claims as claims_mod
+        from danon.audit import checks as checks_mod
 
         out = tmp_path / "outputs_real"
         out.mkdir(parents=True)
@@ -992,8 +992,8 @@ class TestBenefitSafetyAndRuntimeAreMeasured:
             ),
             encoding="utf-8",
         )
-        monkeypatch.setattr(claims_mod, "ROOT", str(tmp_path))
-        res = claims_mod.check_benefit_safety_and_runtime_are_measured_not_asserted()
+        monkeypatch.setattr(checks_mod, "ROOT", str(tmp_path))
+        res = checks_mod.check_benefit_safety_and_runtime_are_measured_not_asserted()
         assert res.supported is False
         assert "seconds-scale figure" in res.detail
 
@@ -1033,16 +1033,20 @@ class TestProvenanceTiersAreDerivedFromEvidence:
         assert tier is EvidenceStatus.UNKNOWN
         assert "labelling index" in reason
 
-    def test_derivations_read_artifacts_not_the_audit(self, monkeypatch):
-        """Rule 1: a derivation must not call the audit (it would recurse)."""
-        import danon.claims as claims_mod
+    def test_derivations_read_artifacts_not_the_audit(self):
+        """Rule 1: a derivation must not call the audit (it would recurse).
 
-        def boom(*_a, **_k):
-            raise AssertionError("a derivation called the audit -- it recurses")
+        After the split, the audit runner lives in `danon.audit.runner`; the
+        derivation module must not hold it at all.
+        """
+        from danon.audit import checks as checks_mod
 
-        monkeypatch.setattr(claims_mod, "audit_claims", boom)
-        for key in list(claims_mod.DERIVED_TIERS):
-            claims_mod.derived_tier(key)  # must not raise
+        assert "audit_claims" not in vars(checks_mod), (
+            "the derivation module must not hold the audit runner; "
+            "derivations read artifacts, not the audit"
+        )
+        for key in list(checks_mod.DERIVED_TIERS):
+            checks_mod.derived_tier(key)  # must not raise
 
     def test_a_tier_is_not_the_audit_result(self):
         """Rule 2: `supported` and `tier` are orthogonal."""
@@ -1056,7 +1060,7 @@ class TestProvenanceTiersAreDerivedFromEvidence:
     ):
         import json
 
-        import danon.claims as claims_mod
+        from danon.audit import checks as checks_mod
 
         out = tmp_path / "outputs_real"
         out.mkdir(parents=True)
@@ -1070,8 +1074,8 @@ class TestProvenanceTiersAreDerivedFromEvidence:
             ),
             encoding="utf-8",
         )
-        monkeypatch.setattr(claims_mod, "ROOT", str(tmp_path))
-        assert claims_mod.derive_r0_knowledge_tier()[0] is EvidenceStatus.UNKNOWN
+        monkeypatch.setattr(checks_mod, "ROOT", str(tmp_path))
+        assert checks_mod.derive_r0_knowledge_tier()[0] is EvidenceStatus.UNKNOWN
 
         (out / "ki67_source_probe.json").write_text(
             json.dumps(
@@ -1088,17 +1092,17 @@ class TestProvenanceTiersAreDerivedFromEvidence:
             ),
             encoding="utf-8",
         )
-        assert claims_mod.derive_r0_knowledge_tier()[0] is EvidenceStatus.ESTABLISHED
+        assert checks_mod.derive_r0_knowledge_tier()[0] is EvidenceStatus.ESTABLISHED
 
     def test_the_check_fails_if_the_audit_result_becomes_a_tier(self, monkeypatch):
-        import danon.claims as claims_mod
+        from danon.audit import checks as checks_mod
 
         monkeypatch.setitem(
-            claims_mod.DERIVED_TIERS,
+            checks_mod.DERIVED_TIERS,
             "claim_matches_code",
             lambda: (EvidenceStatus.ESTABLISHED, "from the audit"),
         )
-        res = claims_mod.check_provenance_tiers_are_derived_from_evidence_not_declared()
+        res = checks_mod.check_provenance_tiers_are_derived_from_evidence_not_declared()
         assert res.supported is False
         assert "recurses" in res.detail
 
@@ -1258,18 +1262,18 @@ class TestClinicalExecutionUiIsAudited:
         )
 
     def test_the_check_fails_if_a_benefit_badge_is_moved(self, monkeypatch):
-        import danon.claims as claims_mod
+        from danon.audit import checks as checks_mod
 
         def moved():
             return {
-                "claim_matches_code": claims_mod.EvidenceStatus.ESTABLISHED,
-                "mechanism_is_mechanistic": claims_mod.EvidenceStatus.ESTABLISHED,
-                "parameters_are_measured": claims_mod.EvidenceStatus.PROVEN_FAILED,
-                "engine_predicts_patients": claims_mod.EvidenceStatus.ESTABLISHED,
-                "clinical_benefit": claims_mod.EvidenceStatus.ESTABLISHED,
+                "claim_matches_code": checks_mod.EvidenceStatus.ESTABLISHED,
+                "mechanism_is_mechanistic": checks_mod.EvidenceStatus.ESTABLISHED,
+                "parameters_are_measured": checks_mod.EvidenceStatus.PROVEN_FAILED,
+                "engine_predicts_patients": checks_mod.EvidenceStatus.ESTABLISHED,
+                "clinical_benefit": checks_mod.EvidenceStatus.ESTABLISHED,
             }
 
-        monkeypatch.setattr(claims_mod, "claims_provenance", moved)
+        monkeypatch.setattr(checks_mod, "claims_provenance", moved)
         res = CHECKS[self.CHECK]()
         assert res.supported is False
         assert "off UNKNOWN" in res.detail

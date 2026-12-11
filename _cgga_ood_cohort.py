@@ -128,6 +128,7 @@ def main() -> None:
                     ),
                     "within_grade_pairs": t.within_grade_pairs,
                     "grade_counts": t.grade_counts,
+                    "grade_histology_counts": t.grade_histology_counts,
                     "note": t.note,
                 }
                 for t in tests

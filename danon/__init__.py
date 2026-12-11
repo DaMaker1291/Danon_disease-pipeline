@@ -102,36 +102,6 @@ def __getattr__(name: str):
 # These are new abstractions that reuse the existing Danon discovery primitives
 # (generators, tropism/safety scoring, Pareto optimizer, regulatory validator,
 # cell simulator) but parameterize them per agent and per disease cohort.
-from danon.cardio.multiagent.core import (
-    MultiAgentConfig,
-    DiseaseCohort,
-    SubAgentSpec,
-    SubAgentTask,
-    TaskObjective,
-    TaskStatus,
-    AgentJudgement,
-    AgentJudgementOutcome,
-)
-from danon.cardio.multiagent.runtime import (
-    SubAgentRuntime,
-    DeploymentPlan,
-    DeploymentManifest,
-    deploy_agents,
-    LocalDeploymentRunner,
-    TaskPriority,
-)
-from danon.cardio.multiagent.benchmarks import (
-    CVDHeartDiseaseCohort,
-    IschemicHeartDiseaseCohort,
-    CohortEndpoints,
-    CohortCriteria,
-)
-from danon.cardio.multiagent.aggregator import (
-    ResultAggregator,
-    AggregatedStudyReport,
-    ParetoRankedResult,
-    normalize_candidate_score,
-)
 
 # First-principles hemodynamics: derived constants, similarity, rig design.
 from danon.physics import (
@@ -161,32 +131,6 @@ from danon.swarm import (
     correlation_report,
 )
 
-# Pre-event prevention engine: published ASCVD risk equations, guideline
-# triage, and the CTT lives-saved calculation. This is the part of Danon that
-# addresses the actual cause of most preventable cardiac deaths -- the therapy
-# already exists and is generic; what is missing is detection and triage.
-from danon.cardio.cure import (
-    EvidenceStatus,
-    CureStage,
-    CureRoadmapResult,
-    StageAssessment,
-    PlaqueRegressionResult,
-    ScarRemodelingResult,
-    DeliveryFeasibilityResult,
-    assess_cure_roadmap,
-    plaque_regression,
-    scar_remodeling,
-    regeneration_safety,
-    regeneration_regime_comparison,
-    angiogenesis_response,
-    delivery_feasibility,
-    cure_provenance,
-    print_cure_disclaimer,
-)
-
-# Organ-level cardiovascular digital twin: scan+panel initialization with
-# conflict detection, treatment counterfactuals from the validated models, and
-# a NOT_MODELLED refusal layer for treatments with no effect-size model.
 # Oncology multimodal data twin: cross-modality fusion with discordance and
 # CHIP rules, kinetics from the patient's own serial data, the molecular
 # lead-time window, and therapy counterfactuals that refuse off-label anchors
@@ -215,17 +159,6 @@ from danon.oncotwin import (
     simulate_line_of_therapy,
 )
 
-from danon.cardio.twin import (
-    ScanInputs,
-    TwinPatient,
-    TwinVerdict,
-    TwinTreatment,
-    CounterfactualResult,
-    TwinInitializationReport,
-    CardiovascularTwin,
-    simulate_treatment,
-    risk_category_of,
-)
 
 # Validation-tier module: the three experimental proxies for testing a model
 # against real cancer, with the statistics for tier 1 (Cox/log-rank/C-index on
@@ -510,42 +443,6 @@ from danon.claims import (
     what_these_claims_cannot_establish,
 )
 
-from danon.cardio.prevention import (
-    CTT_MORTALITY_RR_PER_MMOL_L,
-    CTT_MVE_RR_CI95,
-    CTT_MVE_RR_PER_MMOL_L,
-    LDL_THRESHOLD_VERY_HIGH,
-    LPA_HIGH_MG_DL,
-    LPA_HIGH_NMOL_L,
-    MG_DL_PER_MMOL_L_CHOLESTEROL,
-    FHClassification,
-    FHInputs,
-    FHResult,
-    PopulationPreventionCampaign,
-    PopulationProfile,
-    PopulationReport,
-    PreventionAction,
-    RaceStratum,
-    RiskAssessment,
-    RiskEnhancers,
-    RiskEquation,
-    RiskFactorProfile,
-    Sex,
-    TherapyRung,
-    TreatmentBenefit,
-    TriageDecision,
-    ascvd_risk_10y,
-    assess,
-    dutch_lipid_clinic_score,
-    ldl_exposure_years,
-    prevention_constant_audit,
-    prevention_provenance,
-    print_prevention_disclaimer,
-    project_benefit,
-    risk_category,
-    routine_ldl_reduction,
-    triage,
-)
 
 # Spatial evolutionary treatment scheduling: MTD vs adaptive dose modulation
 # vs collateral switching in a 3D tumour with drug-diffusion sanctuaries.

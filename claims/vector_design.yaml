@@ -1,0 +1,19 @@
+version: 1
+study: vector_design
+claims:
+- id: deposited_structure
+  sentence: Capsid geometry is the deposited AAV9 structure (PDB 3UX1), assembled with the entry's own REMARK 350 symmetry operators and pinned by SHA-256 verified on every load.
+  tier: ESTABLISHED
+  substantiated_by: danon/vector_design/structure.py::load_aav9_capsid
+  check: structure_is_deposited
+  limit: 'C-alpha trace only: it is not an atomic surface, and it says nothing about conformational ensembles.'
+  study: vector_design
+  order: 4
+- id: real_wild_type
+  sentence: The engineered capsid's wild type is VP1 residues 263-736 of that same deposited structure, re-derived from the PDB on every test run.
+  tier: ESTABLISHED
+  substantiated_by: danon/vector_design/aav_generator.py::WILD_TYPE_AAV9_CAPSID
+  check: wild_type_from_deposit
+  limit: One deposited model, not a consensus sequence across AAV9 isolates.
+  study: vector_design
+  order: 5

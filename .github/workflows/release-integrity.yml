@@ -10,6 +10,17 @@ permissions:
   contents: read
 
 jobs:
+  boundary-invariant:
+    name: No-actuator research boundary
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check the static no-actuator boundary
+        run: python scripts/check_no_actuator_boundary.py
+
   locked-artifacts:
     name: Locked artifact integrity
     runs-on: ubuntu-latest
@@ -63,9 +74,20 @@ jobs:
         run: python -m pytest tests/test_validation_harness.py -q
 
   python-tests:
-    name: Full Python test suite
+    name: Python tests (${{ matrix.stage }})
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    env:
+      DANON_PYTEST_TIMEOUT: "900"
+    strategy:
+      fail-fast: false
+      matrix:
+        stage:
+          - tier1-math-invariants
+          - tier2-engine-pkpd
+          - tier3-longitudinal-external
+          - tier4-clinical-artifacts
+          - claims-live-audit
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -75,21 +97,19 @@ jobs:
           cache-dependency-path: requirements-ci.txt
       - name: Install test dependencies
         run: pip install -r requirements-ci.txt
-      - name: Run the full suite (no partial pass)
-        run: |
-          python -m pytest tests/ danon/cardio/multiagent/ \
-            -q --timeout=900 --durations=25 --durations-min=2.0
-      - name: Record the collected test inventory
-        if: always()
-        run: |
-          python -m pytest tests/ danon/cardio/multiagent/ --collect-only -q \
-            > collected-tests.txt 2>&1 || true
-          wc -l collected-tests.txt
-      - uses: actions/upload-artifact@v4
-        if: always()
+      - name: Run one named stage
+        run: python scripts/run_ci_stage.py ${{ matrix.stage }}
+
+  test-inventory:
+    name: Test stage inventory
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          name: pytest-log
-          path: collected-tests.txt
+          python-version: "3.11"
+      - name: Verify every test file is assigned exactly once
+        run: python scripts/run_ci_stage.py --check
 
   packaging:
     name: Package build and entry point

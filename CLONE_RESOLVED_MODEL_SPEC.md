@@ -18,6 +18,43 @@ Companion documents:
 
 ---
 
+## 0. Milestone status and phase map
+
+This milestone is a **specification gate**, not an implementation release. No
+clone-resolved simulator, event store, conservation run, parameter search or
+biological prediction has been produced. The four companion deliverables exist
+and are the implementation contract for the next phase.
+
+| Requested phase | Where it is specified | Current status |
+|---|---|---|
+| 1. Existing-engine audit | §2 and `CLONE_EVENT_SCHEMA.md` §8 | Complete as an audit; no code changed |
+| 2. Formal clone data model | §3 and `CLONE_EVENT_SCHEMA.md` §2–4 | Complete as a schema |
+| 3. Mathematical population accounting | §4 and `AGGREGATE_CONSERVATION_PROTOCOL.md` §2–4 | Complete as equations and declared terms |
+| 4. Mode A / Mode B separation | §5 and `AGGREGATE_CONSERVATION_PROTOCOL.md` §5–6 | Complete as protocol; neither mode is implemented |
+| 5. Conservation and replication tests | §4, §8 and `AGGREGATE_CONSERVATION_PROTOCOL.md` §7 | Test matrix frozen; no run accepted |
+| 6. Clone-level output contract | §7 | Complete as an output contract |
+| 7. Independent validation | `CLONE_VALIDATION_PLAN.md` §3–9 | Complete as a plan; no prediction locked |
+| 8. Promotion rules | §9 and `CLONE_VALIDATION_PLAN.md` §9–10 | Complete as gates; nothing promoted |
+
+Immediate deliverables and ownership:
+
+- `CLONE_RESOLVED_MODEL_SPEC.md` — entities, accounting, modes, outputs and
+  acceptance gates (this document).
+- `CLONE_EVENT_SCHEMA.md` — append-only JSON Lines event ledger, transfer
+  objects, invariants and validators.
+- `AGGREGATE_CONSERVATION_PROTOCOL.md` — pre-registered Mode A tolerances and
+  Mode B divergence reporting.
+- `CLONE_VALIDATION_PLAN.md` — prediction lock, staged assays, external-data
+  inventory and promotion rules.
+
+The build order is deliberately narrow: schema and validators first, then Mode A
+lineage decomposition, then synthetic recovery, then Mode B behind a separate
+model version, and only then external calibration and a locked biological
+prediction. No step in this list is evidence that a simulated clone is a real
+cancer clone.
+
+---
+
 ## 1. Scientific boundary
 
 ### 1.1 What the current engine is

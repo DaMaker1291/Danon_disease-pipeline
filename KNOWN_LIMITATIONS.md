@@ -159,18 +159,25 @@ dataset whose growth is actually saturating.
     cross folds. This cannot leak outcomes (X contains no y information), but it is not
     strictly fold-local preprocessing and is recorded rather than hidden.
 
-15. **The full repository suite was not run.** It spans cardiovascular, physics and
-    vector-design domains and is much slower than the simulation. Only the suites that
-    cover changed code were executed, and that is stated rather than implied to be full
-    coverage.
+15. **The full suite is now five named CI stages; the historical local pass was
+    partitioned.** The stage membership is explicit in `scripts/ci_stages.py` (91 test
+    files) and `python scripts/run_ci_stage.py --check` enforces total, disjoint
+    assignment. The recorded 2,262-passed figure is the historical local five-partition
+    run (538 + 572 + 504 + 524 + 124), not a per-stage count; the two are not
+    interchangeable. CI runs the stages, and it has not been executed on GitHub Actions
+    from this local environment. Locally, `tier1-math-invariants` passed
+    (**365 passed in 197.91 s**), the claims gate passed
+    (`CLAIMS_INTEGRITY_OK claims=74 failed=0`), the claims pytest passed
+    (**124 passed in 487.46 s**), and the no-actuator boundary and
+    five-stage inventory passed; `tier2`–`tier4` remain unexecuted here.
 
 16. **This cycle overwrote an uncommitted working-tree edit to `danon/validation.py`.**
-    The file was restored from HEAD, which contained a stale `danon.cure` import left by
-    a refactor; the import was repaired to `danon.cardio.cure` and the package now
-    imports. The original uncommitted change was not recovered, so if it contained more
-    than that import, that content is lost and must be re-done. The same accident hit
-    `tests/test_validation.py`; it was restored from HEAD and its stale import repaired,
-    and its 27 tests pass again.
+    The file was restored from HEAD, whose stale `danon.cure` import was repaired first
+    to `danon.cardio.cure` and now to `danon.provenance` after the cardiac package was
+    quarantined; `import danon` works and `tests/test_validation.py` passes 28. The
+    original uncommitted change was not recovered, so content beyond the import repair
+    is lost and must be re-done. The same accident hit `tests/test_validation.py`; its
+    stale import is repaired and its 28 tests pass again.
 
 ## Additional structural limitation
 

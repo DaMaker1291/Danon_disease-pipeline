@@ -11,7 +11,7 @@ artifacts named beside it. Nothing here is transcribed by hand.
 Regenerate everything:
 
 ```bash
-python -m pytest tests/ danon/cardio/multiagent/ -q   # the code layer
+python scripts/run_ci_stage.py --all                  # the code layer, five named stages
 python -m pytest tests/test_retrospective.py -q        # the real-data layer
 # artifacts (plots, packet, campaign log) live in outputs_real/
 ```
@@ -33,7 +33,7 @@ consistency, bit-exact determinism of repeated seeds.
 The test suite is the same idea at finer grain: the count is derived by the live
 collector, not quoted here, and the integration tests (paired MTD controls, cohort KM
 behaviour, refusal paths) are the ones that matter scientifically. Run
-`python -m pytest tests/ danon/cardio/multiagent/ -q` and record the reported count.
+`python scripts/run_ci_stage.py --all` and record the reported counts.
 
 ---
 

@@ -1,0 +1,22 @@
+{
+  "lock_version": 1,
+  "candidate_id": "cdk4_6_cdkna2_loss",
+  "experiment_id": "exp1_dependency",
+  "hypothesis": "In adult-type IDH-wildtype glioblastoma cells with homozygous CDKN2A deletion, CDK4 and CDK6 activity is required for proliferation and survival, and this requirement is greater than in CDKN2A-intact controls.",
+  "predicted_response": "Dual CDK4/CDK6 knockout reduces viable cells at day 7 by at least 50 percent relative to a non-targeting control in at least two of three CDKN2A-deleted donor models, and the reduction exceeds that in CDKN2A-intact controls by at least 25 percentage points.",
+  "predicted_resistant_behaviour": "A viable fraction of at least 10 percent remains in every treated culture. The surviving fraction is enriched for cells with intact CDKN2A, RB1 loss, or elevated CDK2 activity, and regrows to at least 50 percent of the vehicle control within 14 days after treatment withdrawal in at least half of the donors.",
+  "uncertainty": "moderate",
+  "prediction_basis": "mechanistic_reasoning",
+  "prediction_source": "CDKN2A loss and the CDK4/6-RB axis are described in the SNO/EANO 2025 review cited in GBM_TARGET_EVIDENCE_REGISTRY.json. The specific dependency is a hypothesis, not an in-tree measurement.",
+  "required_controls": [
+    "Non-targeting sgRNA in the same donor model and batch.",
+    "CDKN2A-intact isogenic or genotype-matched control line.",
+    "Vehicle-only arm for the pharmacological experiment.",
+    "RB1-altered or CDK4/6-insensitive control line.",
+    "Normal human astrocyte or neural progenitor comparator at matched exposure."
+  ],
+  "failure_criterion": "The hypothesis is falsified if dual CDK4/CDK6 knockout reduces viability by less than 25 percent in every CDKN2A-deleted donor, or if the reduction in deleted cells is not greater than in CDKN2A-intact controls by at least 10 percentage points in at least two of three donors.",
+  "validation_plan": "A second laboratory repeats the knockout and viability experiment in three new CDKN2A-deleted donors and two CDKN2A-intact donors, with the analysis plan and pass thresholds fixed before unblinding. The replication report must include every donor and every failed assay.",
+  "locked_at": "2026-12-11T00:00:00Z",
+  "content_sha256": "02fb6971345ea95d959a404b0eac811610c3a3c654bd44aef5febcef4c3bd769"
+}

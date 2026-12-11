@@ -1,0 +1,754 @@
+{
+  "schema_version": "1.0.0",
+  "indication": "adult-type glioblastoma, IDH-wildtype",
+  "status": "RESEARCH_REGISTRY_NOT_A_TREATMENT_LIST",
+  "generated": "2026-12-10",
+  "entries": [
+    {
+      "id": "egfr_adc",
+      "target": "EGFR, including EGFRvIII",
+      "modality": "antibody-drug conjugate",
+      "tier": "established_biology",
+      "malignant_populations": [
+        "EGFR-amplified tumour cells",
+        "EGFRvIII-positive tumour cells"
+      ],
+      "anatomical_regions": [
+        "contrast-enhancing tumour",
+        "non-enhancing infiltrating margin"
+      ],
+      "longitudinal_persistence": "EGFR amplification and EGFRvIII are spatially heterogeneous and can be lost between diagnosis and recurrence. This tree contains no paired measurement.",
+      "escape_mechanisms": [
+        "EGFR expression downregulation",
+        "loss of the antibody epitope",
+        "limited payload bystander effect"
+      ],
+      "gates": {
+        "biological_dependency": {
+          "status": "not_assessed",
+          "rationale": "Amplification and expression are not dependency. No in-tree functional test shows that EGFR-amplified glioblastoma cells require EGFR to survive.",
+          "evidence": [
+            {
+              "kind": "literature",
+              "reference": "SNO/EANO 2025 review, doi:10.1093/neuonc/noaf177"
+            }
+          ],
+          "falsifier": "CRISPR knockout or RNAi knockdown of EGFR in patient-derived glioblastoma cells does not reduce viability or clonogenicity relative to controls."
+        },
+        "clonal_coverage": {
+          "status": "not_assessed",
+          "rationale": "No in-tree single-cell or spatial measurement quantifies the fraction of malignant populations that express the epitope.",
+          "evidence": [],
+          "falsifier": "Single-cell or spatial measurement shows that the populations which regenerate the tumour do not express the target."
+        },
+        "spatial_coverage": {
+          "status": "failed",
+          "rationale": "INTELLANCE-1 reported no overall survival benefit for depatuxizumab mafodotin in newly diagnosed EGFR-amplified glioblastoma, and poor blood-brain barrier penetration is a named contributor. Delivery to infiltrating disease was not demonstrated.",
+          "evidence": [
+            {
+              "kind": "clinical_trial",
+              "reference": "SNO/EANO consensus review 2025, doi:10.1093/neuonc/noaf177, ADC section"
+            }
+          ],
+          "falsifier": "Measured payload concentration in non-enhancing tumour regions reaches the level needed for the intended effect in most treated patients."
+        },
+        "target_engagement": {
+          "status": "not_assessed",
+          "rationale": "No in-tree pharmacodynamic measurement shows pathway modulation in tumour tissue at a tolerated exposure.",
+          "evidence": [],
+          "falsifier": "A pharmacodynamic assay shows no change in the intended EGFR-dependent pathway at tolerated exposure."
+        },
+        "resistance_escape": {
+          "status": "not_assessed",
+          "rationale": "Epitope loss and expression downregulation are reported, but no in-tree experiment tests whether surviving cells regenerate the tumour.",
+          "evidence": [],
+          "falsifier": "After treatment, surviving tumour cells regenerate the tumour without the target or through a bypass pathway."
+        },
+        "safety": {
+          "status": "not_assessed",
+          "rationale": "Ocular and systemic toxicity are reported for this modality, but no in-tree normal-brain exposure or toxicity measurement exists.",
+          "evidence": [],
+          "falsifier": "Normal brain or systemic exposure causes unacceptable toxicity at the exposure needed for tumour effect."
+        }
+      },
+      "clinical_actionability": false,
+      "not_a_recommendation": true,
+      "delivery": {
+        "route": "systemic intravenous infusion",
+        "payload_or_mechanism": "anti-EGFR antibody conjugated to a microtubule inhibitor",
+        "expected_tissue_exposure": "Not measured here. Brain tumour exposure is expected to be limited by the blood-brain barrier.",
+        "measured_target_engagement": "Not measured in this tree.",
+        "normal_tissue_exposure": "Not measured here; ocular and systemic toxicity are reported."
+      },
+      "normal_brain_expression": "EGFR is expressed in normal brain cells, including astrocytes and neural progenitors. It is not quantified in this tree.",
+      "experimental_validation_status": "none"
+    },
+    {
+      "id": "egfrviii_cart",
+      "target": "EGFRvIII",
+      "modality": "chimeric antigen receptor T cell",
+      "tier": "early_phase_clinical",
+      "malignant_populations": [
+        "EGFRvIII-positive tumour cells",
+        "EGFRvIII-negative tumour cells in the same tumour"
+      ],
+      "anatomical_regions": [
+        "contrast-enhancing tumour",
+        "peritumoural infiltrating margin"
+      ],
+      "longitudinal_persistence": "EGFRvIII is expressed in a subset of tumour cells and is frequently absent at recurrence. The reported early-phase responses were transient in a subset of patients.",
+      "escape_mechanisms": [
+        "antigen loss",
+        "EGFRvIII-negative clonal expansion",
+        "immunosuppressive myeloid microenvironment"
+      ],
+      "gates": {
+        "biological_dependency": {
+          "status": "not_assessed",
+          "rationale": "EGFRvIII expression marks a subset of cells. No in-tree functional test shows that those cells require the antigen, or that removing them changes regrowth.",
+          "evidence": [
+            {
+              "kind": "literature",
+              "reference": "SNO/EANO 2025 review, doi:10.1093/neuonc/noaf177"
+            }
+          ],
+          "falsifier": "Targeted elimination of EGFRvIII-positive cells in a patient-derived model does not slow regrowth or change the surviving population."
+        },
+        "clonal_coverage": {
+          "status": "not_assessed",
+          "rationale": "The antigen is known to be heterogeneous. No in-tree measurement gives the covered fraction of malignant populations.",
+          "evidence": [],
+          "falsifier": "Spatial measurement shows that EGFRvIII is absent from the populations that regenerate the tumour."
+        },
+        "spatial_coverage": {
+          "status": "not_assessed",
+          "rationale": "No in-tree measurement of CAR T-cell trafficking or antigen access in infiltrating tumour exists.",
+          "evidence": [],
+          "falsifier": "Measured effector-cell density in infiltrating tumour is below the level needed to engage target cells."
+        },
+        "target_engagement": {
+          "status": "not_assessed",
+          "rationale": "No in-tree assay measures antigen-specific activation or killing in patient tissue.",
+          "evidence": [],
+          "falsifier": "A pharmacodynamic assay shows no antigen-specific activation or target-cell killing at tolerated exposure."
+        },
+        "resistance_escape": {
+          "status": "not_assessed",
+          "rationale": "Antigen loss is a named escape route, but no in-tree experiment tests regrowth from surviving cells.",
+          "evidence": [],
+          "falsifier": "Surviving antigen-negative cells regenerate the tumour after treatment."
+        },
+        "safety": {
+          "status": "not_assessed",
+          "rationale": "No in-tree normal-brain expression or toxicity measurement exists for this modality.",
+          "evidence": [],
+          "falsifier": "Normal brain tissue expresses the target at a level that causes unacceptable on-target toxicity."
+        }
+      },
+      "clinical_actionability": false,
+      "not_a_recommendation": true,
+      "delivery": {
+        "route": "locoregional or systemic infusion of autologous CAR T cells",
+        "payload_or_mechanism": "EGFRvIII-directed chimeric antigen receptor",
+        "expected_tissue_exposure": "Not measured here; trafficking to infiltrating tumour is unknown.",
+        "measured_target_engagement": "Not measured in this tree.",
+        "normal_tissue_exposure": "Not measured here; on-target risk to normal cells is not established."
+      },
+      "normal_brain_expression": "EGFRvIII is a tumour-associated variant and is reported absent from normal brain; this is not verified in this tree.",
+      "experimental_validation_status": "none"
+    },
+    {
+      "id": "b7h3_cart",
+      "target": "B7-H3 (CD276)",
+      "modality": "chimeric antigen receptor T cell",
+      "tier": "early_phase_clinical",
+      "malignant_populations": [
+        "B7-H3-positive tumour cells",
+        "B7-H3-positive tumour-associated vasculature"
+      ],
+      "anatomical_regions": [
+        "contrast-enhancing tumour",
+        "peritumoural infiltrating margin"
+      ],
+      "longitudinal_persistence": "B7-H3 is reported on tumour cells and vasculature. A 2026 early-phase report described disease control and one sustained complete response in a small cohort; this tree does not hold the patient-level data.",
+      "escape_mechanisms": [
+        "antigen downregulation",
+        "myeloid suppression",
+        "poor effector persistence"
+      ],
+      "gates": {
+        "biological_dependency": {
+          "status": "not_assessed",
+          "rationale": "B7-H3 is widely expressed, but expression is not dependency. No in-tree functional test exists.",
+          "evidence": [
+            {
+              "kind": "clinical_trial",
+              "reference": "Zhang et al., Nat Med 2026, doi:10.1038/s41591-026-04557-6"
+            }
+          ],
+          "falsifier": "Knockout of B7-H3 in patient-derived tumour cells does not reduce viability or clonogenicity."
+        },
+        "clonal_coverage": {
+          "status": "not_assessed",
+          "rationale": "No in-tree single-cell or spatial measurement quantifies B7-H3 coverage across malignant populations.",
+          "evidence": [],
+          "falsifier": "Populations that regenerate the tumour lack B7-H3."
+        },
+        "spatial_coverage": {
+          "status": "not_assessed",
+          "rationale": "CAR T-cell delivery to infiltrating tumour is not measured in this tree.",
+          "evidence": [],
+          "falsifier": "Effector-cell density in infiltrating tumour is below the level needed for target engagement."
+        },
+        "target_engagement": {
+          "status": "not_assessed",
+          "rationale": "No in-tree pharmacodynamic measurement of B7-H3-directed killing exists.",
+          "evidence": [],
+          "falsifier": "No antigen-specific activation or killing is measurable at tolerated exposure."
+        },
+        "resistance_escape": {
+          "status": "not_assessed",
+          "rationale": "Antigen loss and immune suppression are named escape routes; no in-tree regrowth experiment exists.",
+          "evidence": [],
+          "falsifier": "Surviving antigen-negative or suppressed-population cells regenerate the tumour."
+        },
+        "safety": {
+          "status": "not_assessed",
+          "rationale": "No in-tree normal-brain expression or toxicity data exists for this target.",
+          "evidence": [],
+          "falsifier": "Normal brain expression causes unacceptable on-target toxicity at the exposure needed for tumour effect."
+        }
+      },
+      "clinical_actionability": false,
+      "not_a_recommendation": true,
+      "delivery": {
+        "route": "locoregional or systemic infusion of autologous CAR T cells",
+        "payload_or_mechanism": "B7-H3-directed chimeric antigen receptor",
+        "expected_tissue_exposure": "Not measured here; trafficking to infiltrating tumour is unknown.",
+        "measured_target_engagement": "Not measured in this tree.",
+        "normal_tissue_exposure": "Not measured here; on-target toxicity to normal B7-H3-expressing tissue is possible."
+      },
+      "normal_brain_expression": "B7-H3 is expressed in normal tissues, including some epithelium and immune cells; normal brain expression is not quantified in this tree.",
+      "experimental_validation_status": "none"
+    },
+    {
+      "id": "il13ra2_cart",
+      "target": "IL-13 receptor alpha 2",
+      "modality": "chimeric antigen receptor T cell",
+      "tier": "early_phase_clinical",
+      "malignant_populations": [
+        "IL-13R-alpha2-positive tumour cells",
+        "IL-13R-alpha2-negative tumour cells"
+      ],
+      "anatomical_regions": [
+        "contrast-enhancing tumour",
+        "peritumoural infiltrating margin"
+      ],
+      "longitudinal_persistence": "IL-13R-alpha2 is over-expressed in a subset of glioblastoma cells and is heterogeneous within and between tumours. No paired measurement is held in this tree.",
+      "escape_mechanisms": [
+        "antigen loss",
+        "heterogeneous expression",
+        "immunosuppressive microenvironment"
+      ],
+      "gates": {
+        "biological_dependency": {
+          "status": "not_assessed",
+          "rationale": "Receptor over-expression is not dependency. No in-tree functional test exists.",
+          "evidence": [
+            {
+              "kind": "literature",
+              "reference": "SNO/EANO 2025 review, doi:10.1093/neuonc/noaf177"
+            }
+          ],
+          "falsifier": "Knockout of IL-13R-alpha2 does not reduce tumour-cell viability or clonogenicity."
+        },
+        "clonal_coverage": {
+          "status": "not_assessed",
+          "rationale": "No in-tree measurement quantifies receptor coverage across malignant populations.",
+          "evidence": [],
+          "falsifier": "The populations that regenerate the tumour do not express the receptor."
+        },
+        "spatial_coverage": {
+          "status": "not_assessed",
+          "rationale": "Effector delivery to infiltrating tumour is not measured in this tree.",
+          "evidence": [],
+          "falsifier": "Effector density in infiltrating tumour is below the engagement threshold."
+        },
+        "target_engagement": {
+          "status": "not_assessed",
+          "rationale": "No in-tree pharmacodynamic measurement exists.",
+          "evidence": [],
+          "falsifier": "No receptor-specific killing is measurable at tolerated exposure."
+        },
+        "resistance_escape": {
+          "status": "not_assessed",
+          "rationale": "Antigen loss is reported; no in-tree regrowth experiment exists.",
+          "evidence": [],
+          "falsifier": "Antigen-negative survivors regenerate the tumour after treatment."
+        },
+        "safety": {
+          "status": "not_assessed",
+          "rationale": "No in-tree normal-brain expression or toxicity data exists.",
+          "evidence": [],
+          "falsifier": "Normal brain expression causes unacceptable on-target toxicity."
+        }
+      },
+      "clinical_actionability": false,
+      "not_a_recommendation": true,
+      "delivery": {
+        "route": "locoregional or systemic infusion of autologous CAR T cells",
+        "payload_or_mechanism": "IL-13R-alpha2-directed chimeric antigen receptor",
+        "expected_tissue_exposure": "Not measured here; trafficking to infiltrating tumour is unknown.",
+        "measured_target_engagement": "Not measured in this tree.",
+        "normal_tissue_exposure": "Not measured here; on-target toxicity to normal IL-13R-alpha2-expressing tissue is possible."
+      },
+      "normal_brain_expression": "IL-13R-alpha2 is reported at low levels in normal brain; this is not quantified in this tree.",
+      "experimental_validation_status": "none"
+    },
+    {
+      "id": "her2_cart",
+      "target": "HER2",
+      "modality": "chimeric antigen receptor T cell",
+      "tier": "early_phase_clinical",
+      "malignant_populations": [
+        "HER2-positive tumour cells",
+        "HER2-low or negative tumour cells"
+      ],
+      "anatomical_regions": [
+        "contrast-enhancing tumour",
+        "peritumoural infiltrating margin"
+      ],
+      "longitudinal_persistence": "HER2 is expressed at variable levels in glioblastoma and is not a defining feature. Expression can differ between regions and after treatment.",
+      "escape_mechanisms": [
+        "antigen loss",
+        "low antigen density",
+        "immunosuppression"
+      ],
+      "gates": {
+        "biological_dependency": {
+          "status": "not_assessed",
+          "rationale": "HER2 expression is not dependency in glioblastoma. No in-tree functional test exists.",
+          "evidence": [
+            {
+              "kind": "literature",
+              "reference": "SNO/EANO 2025 review, doi:10.1093/neuonc/noaf177"
+            }
+          ],
+          "falsifier": "Knockout of HER2 does not reduce tumour-cell viability or clonogenicity."
+        },
+        "clonal_coverage": {
+          "status": "not_assessed",
+          "rationale": "No in-tree measurement quantifies HER2 coverage across malignant populations.",
+          "evidence": [],
+          "falsifier": "The populations that regenerate the tumour lack HER2."
+        },
+        "spatial_coverage": {
+          "status": "not_assessed",
+          "rationale": "Effector delivery to infiltrating tumour is not measured in this tree.",
+          "evidence": [],
+          "falsifier": "Effector density in infiltrating tumour is below the engagement threshold."
+        },
+        "target_engagement": {
+          "status": "not_assessed",
+          "rationale": "No in-tree pharmacodynamic measurement exists.",
+          "evidence": [],
+          "falsifier": "No HER2-specific killing is measurable at tolerated exposure."
+        },
+        "resistance_escape": {
+          "status": "not_assessed",
+          "rationale": "Antigen loss and low density are named escape routes; no in-tree regrowth experiment exists.",
+          "evidence": [],
+          "falsifier": "Antigen-low survivors regenerate the tumour after treatment."
+        },
+        "safety": {
+          "status": "not_assessed",
+          "rationale": "No in-tree normal-brain expression or toxicity data exists.",
+          "evidence": [],
+          "falsifier": "Normal brain expression causes unacceptable on-target toxicity."
+        }
+      },
+      "clinical_actionability": false,
+      "not_a_recommendation": true,
+      "delivery": {
+        "route": "locoregional or systemic infusion of autologous CAR T cells",
+        "payload_or_mechanism": "HER2-directed chimeric antigen receptor",
+        "expected_tissue_exposure": "Not measured here; trafficking to infiltrating tumour is unknown.",
+        "measured_target_engagement": "Not measured in this tree.",
+        "normal_tissue_exposure": "Not measured here; on-target cardiotoxicity and normal-tissue toxicity are possible."
+      },
+      "normal_brain_expression": "HER2 is reported at low levels in normal brain; this is not quantified in this tree.",
+      "experimental_validation_status": "none"
+    },
+    {
+      "id": "cdk4_6_cdkna2_loss",
+      "target": "CDK4 and CDK6 in CDKN2A-deleted tumours",
+      "modality": "small-molecule kinase inhibitor",
+      "tier": "established_biology",
+      "malignant_populations": [
+        "CDKN2A-deleted tumour cells",
+        "CDKN2A-intact tumour cells"
+      ],
+      "anatomical_regions": [
+        "contrast-enhancing tumour",
+        "non-enhancing infiltrating margin"
+      ],
+      "longitudinal_persistence": "CDKN2A deletion is common in IDH-wildtype glioblastoma and is usually retained, but this tree holds no paired primary-recurrence measurement.",
+      "escape_mechanisms": [
+        "CDK4/6-independent proliferation",
+        "RB pathway alterations",
+        "poor brain penetration of available inhibitors"
+      ],
+      "gates": {
+        "biological_dependency": {
+          "status": "not_assessed",
+          "rationale": "Preclinical reports link CDKN2A loss to CDK4/6 dependence, but no in-tree functional test or extracted evidence table exists.",
+          "evidence": [
+            {
+              "kind": "literature",
+              "reference": "SNO/EANO 2025 review, doi:10.1093/neuonc/noaf177"
+            }
+          ],
+          "falsifier": "CDK4/6 inhibition does not reduce viability of CDKN2A-deleted patient-derived cells relative to CDKN2A-intact cells."
+        },
+        "clonal_coverage": {
+          "status": "not_assessed",
+          "rationale": "No in-tree measurement quantifies CDKN2A deletion across malignant populations.",
+          "evidence": [],
+          "falsifier": "The populations that regenerate the tumour retain CDKN2A."
+        },
+        "spatial_coverage": {
+          "status": "not_assessed",
+          "rationale": "Brain exposure of available inhibitors is not measured in this tree.",
+          "evidence": [],
+          "falsifier": "Measured brain tumour concentration is below the level needed for CDK4/6 inhibition."
+        },
+        "target_engagement": {
+          "status": "not_assessed",
+          "rationale": "No in-tree pharmacodynamic measurement of RB phosphorylation exists.",
+          "evidence": [],
+          "falsifier": "RB phosphorylation is unchanged in tumour tissue at tolerated exposure."
+        },
+        "resistance_escape": {
+          "status": "not_assessed",
+          "rationale": "CDK4/6-independent growth is a plausible escape route; no in-tree test exists.",
+          "evidence": [],
+          "falsifier": "Surviving cells proliferate without CDK4/6 activity after treatment."
+        },
+        "safety": {
+          "status": "not_assessed",
+          "rationale": "No in-tree normal-brain or systemic toxicity measurement exists.",
+          "evidence": [],
+          "falsifier": "Normal tissue toxicity is unacceptable at the exposure needed for tumour effect."
+        }
+      },
+      "clinical_actionability": false,
+      "not_a_recommendation": true,
+      "delivery": {
+        "route": "oral systemic administration",
+        "payload_or_mechanism": "ATP-competitive small-molecule CDK4/6 inhibitor",
+        "expected_tissue_exposure": "Not measured here; brain penetration of available inhibitors is limited.",
+        "measured_target_engagement": "Not measured here; no RB phosphorylation readout exists in this tree.",
+        "normal_tissue_exposure": "Not measured here; bone-marrow and gastrointestinal toxicity are reported."
+      },
+      "normal_brain_expression": "CDK4 and CDK6 are expressed in normal brain cells; this is not quantified in this tree.",
+      "experimental_validation_status": "none"
+    },
+    {
+      "id": "tert_promoter",
+      "target": "TERT promoter mutation",
+      "modality": "transcriptional or epigenetic intervention",
+      "tier": "established_biology",
+      "malignant_populations": [
+        "TERT promoter-mutant tumour cells"
+      ],
+      "anatomical_regions": [
+        "contrast-enhancing tumour",
+        "non-enhancing infiltrating margin"
+      ],
+      "longitudinal_persistence": "TERT promoter mutations are a defining feature of IDH-wildtype glioblastoma and are usually retained, but no paired measurement is held here.",
+      "escape_mechanisms": [
+        "TERT-independent telomere maintenance",
+        "alternative lengthening of telomeres",
+        "lack of a selective modality"
+      ],
+      "gates": {
+        "biological_dependency": {
+          "status": "not_assessed",
+          "rationale": "The mutation is a defining feature, not proof that tumour cells require TERT activity for survival. No in-tree functional test exists.",
+          "evidence": [
+            {
+              "kind": "literature",
+              "reference": "SNO/EANO 2025 review, doi:10.1093/neuonc/noaf177"
+            }
+          ],
+          "falsifier": "Selective suppression of mutant TERT does not reduce tumour-cell viability or clonogenicity."
+        },
+        "clonal_coverage": {
+          "status": "not_assessed",
+          "rationale": "The mutation is near-ubiquitous in this entity, but no in-tree per-cell measurement exists.",
+          "evidence": [],
+          "falsifier": "Populations that regenerate the tumour lack the mutation."
+        },
+        "spatial_coverage": {
+          "status": "not_assessed",
+          "rationale": "No selective delivery modality or in-tree exposure measurement exists.",
+          "evidence": [],
+          "falsifier": "No delivery route reaches mutant cells in infiltrating tumour at an effective exposure."
+        },
+        "target_engagement": {
+          "status": "not_assessed",
+          "rationale": "No in-tree assay measures TERT suppression or telomere effects.",
+          "evidence": [],
+          "falsifier": "TERT activity is unchanged in tumour tissue at tolerated exposure."
+        },
+        "resistance_escape": {
+          "status": "not_assessed",
+          "rationale": "Alternative telomere maintenance is a named escape route; no in-tree test exists.",
+          "evidence": [],
+          "falsifier": "Surviving cells maintain telomeres without mutant TERT."
+        },
+        "safety": {
+          "status": "not_assessed",
+          "rationale": "No in-tree normal-tissue toxicity measurement exists for a transcriptional or epigenetic modality.",
+          "evidence": [],
+          "falsifier": "Normal stem-cell toxicity is unacceptable at the exposure needed for tumour effect."
+        }
+      },
+      "clinical_actionability": false,
+      "not_a_recommendation": true,
+      "delivery": {
+        "route": "not established",
+        "payload_or_mechanism": "transcriptional or epigenetic suppression of mutant TERT",
+        "expected_tissue_exposure": "No delivery route is established; exposure is not measured.",
+        "measured_target_engagement": "Not measured in this tree; no TERT activity assay exists.",
+        "normal_tissue_exposure": "Not measured here; haematopoietic and stem-cell toxicity is possible."
+      },
+      "normal_brain_expression": "TERT is expressed in stem and progenitor cells; normal brain expression is not quantified in this tree.",
+      "experimental_validation_status": "none"
+    },
+    {
+      "id": "pten_pi3k",
+      "target": "PI3K-AKT signalling after PTEN loss",
+      "modality": "small-molecule pathway inhibitor",
+      "tier": "established_biology",
+      "malignant_populations": [
+        "PTEN-deleted tumour cells",
+        "PTEN-intact tumour cells"
+      ],
+      "anatomical_regions": [
+        "contrast-enhancing tumour",
+        "non-enhancing infiltrating margin"
+      ],
+      "longitudinal_persistence": "PTEN loss is common and can be heterogeneous. No paired primary-recurrence measurement is held in this tree.",
+      "escape_mechanisms": [
+        "pathway redundancy",
+        "RTK rewiring",
+        "poor brain penetration",
+        "feedback reactivation"
+      ],
+      "gates": {
+        "biological_dependency": {
+          "status": "not_assessed",
+          "rationale": "PTEN loss does not establish that PI3K-AKT activity is required for survival. No in-tree functional test exists.",
+          "evidence": [
+            {
+              "kind": "literature",
+              "reference": "SNO/EANO 2025 review, doi:10.1093/neuonc/noaf177"
+            }
+          ],
+          "falsifier": "PI3K inhibition does not reduce viability of PTEN-deleted patient-derived cells relative to PTEN-intact cells."
+        },
+        "clonal_coverage": {
+          "status": "not_assessed",
+          "rationale": "No in-tree measurement quantifies PTEN loss across malignant populations.",
+          "evidence": [],
+          "falsifier": "Populations that regenerate the tumour retain PTEN."
+        },
+        "spatial_coverage": {
+          "status": "not_assessed",
+          "rationale": "Brain exposure of available inhibitors is not measured in this tree.",
+          "evidence": [],
+          "falsifier": "Measured tumour concentration is below the level needed for pathway inhibition."
+        },
+        "target_engagement": {
+          "status": "not_assessed",
+          "rationale": "No in-tree pharmacodynamic measurement of AKT phosphorylation exists.",
+          "evidence": [],
+          "falsifier": "AKT phosphorylation is unchanged in tumour tissue at tolerated exposure."
+        },
+        "resistance_escape": {
+          "status": "not_assessed",
+          "rationale": "RTK rewiring and feedback reactivation are named escape routes; no in-tree test exists.",
+          "evidence": [],
+          "falsifier": "Surviving cells restore PI3K-AKT signalling through a bypass pathway."
+        },
+        "safety": {
+          "status": "not_assessed",
+          "rationale": "No in-tree normal-tissue toxicity measurement exists for systemic pathway inhibition.",
+          "evidence": [],
+          "falsifier": "Metabolic or immune toxicity is unacceptable at the exposure needed for tumour effect."
+        }
+      },
+      "clinical_actionability": false,
+      "not_a_recommendation": true,
+      "delivery": {
+        "route": "oral systemic administration",
+        "payload_or_mechanism": "small-molecule PI3K-AKT pathway inhibitor",
+        "expected_tissue_exposure": "Not measured here; brain penetration of available inhibitors is limited.",
+        "measured_target_engagement": "Not measured here; no AKT phosphorylation readout exists.",
+        "normal_tissue_exposure": "Not measured here; metabolic and immune toxicity are reported."
+      },
+      "normal_brain_expression": "PI3K-AKT signalling is present in normal brain cells; this is not quantified in this tree.",
+      "experimental_validation_status": "none"
+    },
+    {
+      "id": "csf1r_microglia",
+      "target": "CSF1R-dependent tumour-associated macrophages and microglia",
+      "modality": "small-molecule CSF1R inhibitor",
+      "tier": "preclinical_hypothesis",
+      "malignant_populations": [
+        "tumour-associated macrophages",
+        "tumour-associated microglia",
+        "malignant cells supported by the microenvironment"
+      ],
+      "anatomical_regions": [
+        "peritumoural infiltrating margin",
+        "necrotic and hypoxic regions"
+      ],
+      "longitudinal_persistence": "Myeloid populations persist and change after treatment. No in-tree measurement of their turnover exists.",
+      "escape_mechanisms": [
+        "monocyte recruitment from the periphery",
+        "compensatory myeloid polarisation",
+        "malignant-cell autonomy"
+      ],
+      "gates": {
+        "biological_dependency": {
+          "status": "not_assessed",
+          "rationale": "This target acts on non-malignant cells. No in-tree experiment shows that malignant cells depend on CSF1R signalling.",
+          "evidence": [
+            {
+              "kind": "literature",
+              "reference": "SNO/EANO 2025 review, doi:10.1093/neuonc/noaf177"
+            }
+          ],
+          "falsifier": "CSF1R blockade does not change tumour growth or the malignant-cell population in a patient-derived model."
+        },
+        "clonal_coverage": {
+          "status": "not_assessed",
+          "rationale": "The gate is defined for malignant populations; coverage of malignant cells by a microenvironment target is unmeasured here.",
+          "evidence": [],
+          "falsifier": "Malignant populations that regenerate the tumour do not depend on the targeted myeloid population."
+        },
+        "spatial_coverage": {
+          "status": "not_assessed",
+          "rationale": "No in-tree measurement of inhibitor exposure in brain tumour or margin exists.",
+          "evidence": [],
+          "falsifier": "Measured tumour concentration is below the level needed for CSF1R inhibition."
+        },
+        "target_engagement": {
+          "status": "not_assessed",
+          "rationale": "No in-tree measurement of myeloid depletion or repolarisation exists.",
+          "evidence": [],
+          "falsifier": "Myeloid number or state is unchanged in tumour tissue at tolerated exposure."
+        },
+        "resistance_escape": {
+          "status": "not_assessed",
+          "rationale": "Peripheral monocyte recruitment is a named escape route; no in-tree test exists.",
+          "evidence": [],
+          "falsifier": "Recruited monocytes restore the myeloid population after treatment."
+        },
+        "safety": {
+          "status": "not_assessed",
+          "rationale": "No in-tree measurement of systemic myeloid toxicity exists.",
+          "evidence": [],
+          "falsifier": "Systemic myeloid suppression causes unacceptable infection risk at the exposure needed."
+        }
+      },
+      "clinical_actionability": false,
+      "not_a_recommendation": true,
+      "delivery": {
+        "route": "oral systemic administration",
+        "payload_or_mechanism": "small-molecule CSF1R kinase inhibitor",
+        "expected_tissue_exposure": "Not measured here; brain tumour exposure is not established.",
+        "measured_target_engagement": "Not measured here; no myeloid depletion readout exists.",
+        "normal_tissue_exposure": "Not measured here; systemic myeloid suppression and infection risk are possible."
+      },
+      "normal_brain_expression": "CSF1R is expressed by microglia in normal brain; this is not quantified in this tree.",
+      "experimental_validation_status": "none"
+    },
+    {
+      "id": "atr_checkpoint",
+      "target": "ATR-dependent replication stress response",
+      "modality": "small-molecule ATR inhibitor",
+      "tier": "preclinical_hypothesis",
+      "malignant_populations": [
+        "replication-stressed tumour cells",
+        "tumour cells with intact alternative repair"
+      ],
+      "anatomical_regions": [
+        "contrast-enhancing tumour",
+        "hypoxic regions"
+      ],
+      "longitudinal_persistence": "Replication stress and repair dependencies can change after genotoxic treatment. No paired measurement is held here.",
+      "escape_mechanisms": [
+        "ATM-dependent repair",
+        "CHK1 compensation",
+        "reduced drug exposure"
+      ],
+      "gates": {
+        "biological_dependency": {
+          "status": "not_assessed",
+          "rationale": "No in-tree functional test shows that tumour cells require ATR more than normal dividing cells.",
+          "evidence": [
+            {
+              "kind": "literature",
+              "reference": "SNO/EANO 2025 review, doi:10.1093/neuonc/noaf177"
+            }
+          ],
+          "falsifier": "ATR inhibition does not reduce tumour-cell viability more than normal cell viability in a patient-derived model."
+        },
+        "clonal_coverage": {
+          "status": "not_assessed",
+          "rationale": "No in-tree measurement quantifies replication stress across malignant populations.",
+          "evidence": [],
+          "falsifier": "Populations that regenerate the tumour do not depend on ATR."
+        },
+        "spatial_coverage": {
+          "status": "not_assessed",
+          "rationale": "Brain exposure of available inhibitors is not measured in this tree.",
+          "evidence": [],
+          "falsifier": "Measured tumour concentration is below the level needed for ATR inhibition."
+        },
+        "target_engagement": {
+          "status": "not_assessed",
+          "rationale": "No in-tree pharmacodynamic measurement of CHK1 phosphorylation exists.",
+          "evidence": [],
+          "falsifier": "CHK1 phosphorylation is unchanged in tumour tissue at tolerated exposure."
+        },
+        "resistance_escape": {
+          "status": "not_assessed",
+          "rationale": "ATM or CHK1 compensation is a named escape route; no in-tree test exists.",
+          "evidence": [],
+          "falsifier": "Surviving cells maintain repair through an ATR-independent pathway."
+        },
+        "safety": {
+          "status": "not_assessed",
+          "rationale": "No in-tree measurement of bone-marrow or normal-tissue toxicity exists.",
+          "evidence": [],
+          "falsifier": "Normal dividing tissue toxicity is unacceptable at the exposure needed for tumour effect."
+        }
+      },
+      "clinical_actionability": false,
+      "not_a_recommendation": true,
+      "delivery": {
+        "route": "oral systemic administration",
+        "payload_or_mechanism": "small-molecule ATR kinase inhibitor",
+        "expected_tissue_exposure": "Not measured here; brain tumour exposure is not established.",
+        "measured_target_engagement": "Not measured here; no CHK1 phosphorylation readout exists.",
+        "normal_tissue_exposure": "Not measured here; bone-marrow suppression is reported."
+      },
+      "normal_brain_expression": "ATR is expressed in dividing cells throughout the body, including normal brain progenitors; this is not quantified in this tree.",
+      "experimental_validation_status": "none"
+    }
+  ]
+}

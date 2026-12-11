@@ -36,7 +36,7 @@ With the backend up, the Twin Planner runs live planning on your mask (~4 s for 
 ## Running the test suite
 
 ```bash
-python -m pytest tests/ danon/cardio/multiagent/ -q    # full suite; see RELEASE_READINESS_REPORT.md for the recorded count and runtime
+python scripts/run_ci_stage.py --all             # five named stages; see RELEASE_READINESS_REPORT.md for the recorded counts
 python -m pytest tests/test_recovery.py -q      # Standard 1 recovery suite
 python -m pytest tests/test_recovery.py::TestTransportRecovery -q   # fast stencil check
 python -c "from danon.claims import audit_claims; print(len(audit_claims()))"   # live claim audit; do not quote a remembered pass count
@@ -63,11 +63,16 @@ python -c "from danon.study_data_requirements import design_summary; print(desig
 
 The study that would test whether showing the triage changes what a tumour board orders is specified in [`danon/decision_change_study_protocol.md`](danon/decision_change_study_protocol.md). Its sample size is computed by `design_summary()` and checked against the document by `tests/test_study_data_requirements.py`, so the number cannot drift from the arithmetic. Nothing in this layer establishes clinical benefit: `triage_cohort_provenance()` records `triage_improves_outcomes` as `UNKNOWN`, and every output carries the same disclaimer.
 
-## Verification matrix (live-measured 2026-09-23; artifacts in `outputs_real/`)
+## Verification matrix (recorded 2026-09-23; phase-1 stage/boundary rows 2026-12-03; artifacts in `outputs_real/`)
 
 | layer | measured value | source |
 |---|---|---|
-| Full integration suite | The full suite is executed by `.github/workflows/release-integrity.yml`; the recorded result and collected count live in `RELEASE_READINESS_REPORT.md`, and `danon/claims.py::check_test_suite_is_counted_live` counts test functions rather than quoting a remembered number | `pytest tests/ danon/cardio/multiagent/ -q` |
+| Phase-1 tier1 stage | **365 passed** (197.91 s) | `python scripts/run_ci_stage.py tier1-math-invariants` |
+| Claims integrity gate | `CLAIMS_INTEGRITY_OK claims=74 failed=0`; canonical and frontend mirrors byte-identical | `python scripts/check_claims_artifact.py` |
+| Claims pytest after the split | **124 passed** (487.46 s); one stale patch seam was fixed after the split | `python -m pytest tests/test_claims.py -q` |
+| Stage inventory | 5 stages / 91 test files, total and disjoint | `python scripts/run_ci_stage.py --check` |
+| Full integration suite | The suite is executed as **five named stages** by `.github/workflows/release-integrity.yml`; the recorded result lives in `RELEASE_READINESS_REPORT.md`, and `danon/claims.py::check_test_suite_is_counted_live` counts test functions rather than quoting a remembered number | `python scripts/run_ci_stage.py --all` |
+| Research-only boundary | `NO_ACTUATOR_BOUNDARY_OK` — no device-protocol imports, no dose-writing route, no Web Serial/Bluetooth in `api_server.py` or `frontend/src`; the app can advise, not actuate | `python scripts/check_no_actuator_boundary.py` |
 | Standard 1 · transport operator | **R² = 0.999951** over 210,912 equations (D err 3.56%, λ err 1.25%) | `outputs_real/recovery_report.txt` |
 | Standard 1 · planted Cox hazard | oracle C 0.6522 vs fitted 0.6519, shortfall **+0.0003** | same |
 | Standard 2 · real TCGA-GBM cohort | OS **C = 0.656 ± 0.025** (n=595, 491 events, 104 censored); progression C = 0.534 | same |
@@ -114,13 +119,13 @@ Standard 1 validates the *solver* on synthetic planted ground truth — no patie
 
 ## Repository layout
 
-This repository holds one product and three studies. The split is now explicit in the tree, because it was not before:
+This repository holds one product, two active studies and one quarantined study. The split is now explicit in the tree, because it was not before:
 
 | path | what it is |
 |---|---|
 | `danon/` | the **glioblastoma tumour twin**: spatial engine, policy comparison, evaluation against real TCGA cohorts, claims registry. This is what the app runs. |
 | `danon/vector_design/` | the **AAV9-LAMP2B vector-design study** (capsid, payload, LNP, microfluidics rig) plus the vascular-delivery biology it reuses. A different disease, reachable only by explicit import — `danon/__init__.py` does not pull it in. |
-| `danon/cardio/` | the **ischaemic-heart-disease studies** — `cure` (reversal roadmap), `twin` (plaque twin), `prevention` (risk prediction), `multiagent` (CVD deployment layer). A directory boundary, not a paragraph: `import danon` no longer drags them into an oncology process, and nothing here is routed by this app. |
+| `quarantine/cardio/` | the **quarantined ischaemic-heart-disease studies** — `cure` (reversal roadmap), `twin` (plaque twin), `prevention` (risk prediction), `multiagent` (CVD deployment layer). Moved out of the active package and the active test suite; kept for reproducibility, not imported by `import danon`, not routed by the app, and not collected by CI. |
 | `danon/provenance.py` | `EvidenceStatus`, the one vocabulary all three studies share. It used to live in `cure.py`; 61 tumour-twin modules imported their provenance type out of a cardiac module. |
 | `frontend/src/` | the tumour-twin UI: MRI → plan, the 365-day evolution player, the day-365 state, data intake, the ParaView gallery, the claim registry. |
 | `frontend/src/vector_design/` | the vector-design UI, kept runnable and documented but **deliberately not routed**; its README states what re-routing a view would require. |

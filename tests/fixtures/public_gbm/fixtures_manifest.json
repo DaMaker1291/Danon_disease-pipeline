@@ -1,0 +1,38 @@
+{
+  "files": {
+    "drug_viability.csv": {
+      "bytes": 1305,
+      "note": "synthetic format-mimic fixture; not patient data",
+      "sha256": "28f16bf7aa574611387b347c7159be1ad2cfeea83be954e317f4f553e64ab4b8"
+    },
+    "glass_vaf_pairs.csv": {
+      "bytes": 477,
+      "note": "synthetic format-mimic fixture; not patient data",
+      "sha256": "45791e3d41b82251c6f79fb08f0cdf9fbcd44c0b594655dcf54123aee75f8464"
+    },
+    "spatial_counts.csv": {
+      "bytes": 2970,
+      "note": "synthetic format-mimic fixture; not patient data",
+      "sha256": "4a0ac241904f502dc21c7198308d702ee73e86b48bfeaf00240d71ce15263a10"
+    },
+    "spatial_spots.csv": {
+      "bytes": 737,
+      "note": "synthetic format-mimic fixture; not patient data",
+      "sha256": "740c4c7059360af7cc29b85088cde9a20fed186c2c329b4294377dd68d3a6973"
+    },
+    "ucsf_pdgm_mask.nii.gz": {
+      "bytes": 80,
+      "note": "synthetic format-mimic fixture; not patient data",
+      "sha256": "9ec3e82be1bb2626d7a6bd307039d4272c899bcbaba84f3602c3cf1a32dbe99b"
+    },
+    "upenn_gbm_mask.nii.gz": {
+      "bytes": 89,
+      "note": "synthetic format-mimic fixture; not patient data",
+      "sha256": "a8992f3806b365a832395ec3910ebe95d6315b0d3ec610b8f476abf2ffb80dff"
+    }
+  },
+  "fixtures_version": 1,
+  "generated_by": "scripts/make_public_gbm_fixtures.py",
+  "note": "synthetic format-mimic fixture; not patient data",
+  "suite": "public_gbm_multimodal_benchmark"
+}

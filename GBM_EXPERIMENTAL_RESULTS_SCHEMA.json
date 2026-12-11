@@ -1,0 +1,595 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://project-danon.local/schemas/gbm-experimental-results-1.0.0.json",
+  "title": "Project Danon GBM experimental results file",
+  "description": "A record of independently measured experimental observations for adult-type glioblastoma, IDH-wildtype target candidates. A result is never a simulation, a prediction, a literature value, or a clinical outcome. Passing this schema does not imply efficacy.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "indication",
+    "status",
+    "generated",
+    "results"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "indication": {
+      "type": "string",
+      "minLength": 10,
+      "allOf": [
+        {
+          "pattern": "(?i)glioblastoma"
+        },
+        {
+          "pattern": "(?i)idh-wildtype"
+        }
+      ]
+    },
+    "status": {
+      "enum": [
+        "NO_EXPERIMENTAL_RESULTS",
+        "RESULTS_RECORDED"
+      ]
+    },
+    "generated": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/result"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "results": {
+            "maxItems": 0
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "NO_EXPERIMENTAL_RESULTS"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "results": {
+            "minItems": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "RESULTS_RECORDED"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result_id",
+        "candidate_id",
+        "experiment_id",
+        "donor_id",
+        "assay_system",
+        "measurement",
+        "value",
+        "unit",
+        "control_value",
+        "replicate_count",
+        "batch_id",
+        "measured_at",
+        "origin",
+        "blinded_analysis",
+        "independent_site",
+        "prediction_lock_sha256",
+        "compartment",
+        "not_a_clinical_result"
+      ],
+      "properties": {
+        "result_id": {
+          "$ref": "#/$defs/slug"
+        },
+        "candidate_id": {
+          "$ref": "#/$defs/slug"
+        },
+        "experiment_id": {
+          "$ref": "#/$defs/slug"
+        },
+        "donor_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{2,63}$",
+          "description": "A pseudonymous code. Never a patient name."
+        },
+        "assay_system": {
+          "enum": [
+            "patient_derived_organoid",
+            "patient_derived_neurosphere",
+            "ex_vivo_pdcx_slice",
+            "ex_vivo_patient_slice",
+            "pdx_in_vivo",
+            "isogenic_cell_line",
+            "normal_neural_coculture",
+            "single_cell_profiling",
+            "spatial_profiling"
+          ]
+        },
+        "measurement": {
+          "enum": [
+            "tumour_cell_survival",
+            "clonal_coverage",
+            "invasion",
+            "state_transition",
+            "target_engagement",
+            "resistant_persistence",
+            "regrowth_after_withdrawal",
+            "normal_cell_effect",
+            "tissue_exposure"
+          ]
+        },
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 2
+        },
+        "control_value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "replicate_count": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "batch_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{2,127}$"
+        },
+        "measured_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "origin": {
+          "const": "measured_experiment",
+          "description": "No other origin is accepted. A simulation, prediction, imputation or literature value is not an experimental result."
+        },
+        "blinded_analysis": {
+          "type": "boolean"
+        },
+        "independent_site": {
+          "type": "boolean"
+        },
+        "prediction_lock_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "compartment": {
+          "enum": [
+            "culture_medium",
+            "ex_vivo_slice_medium",
+            "pdx_brain_tissue",
+            "human_tumour_tissue",
+            "plasma",
+            "cerebrospinal_fluid",
+            null
+          ],
+          "description": "Required for tissue_exposure. Null for every other measurement."
+        },
+        "notes": {
+          "type": "string"
+        },
+        "not_a_clinical_result": {
+          "const": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "measurement": {
+                "const": "tissue_exposure"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "compartment": {
+                "enum": [
+                  "culture_medium",
+                  "ex_vivo_slice_medium",
+                  "pdx_brain_tissue",
+                  "human_tumour_tissue",
+                  "plasma",
+                  "cerebrospinal_fluid"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "compartment": {
+                "const": null
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "measurement": {
+                "enum": [
+                  "tumour_cell_survival",
+                  "invasion",
+                  "state_transition",
+                  "target_engagement",
+                  "resistant_persistence",
+                  "regrowth_after_withdrawal",
+                  "normal_cell_effect"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "control_value"
+            ],
+            "properties": {
+              "control_value": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "measurement": {
+                "const": "tumour_cell_survival"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "assay_system": {
+                "enum": [
+                  "patient_derived_organoid",
+                  "patient_derived_neurosphere",
+                  "ex_vivo_pdcx_slice",
+                  "ex_vivo_patient_slice",
+                  "pdx_in_vivo",
+                  "isogenic_cell_line"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "measurement": {
+                "const": "clonal_coverage"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "assay_system": {
+                "enum": [
+                  "single_cell_profiling",
+                  "spatial_profiling",
+                  "ex_vivo_patient_slice"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "measurement": {
+                "const": "invasion"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "assay_system": {
+                "enum": [
+                  "patient_derived_organoid",
+                  "patient_derived_neurosphere",
+                  "ex_vivo_pdcx_slice",
+                  "ex_vivo_patient_slice",
+                  "pdx_in_vivo"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "measurement": {
+                "const": "state_transition"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "assay_system": {
+                "enum": [
+                  "patient_derived_organoid",
+                  "patient_derived_neurosphere",
+                  "ex_vivo_pdcx_slice",
+                  "ex_vivo_patient_slice"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "measurement": {
+                "const": "target_engagement"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "assay_system": {
+                "enum": [
+                  "patient_derived_organoid",
+                  "patient_derived_neurosphere",
+                  "ex_vivo_pdcx_slice",
+                  "ex_vivo_patient_slice",
+                  "pdx_in_vivo",
+                  "isogenic_cell_line"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "measurement": {
+                "const": "resistant_persistence"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "assay_system": {
+                "enum": [
+                  "patient_derived_organoid",
+                  "patient_derived_neurosphere",
+                  "ex_vivo_pdcx_slice",
+                  "ex_vivo_patient_slice",
+                  "pdx_in_vivo",
+                  "isogenic_cell_line",
+                  "single_cell_profiling",
+                  "spatial_profiling"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "measurement": {
+                "const": "regrowth_after_withdrawal"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "assay_system": {
+                "enum": [
+                  "patient_derived_organoid",
+                  "patient_derived_neurosphere",
+                  "ex_vivo_pdcx_slice",
+                  "ex_vivo_patient_slice",
+                  "pdx_in_vivo",
+                  "isogenic_cell_line"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "measurement": {
+                "const": "normal_cell_effect"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "assay_system": {
+                "enum": [
+                  "normal_neural_coculture"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "measurement": {
+                "const": "tissue_exposure"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "assay_system": {
+                "enum": [
+                  "pdx_in_vivo",
+                  "ex_vivo_pdcx_slice",
+                  "ex_vivo_patient_slice"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "measurement": {
+                "const": "tissue_exposure"
+              },
+              "compartment": {
+                "const": "culture_medium"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "assay_system": {
+                "enum": [
+                  "patient_derived_organoid",
+                  "patient_derived_neurosphere",
+                  "isogenic_cell_line",
+                  "normal_neural_coculture"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "measurement": {
+                "const": "tissue_exposure"
+              },
+              "compartment": {
+                "const": "ex_vivo_slice_medium"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "assay_system": {
+                "enum": [
+                  "ex_vivo_pdcx_slice",
+                  "ex_vivo_patient_slice"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "measurement": {
+                "const": "tissue_exposure"
+              },
+              "compartment": {
+                "const": "pdx_brain_tissue"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "assay_system": {
+                "enum": [
+                  "pdx_in_vivo"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "measurement": {
+                "const": "tissue_exposure"
+              },
+              "compartment": {
+                "const": "human_tumour_tissue"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "assay_system": {
+                "enum": [
+                  "ex_vivo_patient_slice"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "measurement": {
+                "const": "tissue_exposure"
+              },
+              "compartment": {
+                "const": "plasma"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "assay_system": {
+                "enum": [
+                  "pdx_in_vivo"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "measurement": {
+                "const": "tissue_exposure"
+              },
+              "compartment": {
+                "const": "cerebrospinal_fluid"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "assay_system": {
+                "enum": [
+                  "pdx_in_vivo"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_]*$"
+    }
+  }
+}
